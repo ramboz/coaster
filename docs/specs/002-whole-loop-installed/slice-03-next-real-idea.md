@@ -1,8 +1,9 @@
 ---
-status: READY_FOR_IMPLEMENTATION
+status: IN_PROGRESS
 dependencies: [002-02]
 last_verified:
 frame_review: true
+claimed_by: claude/trusting-blackburn-a5b423
 ---
 
 <!-- jig grounding (spec 064-02 / ADR-0020): ground factual claims about
@@ -20,9 +21,9 @@ concerned and is otherwise judged on what got in his way. Whatever Julien
 decides about the idea, the slice can pass.
 
 **DoR:**
-- 002-02 is DONE, and its pre-release is on `origin/main`.
+- ✅ 002-02 is DONE, and its pre-release is on `origin/main` (`2ed39a4`, 2026-11-12).
 - ✅ Julien has a next real idea ready (confirmed 2026-11-11).
-- Julien has time for one interactive loop (A5).
+- ✅ Julien has time for one interactive loop (A5): started 2026-11-12.
 
 **Acceptance Criteria:**
 
