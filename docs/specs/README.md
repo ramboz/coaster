@@ -25,7 +25,7 @@
 | [003-commits-and-releases](003-commits-and-releases/spec.md) | 003-01 — every PR checked | **DONE** | PR titles checked on PRs, subjects on main; force pushes are denied, so merge main into a pushed branch |
 | [003-commits-and-releases](003-commits-and-releases/spec.md) | 003-02 — releases from main | **DONE** | release-please keeps PR #3 open; merging it cuts v0.1.0, after the release check |
 | [004-activation-test](004-activation-test/spec.md) | 004-01 — the activation runs | **DONE** |  |
-| [004-activation-test](004-activation-test/spec.md) | 004-02 — the six-or-three call | READY_FOR_REVIEW (claude/trusting-blackburn-a…) |  |
+| [004-activation-test](004-activation-test/spec.md) | 004-02 — the six-or-three call | REVIEWED (claude/trusting-blackburn-a…) |  |
 
 ## Richer-skill selection audit (spec 096-05)
 
@@ -33,8 +33,9 @@ Advisory (ADR-0040 auditability — never blocks). Regenerated from `reviews/sli
 
 - **0** pass(es) recorded `not-shown` (selection step did not run — the kill-criterion-1 defect signal).
 - **7** pass(es) recorded `non-interactive` (declared no-orchestrator / CI).
-- **4** shown-and-declined anomaly(ies) (a high-confidence richer skill was shown and not applied):
+- **5** shown-and-declined anomaly(ies) (a high-confidence richer skill was shown and not applied):
   - `002-whole-loop-installed/slice-01-craft.md` — applied `pr-review`; declined: independent-review, scout-pr-review
   - `002-whole-loop-installed/slice-04-craft.md` — applied `pr-review`; declined: independent-review, scout-pr-review
   - `003-commits-and-releases/slice-01-craft.md` — applied `pr-review`; declined: independent-review, scout-pr-review
   - `003-commits-and-releases/slice-02-craft.md` — applied `pr-review`; declined: independent-review, scout-pr-review
+  - `004-activation-test/slice-02-craft.md` — applied `pr-review`; declined: independent-review

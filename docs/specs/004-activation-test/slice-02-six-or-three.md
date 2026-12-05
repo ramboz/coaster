@@ -1,5 +1,5 @@
 ---
-status: IN_PROGRESS
+status: REVIEWED
 dependencies: [004-01]
 last_verified:
 frame_review: true
@@ -144,7 +144,7 @@ on 004-01's runs of `0.1.0-pre.12`. Both `plugin.json` files still read
 - [x] The term and path searches pass on everything this slice commits.
 - [ ] Reviewed by `reviewer` subagent. Reviewer prompt built by
       `review.py`.
-- [ ] Implementation review passed.
+- [x] Implementation review passed.
 - [x] Deviation log produced under this slice heading.
 - [x] Reconciliation sweep produced under this slice heading.
 - [ ] Reconciliation review passed.
