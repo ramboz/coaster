@@ -3,8 +3,8 @@ slice: 004-02 — the six-or-three call
 pass: frame-critique
 verdict: pass
 reviewer: jig:reviewer
-reviewed_at: 2026-12-05T01:09:44Z
-prompt_source: review.py frame-critique (slice-02), three passes by one reviewer
+reviewed_at: 2026-12-05T01:36:18Z
+prompt_source: review.py frame-critique (slice-02), four passes by one reviewer
 ---
 
 VERDICT: pass
@@ -26,3 +26,7 @@ ROUNDS:
 - Round 3 (pass). Two notes, both folded in:
   - the rerun is in-sample, now handled by paraphrases committed before any wording and counts marked in-sample;
   - the listing check repeats after any description change, not only AC 4's.
+- Round 4 (pass), after Julien chose on 2026-12-04, before any run, to test coaster alone. The six-or-three call can be made without the competitors under Julien's ruling, and the untested half is recorded, not claimed. Notes, folded in:
+  - the listing branch fires only on a description actually missing or cut short; otherwise the headroom is advisory;
+  - AC 3's paraphrases must meet AC 6's bar;
+  - AC 8 names any competitor phrase written into a coaster description.

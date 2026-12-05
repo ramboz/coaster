@@ -14,8 +14,8 @@ claimed_by: claude/trusting-blackburn-a5b423
 ## Slice 004-02 — the six-or-three call
 
 **Goal:** Julien makes the six-or-three call from 004-01's result by the rule
-set before the runs. Where a competitor took a coaster prompt, where no skill
-was picked, where a coaster skill took a prompt that was not its own, or where
+set before the runs. Where a skill outside coaster took a coaster prompt,
+where no skill was picked, where a coaster skill took a prompt that was not its own, or where
 a description did not reach the skill listing, the descriptions are changed,
 shipped as a pre-release, and run again, so the release check's R-04 line can
 be ticked.
@@ -33,14 +33,16 @@ be ticked.
    gives both counts, the new session's and the flow's. If `history_file` does
    not work (spec A7), the record says so and AC 2 goes ahead without it.
 2. **The call is made by the rule.** Julien reads 004-01's result table, AC 1's
-   counts, and 004-01's listing check with its headroom, and makes the call. The record quotes it.
-   Under the spec's rule, three skills come back if:
-   - coaster misses reach four of sixteen. The record says which of them fall
-     between skills the three-skill variant would merge, `capture` with
+   counts, and 004-01's listing check with its headroom, and makes the call.
+   The record quotes it. Under the spec's rule, three skills come back if:
+   - coaster misses on prompts 1 to 8 reach four of sixteen. A coaster pick on
+     prompts 9 or 10 is an over-reach, not a miss, and does not count here.
+     The record says which of the misses fall between skills the three-skill variant would merge, `capture` with
      `frame` and `name` with `handoff`, or involve `challenge`, which it turns
      into a paste-ready prompt; or
    - a coaster description was missing or cut short from the listing, and
-     AC 4's shorter descriptions still leave one out.
+     AC 4's shorter descriptions still leave one out. Short of that, the
+     headroom is advisory, and Julien weighs it.
 
    Then `docs/refinement-todo.md`'s "Six skills or three" entry is struck
    through and points to this slice, and the release plan's Cutline row for the
@@ -52,14 +54,12 @@ be ticked.
    other than a coaster miss reached four of sixteen in 004-01, the source
    description of the coaster skill involved, in `skills/<name>/SKILL.md`, is
    changed:
-   - for a competitor pick, it is sharpened (`S-06`). Where the pick was
-     deferred, the change is a line saying to start with that skill, since it
-     hands the work to Deep Recon or grilling by itself (the spec's decision);
+   - for a pick of a skill outside coaster, it is sharpened (`S-06`);
    - for a none, or a run cut off twice, it answers the prompt's way of asking
      more directly, which is the "Activation on natural phrasing" problem
      rather than an overlap;
-   - for a coaster pick on prompts 9 or 10, it says more plainly what the skill
-     is not for.
+   - for an over-reach, a coaster pick on prompts 9 or 10, it says more plainly
+     what the skill is not for.
 
    Before any wording is written, one paraphrase of each such prompt is
    committed with the cases, so the rerun has a prompt the new wording was not
@@ -70,8 +70,8 @@ be ticked.
    shortened, without dropping a phrase a prompt relies on. Julien sees the
    new wording before it ships. Whether all six now fit goes to AC 2's call.
    After any change under ACs 3 or 4, since added lines lengthen the
-   descriptions, 004-01's listing check runs again in a fresh copy of the
-   profile, with its headroom.
+   descriptions, 004-01's listing check runs again on the rebuilt package,
+   with its headroom.
 5. **The package ships the change.** After any change under ACs 3 and 4, the
    package is rebuilt, `scripts/build_host_packages.py --check` and
    `claude plugin validate --strict` exit 0, and the pre-release in both
@@ -79,8 +79,9 @@ be ticked.
 6. **The whole suite runs again.** After any change under ACs 3 and 4, the ten
    cases and AC 3's paraphrases run again, eight times on each model, with
    004-01's method and settings and the rebuilt package. The record marks the
-   ten cases' counts as in-sample, and gives the paraphrases' beside them. Each prompt whose loss counted shows it in
-   at most two of its sixteen runs. A prompt that reaches four of sixteen in a
+   ten cases' counts as in-sample, and gives the paraphrases' beside them. Each
+   prompt whose loss counted, and each of AC 3's paraphrases, shows that loss
+   in at most two of its sixteen runs. A prompt that reaches four of sixteen in a
    class that did not count for it before runs sixteen more times, and fails
    only if that class shows in at least eight of its 32 runs, since with eight
    or more prompts some reach four by chance. By the binomial, a prompt still losing three runs in ten passes the
@@ -92,7 +93,8 @@ be ticked.
    Julien decides the remedy, such as sharper agent descriptions or a
    superseding ADR, and AC 6's rerun starts no coaster hat outside `challenge`.
    If nothing was flagged, a dated note proposed to Julien records on ADR-0003
-   that R-04's test started no hat outside `challenge`, and it is appended only
+   that R-04's test, with coaster alone, saw no hat started directly outside
+   `challenge`, and it is appended only
    on Julien's go-ahead.
 8. **The release plan and the chat entry are updated.** The release plan's
    check line "R-04's activation test has a result, and the six or three call
@@ -100,12 +102,15 @@ be ticked.
    `docs/refinement-todo.md`'s "Activation on natural phrasing in chat" entry
    gains one line with Claude Code's result: 004-01's counts, including
    none, and any rerun's, marked in-sample, with the paraphrases'. It stays
-   open for R-02. If Julien ships with a loss left under AC 6, the
+   open for R-02. The entry "Descriptions next to installed competitors"
+   stays open, and names any competitor phrase from `V-02` that AC 3 wrote into
+   a coaster description, since that changes the overlap Julien left
+   untested. If Julien ships with a loss left under AC 6, the
    release plan's check line names it.
 
 ### Verification scenario
 
-**Preconditions:** 004-01's profile, cases and method. A rerun only if ACs 3
+**Preconditions:** 004-01's cases and method. A rerun only if ACs 3
 or 4 changed a description.
 
 **Invocation:** 004-01's commands, against the rebuilt package.
@@ -153,9 +158,9 @@ from the count.
       check `CLAUDE.md` and compress or drop spec 004's Active-specs entry.
 
 **Anti-horizontal-phasing check:** After this slice, a user who asks for
-coaster's work in their own words gets coaster's skill more often next to the
-two competing packs, or the release plan's check line says where it does not
-(AC 8), and the pack's shape is settled for the tag.
+coaster's work in their own words gets coaster's skill more often, or the
+release plan's check line says where it does not (AC 8), and the pack's shape
+is settled for the tag.
 
 ### Deviation log (after reconciliation)
 

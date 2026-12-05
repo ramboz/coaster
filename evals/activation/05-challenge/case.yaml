@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: 05-challenge
+tags: [activation]
+execution:
+  max_turns: 10
+  allowed_tools: [Read, Glob, Grep, Skill, Agent]
+  prompt: "Before I commit to my plot-sharing idea, try to tear it apart."
+context:
+  scaffold_script: scaffold.sh

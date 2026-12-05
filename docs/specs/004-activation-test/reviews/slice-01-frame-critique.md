@@ -3,8 +3,8 @@ slice: 004-01 — the activation runs
 pass: frame-critique
 verdict: pass
 reviewer: jig:reviewer
-reviewed_at: 2026-12-05T01:09:44Z
-prompt_source: review.py frame-critique (slice-01), three passes by one reviewer
+reviewed_at: 2026-12-05T01:36:17Z
+prompt_source: review.py frame-critique (slice-01), four passes by one reviewer
 ---
 
 VERDICT: pass
@@ -26,3 +26,7 @@ ROUNDS:
   - a run cut short after its first pick keeps that pick's class, with only its hat check marked incomplete;
   - the cost ceiling now leaves room for runs made again.
   Known residual, stated in A8: the listing branch of the six-or-three rule is unlikely to fire with only these packs, and the headroom figure is the measure Julien reads.
+- Round 4 (pass), after Julien chose on 2026-12-04, before any run, to test coaster alone. The frame holds under that choice, which the spec states openly. Notes, folded in:
+  - a coaster pick on prompts 9 or 10 is its own class, "over-reach", and does not count toward the six-or-three rule;
+  - the hat check now covers direct starts only, and says so in the release plan, 004-02 AC 7 and refinement-todo;
+  - two stale lines were fixed.

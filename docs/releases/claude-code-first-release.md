@@ -41,6 +41,7 @@ demoable value on its own (not "just the data model" / "just the parser").
 - Risk: Descriptions overlap with Deep Recon, Forge Idea and grilling (R-04).
   - Why it matters: Overlap, not count, drives wrong selection (`S-06`), and a new pack's descriptions drop first (`RCH-03`). The result could reopen six skills or three.
   - Retirement path: Ten natural prompts under `claude plugin eval`, with grilling and the BMAD toolbox installed; costs in `/skill-doctor`. Some prompts could pull in coaster's hat agents, such as "be skeptical about this plan", and the record lists every `Agent` call (ADR-0003).
+  - Note, 2026-12-04: Julien chose to run the test with coaster alone ([spec 004](../specs/004-activation-test/spec.md)). It answers the six or three call, and the hat check for hats the main model starts directly. Overlap with Deep Recon, Forge Idea and grilling stays untested: it rests on the deferral design, which accepts a richer skill picked directly, and `docs/refinement-todo.md` tracks it.
 - Risk: The grilling hand-off loses the challenge's flow or its posture (R-03).
   - Why it matters: Nested calls return to the main session (`ENB-06`), and grilling interviews relentlessly (`C-07`).
   - Retirement path: In Claude Code, hand off to grilling with and without the hats' rules, and check the dossier still gets updated.

@@ -13,6 +13,12 @@ use_cases: [UC-1, UC-2, UC-3, UC-4, UC-5, UC-6, UC-9, UC-10, UC-11]
 > `main` stays Julien's call. Serves the release check "R-04's activation test
 > has a result, and the six or three call is made" in the
 > [Claude Code first release](../../releases/claude-code-first-release.md).
+>
+> **Revised on 2026-12-04, before any run:** Julien chose to test coaster
+> alone, without installing `bmad-toolbox` or `mattpocock-skills`. The test
+> still answers the six-or-three call and the hat check. How coaster's
+> descriptions fare next to those packs is left to the deferral design,
+> untested, and `docs/refinement-todo.md` tracks it.
 
 ## Overview
 
@@ -24,12 +30,14 @@ the number of skills, drives wrong picks (`S-06`), and that a new pack's
 descriptions are dropped first when the listing overflows (`RCH-03`). The
 three-skill variant of the pack is held until this test.
 
-This spec runs natural prompts against coaster installed next to those
-competitors, on Sonnet and on Opus, and records which skill each run picks
-first and every subagent it starts. That also tests ADR-0003's B2: that the
+This spec runs natural prompts against coaster installed alone, on Sonnet and
+on Opus, and records which skill each run picks first and every subagent it
+starts. That tests the half of R-04 that bears on the pack's shape, whether
+coaster's own skills take each other's prompts, and ADR-0003's B2: that the
 main model never starts coaster's hat agents outside `challenge`. Then Julien
 makes the six-or-three call by a rule set before the runs, and any description
-that lost to a competitor is sharpened and run again.
+that lost its prompt is sharpened and run again. The other half of R-04,
+overlap with the competitors, is not tested here (Decisions).
 
 ### Current state (verified 2026-12-04)
 
@@ -51,6 +59,16 @@ that lost to a competitor is sharpened and run again.
   run's scaffold folder. The docs give `max_turns` a default of 10, and list a
   `case.yaml` `context:` block with `scaffold_script`, `history_file` and
   `add_dirs`. Nothing here has tried `history_file`.
+- The plugin-evals page, read on 2026-12-04: a `scaffold_script` is a file in
+  the case folder, run only with `--scaffold`, from the run's empty workspace,
+  with a minimal environment that does not name the case folder. A
+  `file_exists` grader sees only files Claude created in the run. Unless
+  granted, `Bash`, `Write`, `Edit`, `WebFetch` and `WebSearch` are removed from
+  the session; `Agent` is not gated. A plugin agent's `subagent_type` is
+  `<plugin>:<agent>`. No per-run trace file is documented: `--verbose` with
+  `--debug-file`, and `--keep-temp`, give the raw record. Whether built-in
+  skills are listed, and whether the listing budget applies, is not
+  documented.
 - `--eval-dir` must be a folder below the plugin; absolute paths and `..` are
   refused. A case file can itself be the target. An `evals/` folder inside
   `hosts/claude` would be copied to users with the plugin, and nothing in the
@@ -68,7 +86,8 @@ that lost to a competitor is sharpened and run again.
   and use, and prints text under `-p`. `claude plugin details <name>` prints a
   plugin's projected always-on token cost and per-skill estimates.
 - No eval case, prompt set or fixture exists in this repository.
-- The competitors, as coaster's dossier recorded them on 2026-10-21:
+- Not installed for this test, the competitors, as coaster's dossier recorded
+  them on 2026-10-21:
   `bmad-toolbox` 6.13.0-next from the `bmad-code-org/bmad-plugins`
   marketplace, eight skills including Deep Recon and Forge Idea (`S-01`,
   `V-01`); grilling, in the `mattpocock-skills` plugin of Anthropic's official
@@ -84,12 +103,12 @@ that lost to a competitor is sharpened and run again.
 
 ## Decisions
 
-- **Method: `claude plugin eval` if a probe shows it can load the competitors
-  (Julien, 2026-12-04).** 004-01 first checks whether one eval case loads
-  coaster and both competitors. If it does, the test runs under
-  `claude plugin eval`, as the release plan says. If not, it runs headless in a
-  disposable profile with all three installed from their marketplaces, as specs
-  001 and 002 did, and the release plan's retirement path is amended to say so.
+- **Method: `claude plugin eval`, with coaster alone (Julien, 2026-12-04).**
+  Each eval run loads only the plugin under test, which is what this test
+  needs. So the runs need no disposable profile and no sign-in: each runs on
+  the credential already on this machine. Julien first chose to install the
+  competitors and probe whether a case could load them, then, before any run,
+  chose coaster alone.
 - **The six-skill pack only (Julien, 2026-12-04).** The test runs the pack as
   it ships. The three-skill variant is built only if the result calls for it.
 - **The six-or-three rule, set before the runs (Julien, 2026-12-04).** The
@@ -97,15 +116,18 @@ that lost to a competitor is sharpened and run again.
   prompts, such as `capture` firing for a framing prompt, because merging them
   removes those pairs. It also comes back if coaster's descriptions are
   dropped or cut short from the skill listing (`RCH-03`) and shortening them
-  cannot keep all six in it, Julien's addition after the frame critique. A
-  prompt lost to a competitor is met by sharpening the six descriptions
-  (`S-06`), not by changing the number of skills.
-- **A deferred pick is a loss (Julien, 2026-12-04).** `scout` defers its
-  research to Deep Recon, and `challenge` to grilling-type skills. A run that
-  picks one of those directly skips coaster's step, and with it the dossier
-  update that scope 3 relies on. So it counts against the prompt. Its fix is a
-  line in that skill's description saying to start there, since the skill
-  hands off by itself. Julien sees the wording before it ships.
+  cannot keep all six in it, Julien's addition after the frame critique. With
+  coaster alone, that can happen only if its own six overflow. So this branch
+  fires as a rule only on a description actually missing or cut short;
+  otherwise the headroom is advisory, and Julien weighs it in the call. A prompt lost to no pick, or to a skill outside coaster,
+  is met by sharpening the six descriptions (`S-06`), not by changing the
+  number of skills.
+- **Competitor overlap is not tested here (Julien, 2026-12-04).** Julien trusts
+  the deferral design, as it works in jig: coaster's descriptions defer to a
+  richer installed skill, and a richer skill picked directly is accepted. This
+  withdraws Julien's ruling earlier the same day that a direct pick of Deep
+  Recon or grilling counts as a loss. Overlap with Deep Recon, Forge Idea and
+  grilling stays untested, and the release plan's R-04 entry says so.
 - **Sonnet and Opus (Julien, 2026-12-04).** Selection can differ by model, and
   users run both.
 - **Each run is a new session.** The dossier is in the run's folder, as when a
@@ -118,16 +140,12 @@ that lost to a competitor is sharpened and run again.
   loss counts for a prompt when it shows in at least four of its sixteen runs
   (A5).
 - **The first pick is the measure.** A run's result is its first `Skill` call,
-  or none. Later calls, such as `scout` handing research to Deep Recon as its
-  description allows, are listed but do not change the result. Every `Agent`
+  or none. Later calls are listed but do not change the result. Every `Agent`
   call is listed with its `subagent_type`.
 - **The cases stay out of the package.** They live outside `hosts/claude`, so
   users never download them, and the release plan's no-go on test harnesses
-  allows this one. The competitors' files are never committed here.
+  allows this one.
 - **Nothing is published.** Every eval run passes `--no-publish`.
-- **Julien installs the competitors.** Adding a third-party marketplace and
-  installing from it is Julien's step, as signing in is. The record gives each
-  plugin's version and source.
 - **Raw logs are kept in a lasting folder outside the repository**, never in a
   session's scratch folder, until the slice is DONE (slice 002-03's learning).
   The prompts are written for this test and hold nothing private.
@@ -143,26 +161,21 @@ that lost to a competitor is sharpened and run again.
   natural phrasing in chat"). This test gives that entry Claude Code's result
   only.
 - A hit-rate target for releases, or a standing activation suite in CI.
-- Changing the competitors, or reporting their behaviour upstream.
+- How coaster's descriptions fare next to installed competitors: Deep Recon,
+  Forge Idea and grilling (Decisions).
 
 ## Assumptions
 
-- **A1.** One eval case can load several plugin folders through `plugins:`,
-  including coaster's and two competitors', and the run's `system/init` event
-  shows all three. The docs' plural wording suggests it; nothing shows it.
-  004-01's AC 2 probes it, and the method decision above covers a no.
-- **A2.** The competitors' current versions still answer the phrases `V-02`
-  recorded on 2026-10-21. 004-01 re-reads their installed descriptions before
-  the prompts are fixed, and the record notes any change.
+- **A1.** _Dropped on 2026-12-04: no competitor is loaded._
+- **A2.** _Dropped on 2026-12-04: no competitor is loaded._
 - **A3.** A `tool_used` grader can match an `Agent` call by its
-  `subagent_type`, as it matches a `Skill` call by its skill name. The docs
-  show the second, not the first. The stream-json log or the debug log is the
+  `subagent_type`, `coaster:skeptic` and so on, as it matches a `Skill` call by
+  its skill name. The docs show the second, not the first. The stream-json log or the debug log is the
   fallback, and the record says which one listed the calls.
 - **A4.** A low `max_turns` stops runs of prompts 1 to 4, 7 and 8 soon after
   their first pick, before a skill does much work. 004-01's probe sets the
   value and records why. Prompts 5, 6, 9 and 10, where a hat could start a
-  turn or two after the first pick, for instance as the subagent of a
-  competitor's skill, keep the default of 10. A run that reaches its limit
+  turn or two after the first pick, keep the default of 10. A run that reaches its limit
   before the measure is complete is run again with twice the turns, so a limit
   set too low costs runs, not results.
 - **A5.** Sixteen runs tell a rare loss from a common one. Activation varies
@@ -171,37 +184,36 @@ that lost to a competitor is sharpened and run again.
   met about 7% of the time at a true loss rate of 10%, and about 75% of the
   time at 30%. Six runs could not separate those. The cost is 160 runs a
   suite, and the probe sets a ceiling.
-- **A6.** `/skill-doctor` runs under `-p` in the disposable profile and prints
-  each coaster skill's listing cost. If it does not, `claude plugin details`
-  gives the projected cost.
+- **A6.** `/skill-doctor`, sent as a case's prompt, prints each coaster
+  skill's listing cost, and the run's debug log keeps it. If it does not,
+  `claude plugin details` gives the projected cost.
 - **A7.** A case's `history_file` gives a run one earlier exchange, as the docs
-  say. 004-02 uses it to check a counted coaster miss within the loop's flow.
+  say. They do not give its line format, so 004-02 copies one from a real
+  session's transcript. 004-02 uses it to check a counted coaster miss within the loop's flow.
   If it does not work, the record says so and Julien makes the call without
   that check.
-- **A8.** The listing check shows whether coaster's six descriptions fit
-  beside these two packs, in a profile with no usage history. It does not
-  reproduce a real user's listing: `RCH-03` drops descriptions past 1% of the
-  context window, least-invoked first, so a user with more skills installed,
-  or with use that favours other skills, has less room. So 004-01 also records
-  the headroom, the listing budget against the length of all listed
-  descriptions for each model, and 004-02 reads that as well as the yes or
-  no. The check runs before the counted runs, while no skill has been used.
-  004-01 also compares the probe's listing with the profile's, which shows
-  only whether the eval sandbox lists skills as a clean profile does.
+- **A8.** The listing check shows how much of the listing budget coaster's six
+  descriptions take in an eval run, alone and with no usage history. It cannot
+  show `RCH-03`'s drop: descriptions past 1% of the context window go,
+  least-invoked first, so a user with other packs installed, or with use that
+  favours other skills, has less room. So 004-01 records the headroom, the
+  budget against the length of coaster's six descriptions and of everything
+  else the run lists, for each model, and 004-02 reads it.
 
 ## Decomposition
 
 **SPIDR axis: Path.** SPIDR is jig's split of work by Spike, Path, Interface,
 Data or Rules. 004-01 takes the main path: it runs the test and records the
 result, which alone may be enough for the call. 004-02 takes the branch that
-result opens: Julien's call by the rule, and, where a competitor took a
-coaster prompt, sharper descriptions shipped as a pre-release and run again.
-A spike is not needed: the one unknown, whether an eval case loads the
-competitors, is a probe inside 004-01 with a fallback already chosen.
+result opens: Julien's call by the rule, and, where a prompt was lost,
+sharper descriptions shipped as a pre-release and run again. A spike is not
+needed: the unknowns, the turn limit and how a fixture reaches a run, are
+settled by a probe inside 004-01.
 
 The frame critique on 2026-12-04 found the first draft's six runs too few,
 the session context unstated, and two rule questions open. Julien settled the
-two questions, and the draft took the rest.
+two questions, and the draft took the rest. Then, before any run, Julien
+chose to test coaster alone, and the spec was revised to match.
 
 ## Slices
 
@@ -214,4 +226,5 @@ two questions, and the draft took the rest.
 |---|---|
 | Six skills or three | 004-02 resolves it by the rule above. |
 | Activation on natural phrasing in chat | 004-02 adds Claude Code's result to it. The entry stays open until R-02's chat-path run. |
+| Descriptions next to installed competitors | Added by this revision: R-04's overlap with Deep Recon, Forge Idea and grilling, untested. |
 | Testing framework | This is the first spec with tests beyond ad-hoc runs. 004-01 records its choice for the activation test only, and the Markdown skills get no other tests (release plan no-go). |

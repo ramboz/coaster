@@ -62,6 +62,10 @@
 **Deferred:** The picked shape is six skills. The three-skill variant is held.
 **Resolution trigger:** R-04's activation test.
 
+### Decision: Descriptions next to installed competitors
+**Deferred:** R-04's activation test ([spec 004](specs/004-activation-test/spec.md)) runs coaster alone, by Julien's choice on 2026-12-04. Whether coaster's descriptions lose prompts to Deep Recon, Forge Idea or grilling when those are installed is untested. Julien trusts the deferral design, as it works in jig, and accepts a richer skill picked directly. Also untested: a coaster hat started as the subagent of another installed skill, such as grilling's.
+**Resolution trigger:** An issue report of coaster losing a prompt to one of them, or the next release's shaping.
+
 ### Decision: How the encouraging default reads
 **Deferred:** Whether the encouraging default reads as the failure others design against.
 **Resolution trigger:** R-05, asking the pitch's validator.
