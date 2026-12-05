@@ -69,3 +69,15 @@ In Claude Code 2.1.322, a new `CLAUDE_CONFIG_DIR` with no `permissions.defaultMo
 ## A session's scratch folder does not keep a run's record
 
 Slice 002-03 kept its profile, run folder, session transcript and scripts in the Claude Code session's scratch folder. It was cleared 18 days after the run, before the slice closed. The record had to be rebuilt from the session's own log, and the resume it was waiting on was never read. Keep a run's raw record in a lasting folder outside the repository until its slice is DONE.
+
+## An eval run does not record the skill listing
+
+A `claude plugin eval` run's trace names the skills it lists but holds neither their descriptions nor the listing's size, and `/skill-doctor` is not available inside it. Measure the listing headless instead: `claude -p "/context"` in an empty folder, with `--setting-sources project` and `--plugin-dir` on the package. To find the headroom, shrink the budget with `skillListingBudgetFraction` or `SLASH_COMMAND_TOOL_CHAR_BUDGET` until a description lists at under 20 tokens. Do not wait for the debug log's over-budget warning: in spec 004 none appeared even at 0.1%, where every coaster description was dropped.
+
+## Background subagents split an eval run's trace
+
+`challenge`'s hats run in the background. When each reports back, the session resumes with a new query, so the run's `trace.jsonl` holds several `result` events. The first one's `total_cost_usd` is lower than the eval's `costUsd`, which matches the last. Read the cost from the last event. Turns counted by message id do not line up with `max_turns` either, so do not set a limit from that count without a margin.
+
+## A negative grader passes until something shows it can fail
+
+In spec 004's 160 counted runs, every `min: 0, max: 0` hat grader passed. None had met a run that started a hat, since the cases where hats belong carry no such grader. A probe-only copy of a hat case, with the negative graders added, showed them failing. Run each negative grader once where it must fail before relying on its passes.

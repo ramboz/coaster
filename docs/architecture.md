@@ -21,6 +21,7 @@ coaster/
 ├── templates/         # dossier, research brief, challenge round, naming, handoff
 ├── scripts/           # build_host_packages.py renders hosts/claude from source
 ├── hosts/claude/      # the generated, committed Claude Code package, with challenge's hat agents; never edit by hand
+├── evals/activation/  # R-04's activation test: cases for claude plugin eval, outside the package
 ├── docs/prospects/    # one dossier folder per idea
 ├── docs/dogfood/      # what each run on its own idea taught
 └── docs/              # jig's vision, architecture, specs, decisions
