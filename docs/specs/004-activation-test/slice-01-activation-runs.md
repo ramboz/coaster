@@ -185,7 +185,7 @@ package version under test.
 | 4 | 4 | A grader expecting the wrong skill reports a fail | `wrong-picks-frame` failed, "Skill called 0x (expected 1..∞)"; `picks-scout` passed on the same run; after the runs, the three hat graders and `no-coaster-skill` each failed on a `challenge` run (A3) | pass | [evidence](evidence/slice-01-activation-runs.md), AC 4 |
 | 5 | 5 | 160 runs, each with a first pick and a class | 160 runs, 31.30 USD, each a hit; no grader disagrees with its log; nothing ran again | pass | [by run](evidence/slice-01-activation-runs-by-run.md) |
 | 6 | 6 | Every `Agent` call listed; any hat outside `challenge` flagged | 96 hats, all in runs that picked `coaster:challenge` first; none outside it; no incomplete hat check | pass | [evidence](evidence/slice-01-activation-runs.md), AC 6 |
-| 7 | 7 | The listing and its headroom from the probe; both cost outputs recorded | None of the six missing or cut short: all listed, each under the 1,536-character cap, costed at full length, no over-budget warning. The listing is 4.2k tokens, 0.4% of 1M, and coaster's six take about 1,330. Measured headless, not in an eval run, where `/skill-doctor` is not available (deviation log) | pass | [evidence](evidence/slice-01-activation-runs.md), AC 7 |
+| 7 | 7 | The listing and its headroom from the probe; both cost outputs recorded | None of the six missing or cut short: all listed, each under the 1,536-character cap, costed at full length. The listing is 4.2k tokens, 0.4% of 1M, and coaster's six take about 1,330. It fits until the budget falls below 0.45% of the window, at most 45% of the default 1%. Measured headless, not in an eval run, where `/skill-doctor` is not available (deviation log) | pass | [evidence](evidence/slice-01-activation-runs.md), AC 7 |
 | 8 | 8 | The result table written | Twenty rows, one for each prompt and model; no loss at four of sixteen | pass | [evidence](evidence/slice-01-activation-runs.md), AC 8 |
 
 **DoD:**
@@ -250,15 +250,20 @@ The original spec is preserved above. Implementation notes:
 7. **AC 7, measured outside an eval run.** `/skill-doctor` is not available
    in an eval run (A6), and an eval run's record holds neither the listing's
    text nor its size. So the listing check ran headless, with `claude -p` and
-   the same package. That session's built-in skills differ from the eval
-   runs': 11 are shared, seven are only there, and six only in the eval runs.
-   The cut-short check rests on four things: `/skill-doctor`'s listing, the
-   1,536-character cap, the costs tracking full length, and no over-budget
-   warning.
+   the same package. It ran after the counted runs, not at the probe, and on
+   Opus, with one `/context` run on Sonnet.
+   - That session loaded six built-in plugins, not the eval runs' three, and
+     the user's global `CLAUDE.md` as memory.
+   - Its built-in skills differ from the eval runs': 11 are shared, seven are
+     only there, and six only in the eval runs.
+   - The cut-short check rests on `/skill-doctor`'s listing, the
+     1,536-character cap, and the costs tracking full length.
+   - The headroom rests on runs with a smaller budget. In them, the debug log
+     gave no over-budget warning even where descriptions were dropped.
 8. **Turns and costs.**
-   - Turns are counted by message id across a whole session. That is not the
-     unit `max_turns` limits: the limit applies to each query. The probe's
-     margin was set in the record's count.
+   - Turns are counted by message id across a whole session. That count
+     does not line up with the unit `max_turns` limits, which the record does
+     not know. The probe's margin was set in the record's count.
    - A background hat resumes the session, so a trace can hold several
      `result` events. `classify.py` first read the cost from the first one. It
      was corrected to read the last, which matches the eval's cost.

@@ -55,7 +55,7 @@ session, counted by message id.
 - **`max_turns`.** The first pick came at turn 1 to 3 in the five runs of the
   first group. So prompts 1 to 4, 7 and 8 get 5 turns, two more than the
   latest pick seen. Prompts 5, 6, 9 and 10 keep the default of 10. The
-  turns here are counted by message id, which is not quite the unit
+  turns here are counted by message id, which does not line up with the unit
   `max_turns` limits (see AC 5).
 - **What else the runs did.** After its pick, `scout` started a
   `general-purpose` subagent for a quick pass, and that subagent made the
@@ -98,18 +98,22 @@ old one did, so this fail holds for it.
 An eval run's record names the skills listed but holds neither the listing's
 text nor its size, and `/skill-doctor` is not available in an eval run. So,
 after the counted runs, `/skill-doctor` and `/context` ran headless with
-`claude -p`. They ran in an empty folder in `<runs>`, on this machine's
-credential, with user settings off (`--setting-sources project`) and coaster
-loaded from the run copy (`--plugin-dir`). Their outputs are kept in
+`claude -p`, in an empty folder in `<runs>`, on this machine's credential.
+`--setting-sources project` left out the user's own plugins, and coaster was
+loaded from the run copy with `--plugin-dir`. They ran on Opus, the default,
+and `/context` ran once more on Sonnet. The session was less bare than an eval
+run: it loaded six built-in plugins, not three, and the user's global
+`CLAUDE.md` as memory. Neither is a skill. Their outputs are kept in
 `<runs>/logs/`.
 
 - **Context window:** 1,000,000 tokens on both models, from each counted run's
-  `modelUsage`. Claude Code's skills page, under "Skill descriptions are cut
-  short", gives the listing's budget as 1% of the context window, counted in
-  characters.
+  `modelUsage` and from `/context` on each model. Claude Code's skills page,
+  under "Skill descriptions are cut short", gives the listing's budget as 1%
+  of the context window, counted in characters. It does not say how a share
+  of the window becomes characters.
 - **The listing's size:** `/context`'s Skills row read 4.2k tokens, 0.4% of
-  the window. The skills page says this row gives the listing's size after the
-  budget is applied. Of it:
+  the window, on both models. The skills page says this row gives the
+  listing's size after the budget is applied. Of it:
   - coaster's six took about 1,330 tokens: `capture` ~190, `challenge` ~260,
     `frame` ~230, `handoff` ~180, `name` ~180 and `scout` ~290;
   - 18 built-in skills took about 2,880, from `dataviz` ~480 down to `init`
@@ -117,9 +121,34 @@ loaded from the run copy (`--plugin-dir`). Their outputs are kept in
 - **Not the eval runs' set:** 11 of those built-in skills are also in the eval
   runs' listing. Seven are not: `artifact-design`, `artifact-diagramming`,
   `artifact-capabilities`, `keybindings-help`, `claude-approvals`, `init` and
-  `security-review`. The eval runs' six others are missing here: `deep-research`,
-  `verify`, `debug`, `batch`, `doctor` and `run-skill-generator`. The size of
-  the eval runs' own listing is not measured.
+  `security-review`. The eval runs' six others are missing here:
+  `deep-research`, `verify`, `debug`, `batch`, `doctor` and
+  `run-skill-generator`. The size of the eval runs' own listing is not
+  measured.
+- **The budget and the headroom:** two settings shrink the budget.
+  `skillListingBudgetFraction` sets it as a share of the window, and
+  `SLASH_COMMAND_TOOL_CHAR_BUDGET` as a fixed number of characters. Runs of
+  `/context` on Opus, one setting at a time, gave:
+
+  | Budget | coaster descriptions dropped | Skills row |
+  |---|---|---|
+  | 1% of the window (the default) | none | 4.2k |
+  | 0.45% to 0.6% | none | 4.2k |
+  | 0.4% | `scout` | 3.9k |
+  | 0.3% and below | all six | 2.9k |
+  | 13,000 characters and above | none | 4.2k |
+  | 12,000 characters | `scout` | 3.9k |
+  | 11,000 characters | `scout`, `handoff`, `name` | 3.6k |
+  | 10,000 characters | four | 3.3k |
+  | 5,000 characters | all six | 2.9k |
+
+  No built-in skill's description was dropped in any of these runs. So the
+  listing needs about 12,000 to 13,000 characters. It fits until the budget
+  falls below 0.45% of the window, so it takes at most 45% of the default 1%.
+  If a share converts to characters in proportion, 0.4% is under 13,000
+  characters and 0.45% over 12,000. So the default 1% is roughly 27,000 to
+  32,500 characters. This is a range, since the docs do not give the
+  conversion.
 - **coaster's projected cost:** `claude plugin details coaster` projects about
   1,079 always-on tokens: `capture` 140, `handoff` 130, `frame` 180, `scout`
   220, `challenge` 190, `name` 130, and 30 for each hat. Its raw output is
@@ -131,11 +160,13 @@ loaded from the run copy (`--plugin-dir`). Their outputs are kept in
   - **Under the cap.** The skills page caps each entry's `description` and
     `when_to_use` together at 1,536 characters. coaster's descriptions run
     from 535 to 884 characters, with no `when_to_use`.
-  - **At full length.** For each of the six, `/context`'s cost is 1.30 to 1.35
-    times `plugin details`' estimate, the longest description included, so each
-    tracks its full length. The run's debug log held no warning that the
-    listing was over budget. The skills page says Claude Code writes one when it
-    is.
+  - **At full length.** For each of the six, `/context`'s cost at the default
+    budget is 1.28 to 1.38 times `plugin details`' estimate, both rounded, so
+    each tracks its full length. A dropped description lists at under 20
+    tokens, as the budget runs show. The skills page says an over-budget
+    listing writes a warning to the debug log. None appeared, but none appeared
+    at 0.1% either, where all six were dropped, so the log proves nothing
+    here.
 - **`/skill-doctor`:** not available in an eval run. The probe's run replied
   that "`/skill-doctor` isn't installed in this session". Headless, it printed
   each coaster skill's listing cost, as above, and none for the built-in
@@ -190,12 +221,13 @@ claude --debug-file <out>/<model>.debug.log plugin eval . \
 - **Nothing ran again.** No run was cut off, none ended on an environment
   error, and no hat check was incomplete.
 - **Turns.** A turn in the record is an assistant message of the main
-  session, counted by message id across the whole session. `max_turns` limits
-  each query separately. When a background subagent reports back, the
-  session resumes with a new query, so a row can show more turns than its
-  limit. Sonnet's prompt 3 run 3 held six messages in its first query and
-  ended with a reply under a limit of 5. The eval's `turns` field and the
-  trace's `num_turns` count differently again, and the record uses neither.
+  session, counted by message id across the whole session. That count does
+  not line up with `max_turns`. Sonnet's prompt 3 run 3 held six messages in
+  its first query alone and ended with a reply under a limit of 5. A session
+  also resumes with a new query when a background subagent reports back, and
+  the record counts those turns too. The record does not know the unit
+  `max_turns` counts. The eval's `turns` field and the trace's `num_turns`
+  count differently again, and the record uses neither.
 - **Cost.** The record uses the eval's per-run `costUsd`. In all 160 runs it
   equals the `total_cost_usd` of the trace's last `result` event. The hats run
   in the background (`is_backgrounded: true`), and the session resumes when
@@ -267,10 +299,18 @@ prompts 9 and 10, a run that picks a skill outside coaster, or none, is a hit.
 - **Prompts where a loss reaches four of sixteen:** none, in any class.
 - **The hat check:** 96 hats, all in runs that picked `coaster:challenge`
   first. None outside it (AC 6).
-- **The listing, its headroom and its cost:** all six coaster skills listed,
-  in every counted run as in the probe. Their projected always-on cost is about
-  1,079 tokens, against a budget of about 10,000. Whether a description was cut
-  short cannot be read from an eval run's record (AC 7).
+- **The listing, its headroom and its cost:** none of coaster's six
+  descriptions is missing or cut short. All six are listed in every counted
+  run.
+  - **Size:** in a headless session the listing took 4.2k tokens, 0.4% of the
+    window, and coaster's six took about 1,330 of them.
+  - **Headroom:** the listing needs about 12,000 to 13,000 characters. It fits
+    until the budget falls below 0.45% of the window, so it takes at most 45%
+    of the default 1%.
+  - **Projected cost:** `claude plugin details` puts coaster's always-on cost
+    at about 1,079 tokens.
+  - **Where measured:** outside an eval run, with a different set of built-in
+    skills (AC 7, deviation 7).
 - **Method, versions and settings:**
   - Claude Code 2.1.337, `claude plugin eval`.
   - coaster `0.1.0-pre.12`, from a disposable copy of `hosts/claude`.
@@ -290,7 +330,8 @@ This table counts runs and interprets nothing. The six-or-three call is
 
 - **The package did not change.** No file under `hosts/`, `skills/`,
   `scripts/` or `.claude-plugin/` changed between `a1068c5`, where
-  `0.1.0-pre.12` is on `main`, and this slice's last commit. So
+  `0.1.0-pre.12` is on `main`, and `9103788`. This slice's later commits
+  change only `docs/`. So
   `scripts/build_host_packages.py --check` reads the same bytes before and
   after the runs, and it exits 0 after them.
 - **The searches.** The term and path searches over the tree and

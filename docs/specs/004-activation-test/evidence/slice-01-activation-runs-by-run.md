@@ -8,8 +8,8 @@ column's.
 
 - **Turns:** assistant messages of the main session, counted by message id
   across the whole session, including the turns after a background subagent
-  reports back. `max_turns` limits each query separately, so a row can show
-  more turns than its limit.
+  reports back. The count does not line up with `max_turns`, so a row can
+  show more turns than its limit.
 - **Ended:** "done" is a run that ended with a reply; "turn limit" is a run that
   reached its `max_turns`, which the eval reports as an error.
 - **`Agent` calls:** each `subagent_type`, with the count when it was called
