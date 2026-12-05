@@ -121,6 +121,10 @@ other packaged byte as it was, apart from the version.
 
 **Code revision / dirty-change identity:** The commit holding the changed
 descriptions, and the pre-release version under test.
+Observed: no description changed, so there is no such commit. The call rests
+on 004-01's runs of `0.1.0-pre.12`. Both `plugin.json` files still read
+`0.1.0-pre.12`, and this slice's commits touch nothing under `skills/`,
+`hosts/`, `templates/` or `scripts/`.
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
@@ -170,7 +174,12 @@ The original spec is preserved above. Implementation notes:
    activation test's run scripts were copied unchanged from `<runs>` into
    `evals/activation/tools/`, with a README. No AC names them. The inbox item
    from 004-01 asked for them before spec 004 is DONE, since 004-01's record
-   cites two of them and this slice ran no rerun.
+   cites two of them and this slice ran no rerun. The item said "beside
+   `evals/activation/`"; they went inside it, as `tools/`, next to the cases
+   they run. By `claude plugin eval --help`, a folder with no `case.yaml` and
+   no `prompt.md` is not a case, but no run has had `tools/` in place yet.
+   `run_table.py` stays as copied: it has three unused lines and no
+   executable bit, and it is run with `python3`.
 2. **The craft pass uses Julien's `pr-review`.** 004-01's craft pass was
    built with jig's bundled baseline by mistake. The `candidates` step was
    skipped, and `--non-interactive` hid the fail-fast that would have caught
@@ -180,6 +189,14 @@ The original spec is preserved above. Implementation notes:
    loss reached the bar, and no description was missing or cut short. So no
    flow case, no description change, no rebuild and no rerun took place, as
    the ACs allow.
+4. **Review findings.** Both reviews found the evidence still waiting on the
+   ADR-0003 go-ahead that had been given. The record now quotes it. The
+   release plan's "picked the expected skill first" became "were hits", since
+   prompts 9 and 10 expect no pick. The scripts' README now gives
+   `run_case.sh`'s differences, the absolute `<out-dir>`, `classify.py`'s
+   file-name rule and the source of the case rule. The ADR note's "this kill
+   criterion" stays as Julien approved it: it follows the list whose R-04
+   item it means.
 
 ### Reconciliation sweep
 

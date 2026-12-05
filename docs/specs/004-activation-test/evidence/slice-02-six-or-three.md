@@ -61,7 +61,8 @@ to Julien for ADR-0003, after its kill criteria, with its link written for
 > this kill criterion was not met. A hat started as the subagent of another
 > installed skill, such as grilling's, is untested. The decision is unchanged.
 
-Status: waiting for Julien's go-ahead.
+Status: appended to ADR-0003 on Julien's go-ahead, 2026-12-04. Asked whether
+to append the note as written above, Julien chose "Append the note".
 
 ## The release plan and the entries (AC 8)
 
