@@ -1,7 +1,7 @@
 ---
-status: REVIEWED
+status: RECONCILED
 dependencies: [002-02]
-last_verified:
+last_verified: 2026-12-04
 frame_review: true
 claimed_by: claude/trusting-blackburn-a5b423
 ---
@@ -171,7 +171,7 @@ that was installed and the installed version.
 - [x] Implementation review passed.
 - [x] Deviation log produced under this slice heading.
 - [x] Reconciliation sweep produced under this slice heading.
-- [ ] Reconciliation review passed.
+- [x] Reconciliation review passed.
 - [x] `docs/refinement-todo.md` updated if any decisions were deferred during
       implementation. None was; the follow-ups are parked in the inbox.
 
@@ -191,13 +191,14 @@ user's.
 The original slice is preserved above, with each ruling dated under its AC. Implementation notes:
 
 1. **The first session ran in auto mode.** The scenario starts `claude` with no permission flag, which the slice took to mean the default mode. Claude Code 2.1.322 starts a fresh profile in auto mode when no mode is set: all 34 of the transcript's permission-mode entries say `auto`, most prompts never showed, and no "don't ask again" rule was saved. On 2026-11-12 Julien chose to finish on a resume in the default mode, with `permissions.defaultMode` set in the profile and `--permission-mode default` passed. AC 4 passes by his ruling. The inbox and a new learning record the default for later runs.
-2. **A2's friction was not judged.** The spec's A2 says Julien judges the helpers' friction here. In auto mode no helper prompt was recorded and no rule was saved, so it was not, and A2 carries a note. ADR-0002 and the release plan's second look at the helpers' "don't ask again" exposure stand on 002-01's probe.
+2. **A2's friction was not judged.** The spec's A2 says Julien judges the helpers' friction here. In auto mode no helper prompt was recorded and no rule was saved, so it was not, and A2 carries a note. ADR-0002 and the release plan's second look at the helpers' "don't ask again" exposure stand on 002-01's probe. ADR-0002 said 002-03 would record the rule again and named it in its repeat-prompt kill criterion; on Julien's go-ahead, a dated note at its end says neither was shown here.
 3. **The raw record was lost before the slice closed.** The profile, the run folder, the transcript and the scripts that read it sat in this session's scratch folder, which was cleared on 2026-11-30. The evidence file was written on 2026-12-04 from the notes and script output kept in this session's own log. Its counts for each step were recounted from that output, and they correct one figure in the run's notes, the quick pass's number of searches. Nothing in the record can be checked again against the run. A new learning says where to keep a run's record.
 4. **`handoff` counts as run by ruling, not by evidence.** The first session ended after `name`. Nobody read the resume that was to run `handoff`, because its log went with the scratch folder, and on 2026-12-04 Julien ruled that it worked. So this slice never checked `handoff.md`, and 002-01's installed runs remain `handoff`'s checked evidence, as AC 2 provides for a skill that did not run. The release plan's whole-loop check says the same.
 5. **Synced plugins loaded though the floor showed none.** `claude plugin list` after sign-in showed coaster only, but jig, data and cowork-plugin-management loaded at the first session's start. jig's hooks ran, wrote four files in the run folder and added a hint to the context, and the session made no call to any of them. AC 3 asks only that a plugin that joins be named, with the files its hooks wrote, and they were disabled before the resume. The learning on synced plugins now says when they arrive.
 6. **The hat check was adapted to the interactive transcript.** As AC 5 asked, the record says how: each hat was matched to its `Agent` call through its subagent's `meta.json`, and its system prompt was read from the `prompt_snapshot` attachment, with 002-02's comparison unchanged. The script was lost with the scratch folder; the evidence file and the learning on subagent transcripts describe the method.
 7. **The idea's folder name came from this session's log.** AC 6 asks for a search for the slug and for words Julien names. With the dossier gone, the slug was read from this session's own log, where the analysis had printed it. Julien named two words, kept outside the repository, and the search also covered the names `name` checked, read from the same log. The first draft of this record wrote the two words into row 6 and into this item. Both reviews caught it before any push. The words were removed and the commit that added them was amended, so no commit on the branch holds them, and the searches were run again on the tree and on `git log -p origin/main..HEAD`.
-8. **The record was corrected after review.** Besides the two words, the reviews found that the record said no "don't ask again" rule was offered, when it shows only that none was saved. It did not say that the six searches of `scout`'s second try came back with Claude Code's message for a declined tool call, which a `WebSearch` prompt may have caused. The hat row left out each hat's `SubagentHandback` call, the release plan counted three slices in a spec that now has four, and the `scout` follow-up left out jig's hint in the same session. All were fixed in the amended commit.
+8. **The record was corrected after review.** Besides the two words, the reviews found that the record said no "don't ask again" rule was offered, when it shows only that none was saved. It did not say that the six searches of `scout`'s second try came back with Claude Code's message for a declined tool call, which a `WebSearch` prompt may have caused. The hat row left out each hat's `SubagentHandback` call, the release plan counted three slices in a spec that now has four, and the `scout` follow-up left out jig's hint in the same session. All were fixed in the amended commit, apart from the release plan's opening count, which the reconciliation review caught and which now also names 002-01 to 002-03.
+9. **Half of the preserved behaviour was not checked.** The scenario says `capture` still asks only its five questions and judges nothing. The record kept only `capture`'s calls, one `Write` and six `Edit`s with no search, across three replies from Julien. How many questions it asked and what the dossier said were lost with the run folder, so this half went unchecked, and so did the spec's non-goal about whether the run tripped on `capture`'s two inbox follow-ups. `challenge` ran only on Julien's request.
 
 ### Reconciliation sweep
 
@@ -213,7 +214,8 @@ The original slice is preserved above, with each ruling dated under its AC. Impl
 | `docs/memory/learnings.md` | `updated` | New: a fresh profile starts in auto mode; a session's scratch folder does not keep a run's record. Extended: when synced plugins arrive; matching hats in an interactive transcript. |
 | `docs/memory/glossary.md` | `no-op` | No new term. |
 | `docs/decisions/lightweight-decisions.md` | `no-op` | Julien's three rulings settle this run's evidence and set no rule for later work, so they stay under ACs 2 and 4. |
-| `docs/decisions/adr-0002-helpers-ask-for-bash.md`, `docs/decisions/adr-0003-hats-as-plugin-agents.md` | `no-op` | ADR-0002 stands on 002-01's probe (deviation 2). ADR-0003's B1 held again, and none of its kill criteria was met. |
+| `docs/decisions/adr-0002-helpers-ask-for-bash.md` | `updated` | Accepted, so append-only. On Julien's go-ahead, a dated note says 002-03 recorded no helper prompt and saved no rule, so its settled assumption rests on 002-01's probe and its repeat-prompt criterion waits for later use (deviation 2). The decision is unchanged. |
+| `docs/decisions/adr-0003-hats-as-plugin-agents.md` | `no-op` | B1 held again, and none of its kill criteria was met. |
 | `docs/releases/claude-code-first-release.md` | `updated` | The whole-loop check points at this slice and says `handoff` counts as run by Julien's ruling. |
 | `docs/specs/002-whole-loop-installed/spec.md` | `updated` | Notes on A2 and A5. This slice is the spec's last, so the spec goes to DONE with it. |
 | `evidence/slice-03-run.md`, `reviews/slice-03-*.md` | `updated` | The run's shape, and the review verdicts. |

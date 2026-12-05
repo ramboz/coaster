@@ -45,6 +45,11 @@ In all: `Edit` 29, `WebSearch` 22, `Write` 9, `WebFetch` 7, `Agent` 3, `Bash` 2,
 - **The installed folder (AC 4).** Only two calls named `<root>`, and both were helpers run from the installed path: `python3 "<root>/skills/scout/scripts/link_check.py" ./docs/prospects/<slug>` and `python3 "<root>/skills/name/scripts/name_check.py" <candidates>`. No `Read`, `Glob` or `Grep` touched it.
 - **The link check (AC 3).** It checked 24 links: 20 resolved, and 4 sites refused the automated request with a 403. An `Edit` to the dossier followed it.
 
+## Preserved behaviour
+
+- **`challenge` ran only on Julien's request:** he started it with `/coaster:challenge`, and no hat was started at any other point.
+- **`capture`: not checked.** The log shows `capture` used only `Write` (1) and `Edit` (6), with no search or fetch, across three replies from Julien. How many questions it asked, and whether the dossier judged anything, were not recorded before the run folder was lost. So whether the run tripped on `capture`'s two follow-ups in `docs/inbox.md` is not known either.
+
 ## The hat check (AC 5)
 
 002-02's comparison read headless stream-json logs and matched each `Agent` call to its subagent through the `task_started` event. The interactive transcript has neither `init` nor `task_started`. So the command was adapted: it read each subagent's `subagents/agent-<id>.meta.json`, beside the session's transcript, for its `agentType` and the `toolUseId` of the `Agent` call that started it. It took each hat's system prompt from the `prompt_snapshot` attachment in that subagent's transcript, and compared it with the installed agent file's body using 002-02's `parts_of_agent` and comparison unchanged.

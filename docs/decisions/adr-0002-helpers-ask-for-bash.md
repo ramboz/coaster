@@ -74,6 +74,8 @@ The probe fired this ADR's first kill criterion. Julien weighed Option D, execut
 - An issue report shows users accepting the broad rule despite the warning. coaster has no telemetry, so the standing trigger is the scope-4 release check before `v0.1.0`, which reviews this exposure again (tracked in `docs/refinement-todo.md`). Option D is then the next step, after checking that the execute bit survives the build, git and the plugin install.
 - Users find the repeat prompts bad enough to stop using the helpers, as 002-03 or later use shows.
 
+> **Note, 2026-12-04:** slice 002-03's session ran in auto mode, recorded no helper prompt and saved no "don't ask again" rule ([its deviation 2](../specs/002-whole-loop-installed/slice-03-next-real-idea.md)). So the settled assumption above still rests on 002-01's probe, and the repeat-prompt criterion waits for later use. The decision is unchanged.
+
 ## Open questions
 
 None.
