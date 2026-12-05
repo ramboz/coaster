@@ -10,6 +10,8 @@ substrate: non-interactive
 
 Craft pass on a second re-check by the same reviewer, not a fresh review.
 
+> **Note, 2026-12-04:** this pass applied jig's bundled `pr-review` baseline, not Julien's own `pr-review` skill. The `candidates` step had not run, so jig dropped the `--richer-skill pr-review` pick, and `--non-interactive` turned off the check that stops the build there. The `prompt_source` above gives the command as run. See [slice 004-02's deviation 2](../slice-02-six-or-three.md#deviation-log-after-reconciliation).
+
 First review (pass, nine nits): the record left the cost gap unexplained, though the traces explain it. Turns were counted across resumed queries. The hat graders were never shown able to fail (A3). `no-coaster-skill` required the `coaster:` prefix, and `classify.py` ignored hats on prompts 9 and 10. Four more: the dates' clock, the ceilings as run (38 + 52 USD) against AC 2's 105.5, the package and search results missing from the evidence, and `Task` against `Agent`.
 
 Fixes (9103788):

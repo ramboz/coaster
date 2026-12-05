@@ -84,7 +84,7 @@ In spec 004's 160 counted runs, every `min: 0, max: 0` hat grader passed. None h
 
 ## A craft pass picks its skill from `candidates`, run in full
 
-`review.py pr-review --non-interactive` does not stop when no richer skill is named, so 004-01's craft pass used jig's bundled baseline instead of Julien's own `pr-review`. The `candidates` step had been skipped, and its output cut short. In this repository, run `review.py candidates pr_review --pass craft` first, read all of it, and pass the skill with `--richer-skill`. In 004-02, jig 2.18.0 listed `pr-review` only as speculative, under its own `independent-review` as high-confidence, so pick it by name. Leave out `--non-interactive` in a session someone is watching, and check that the prompt names the skill's `SKILL.md` before starting the reviewer.
+`review.py pr-review` takes a `--richer-skill` pick from the file `candidates` writes. 004-01's craft build named `pr-review`, but `candidates` had not run, so jig dropped the pick, and `--non-interactive` turned off the check that stops the build there. The pass used jig's bundled baseline instead of Julien's own `pr-review`, and its record's `prompt_source` still names `pr-review`. In this repository, run `review.py candidates pr_review --pass craft` first, read all of it, and pass the skill with `--richer-skill`. In 004-02, jig 2.18.0 listed `pr-review` only as speculative, under its own `independent-review` as high-confidence, so pick it by name. Leave out `--non-interactive` in a session someone is watching, and check that the prompt names the skill's `SKILL.md` before starting the reviewer.
 
 ## A craft record lists every installed skill
 

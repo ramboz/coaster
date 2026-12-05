@@ -195,7 +195,8 @@ overlap with the competitors, is not tested here (Decisions).
   say. They do not give its line format, so 004-02 copies one from a real
   session's transcript. 004-02 uses it to check a counted coaster miss within the loop's flow.
   If it does not work, the record says so and Julien makes the call without
-  that check.
+  that check. _Untested in 004-02: no coaster miss counted, so no case used
+  `history_file`._
 - **A8.** The listing check shows how much of the listing budget coaster's six
   descriptions take in an eval run, alone and with no usage history. It cannot
   show `RCH-03`'s drop: descriptions past 1% of the context window go,
