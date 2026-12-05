@@ -130,20 +130,23 @@ run: it loaded six built-in plugins, not three, and the user's global
   `SLASH_COMMAND_TOOL_CHAR_BUDGET` as a fixed number of characters. Runs of
   `/context` on Opus, one setting at a time, gave:
 
-  | Budget | coaster descriptions dropped | Skills row |
-  |---|---|---|
-  | 1% of the window (the default) | none | 4.2k |
-  | 0.45% to 0.6% | none | 4.2k |
-  | 0.4% | `scout` | 3.9k |
-  | 0.3% and below | all six | 2.9k |
-  | 13,000 characters and above | none | 4.2k |
-  | 12,000 characters | `scout` | 3.9k |
-  | 11,000 characters | `scout`, `handoff`, `name` | 3.6k |
-  | 10,000 characters | four | 3.3k |
-  | 5,000 characters | all six | 2.9k |
+  | Budget | coaster descriptions dropped | Built-in descriptions dropped | Skills row |
+  |---|---|---|---|
+  | 1% of the window (the default) | none | none | 4.2k |
+  | 0.45% to 0.6% | none | none | 4.2k |
+  | 0.4% | `scout` | none | 3.9k |
+  | 0.3% | all six | none | 2.9k |
+  | 0.1% and 0.2% | all six | `init`, `security-review` | 2.9k |
+  | 13,000 characters and above | none | none | 4.2k |
+  | 12,000 characters | `scout` | none | 3.9k |
+  | 11,000 characters | `scout`, `handoff`, `name` | none | 3.6k |
+  | 10,000 characters | `scout`, `handoff`, `name`, `frame` | `security-review` | 3.3k |
+  | 5,000 characters | all six | `init`, `security-review` | 2.9k |
 
-  No built-in skill's description was dropped in any of these runs. So the
-  listing needs about 12,000 to 13,000 characters. It fits until the budget
+  No built-in description was dropped at 11,000 characters or more, or at
+  0.3% of the window or more. At 10,000 characters, `security-review`'s was
+  dropped while two of coaster's were still whole. So the listing needs about
+  12,000 to 13,000 characters. It fits until the budget
   falls below 0.45% of the window, so it takes at most 45% of the default 1%.
   If a share converts to characters in proportion, 0.4% is under 13,000
   characters and 0.45% over 12,000. So the default 1% is roughly 27,000 to

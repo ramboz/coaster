@@ -260,6 +260,10 @@ The original spec is preserved above. Implementation notes:
      1,536-character cap, and the costs tracking full length.
    - The headroom rests on runs with a smaller budget. In them, the debug log
      gave no over-budget warning even where descriptions were dropped.
+   - At the smallest budgets, two built-in descriptions were dropped too:
+     `security-review`'s while two of coaster's were still whole, then
+     `init`'s. The order bears on `RCH-03`'s "least-invoked first", which this
+     check does not test.
 8. **Turns and costs.**
    - Turns are counted by message id across a whole session. That count
      does not line up with the unit `max_turns` limits, which the record does
