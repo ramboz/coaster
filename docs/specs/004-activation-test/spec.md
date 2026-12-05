@@ -171,7 +171,9 @@ overlap with the competitors, is not tested here (Decisions).
 - **A3.** A `tool_used` grader can match an `Agent` call by its
   `subagent_type`, `coaster:skeptic` and so on, as it matches a `Skill` call by
   its skill name. The docs show the second, not the first. The stream-json log or the debug log is the
-  fallback, and the record says which one listed the calls.
+  fallback, and the record says which one listed the calls. _Held in 004-01:
+  a probe-only case showed the hat graders failing on a `challenge` run, and
+  the stream-json log listed the calls (004-01's deviation 5)._
 - **A4.** A low `max_turns` stops runs of prompts 1 to 4, 7 and 8 soon after
   their first pick, before a skill does much work. 004-01's probe sets the
   value and records why. Prompts 5, 6, 9 and 10, where a hat could start a
@@ -186,7 +188,9 @@ overlap with the competitors, is not tested here (Decisions).
   suite, and the probe sets a ceiling.
 - **A6.** `/skill-doctor`, sent as a case's prompt, prints each coaster
   skill's listing cost, and the run's debug log keeps it. If it does not,
-  `claude plugin details` gives the projected cost.
+  `claude plugin details` gives the projected cost. _Did not hold in 004-01:
+  `/skill-doctor` is not available in an eval run. It and `/context` ran
+  headless instead (004-01's deviation 7)._
 - **A7.** A case's `history_file` gives a run one earlier exchange, as the docs
   say. They do not give its line format, so 004-02 copies one from a real
   session's transcript. 004-02 uses it to check a counted coaster miss within the loop's flow.
