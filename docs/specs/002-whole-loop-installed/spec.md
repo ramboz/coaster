@@ -274,7 +274,7 @@ Julien accepted each of these on 2026-11-11, as the draft proposed them.
   any Python command in the project. Julien chose to keep jig's form and have
   the README tell users to answer Yes instead (ADR-0002). He judges the
   friction in 002-03.
-  **002-03, 2026-12-04:** its session ran in auto mode, which offered no
+  **002-03, 2026-12-04:** its session ran in auto mode and recorded no
   helper prompt, so the friction was not judged there. The probe's finding
   stands (002-03's AC 4 ruling).
 - **A3.** The parent pastes the packaged sections into each hat's prompt

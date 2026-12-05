@@ -1,5 +1,5 @@
 ---
-status: IN_PROGRESS
+status: REVIEWED
 dependencies: [002-02]
 last_verified:
 frame_review: true
@@ -167,8 +167,8 @@ that was installed and the installed version.
 **DoD:**
 - [x] All ACs pass, with the table above filled in from the real run. ACs 2
       and 4 pass by Julien's rulings.
-- [ ] Reviewed by `reviewer` subagent. Reviewer prompt built by `review.py`.
-- [ ] Implementation review passed.
+- [x] Reviewed by `reviewer` subagent. Reviewer prompt built by `review.py`.
+- [x] Implementation review passed.
 - [x] Deviation log produced under this slice heading.
 - [x] Reconciliation sweep produced under this slice heading.
 - [ ] Reconciliation review passed.
