@@ -43,6 +43,7 @@
 ### Decision: Activation on natural phrasing in chat
 **Deferred:** How to make `capture` fire on natural phrasing without hooks in chat.
 **Resolution trigger:** R-04's activation test, then R-02's chat-path run.
+**Claude Code's result, 2026-12-04:** R-04's activation test ran with coaster alone, each run a new session. Each of prompts 1 to 8 picked its coaster skill first in 16 of 16 runs, on Sonnet and Opus. No run picked no skill: 0 of 128. There was no rerun, so no count is in-sample ([slice 004-01](specs/004-activation-test/slice-01-activation-runs.md)). The entry stays open for R-02's chat-path run.
 
 ### Decision: The helpers' "don't ask again" exposure
 **Deferred:** Answering "don't ask again" to a helper prompt saves `Bash(python3 *)`, which allows any Python command in the project. [ADR-0002](decisions/adr-0002-helpers-ask-for-bash.md) keeps jig's command form and warns users in the README and in `scout` and `name`. The in-session warning is not reliable: `name` ran its helper without it on `0.1.0-pre.8`, and again at both helper calls on `0.1.0-pre.10`, after the warning moved before the command. Option D, executable helpers run by their own path, is the fallback. It would remove only coaster's share of the exposure, because the model's own inline `python3 -` edits, seen in several of 002-01's runs, would also run unprompted under that rule.
@@ -58,13 +59,15 @@
 **Deferred:** Spec Kit was named as something not to depend on, and nothing more was inferred.
 **Resolution trigger:** Julien names one, or the side-by-side against the Deep Recon toolbox and the-researcher runs.
 
-### Decision: Six skills or three
-**Deferred:** The picked shape is six skills. The three-skill variant is held.
+### ~~Decision: Six skills or three~~ — RESOLVED 2026-12-04
+~~**Deferred:** The picked shape is six skills. The three-skill variant is held.~~
 **Resolution trigger:** R-04's activation test.
+**Resolved by:** [slice 004-02](specs/004-activation-test/slice-02-six-or-three.md). Julien kept six skills on 2026-12-04. In R-04's activation test, with coaster alone, no coaster skill took another's prompt in any of the 128 runs of prompts 1 to 8. None of the six descriptions was missing or cut short from the listing ([slice 004-01](specs/004-activation-test/slice-01-activation-runs.md)).
 
 ### Decision: Descriptions next to installed competitors
 **Deferred:** R-04's activation test ([spec 004](specs/004-activation-test/spec.md)) runs coaster alone, by Julien's choice on 2026-12-04. Whether coaster's descriptions lose prompts to Deep Recon, Forge Idea or grilling when those are installed is untested. Julien trusts the deferral design, as it works in jig, and accepts a richer skill picked directly. Also untested: a coaster hat started as the subagent of another installed skill, such as grilling's.
 **Resolution trigger:** An issue report of coaster losing a prompt to one of them, or the next release's shaping.
+**After R-04, 2026-12-04:** no description changed, so no competitor phrase from `V-02` was written into one ([slice 004-02](specs/004-activation-test/slice-02-six-or-three.md)).
 
 ### Decision: How the encouraging default reads
 **Deferred:** Whether the encouraging default reads as the failure others design against.

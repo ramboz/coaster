@@ -93,6 +93,15 @@ A breach of the `Agent` prompt list is met first by tightening `challenge`'s wor
 
 > **Note, 2026-11-12:** a note that only says where the dossier's own files are counts as part of the dossier path, not a breach (Julien's ruling in [slice 002-02's AC 6](../specs/002-whole-loop-installed/slice-02-challenge-round.md); [lightweight decisions](lightweight-decisions.md)). `i1s`'s lane-file note therefore did not reopen this choice.
 
+> **Note, 2026-12-04:** R-04's activation test
+> ([spec 004](../specs/004-activation-test/spec.md)), with coaster alone, saw
+> no hat started directly outside `challenge`. Across 160 new sessions on
+> Sonnet and Opus, all 96 hats came in runs that picked `challenge` first.
+> The two prompts written to draw a hat, "Be skeptical about this migration
+> plan" and "How would a competitor react", started none. So B2 held, and
+> this kill criterion was not met. A hat started as the subagent of another
+> installed skill, such as grilling's, is untested. The decision is unchanged.
+
 ## Open questions
 
 - How the chat path gives its hats their rules when it is built. It keeps the paste for now.

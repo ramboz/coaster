@@ -42,6 +42,7 @@ demoable value on its own (not "just the data model" / "just the parser").
   - Why it matters: Overlap, not count, drives wrong selection (`S-06`), and a new pack's descriptions drop first (`RCH-03`). The result could reopen six skills or three.
   - Retirement path: Ten natural prompts under `claude plugin eval`, with grilling and the BMAD toolbox installed; costs in `/skill-doctor`. Some prompts could pull in coaster's hat agents, such as "be skeptical about this plan", and the record lists every `Agent` call (ADR-0003).
   - Note, 2026-12-04: Julien chose to run the test with coaster alone ([spec 004](../specs/004-activation-test/spec.md)). It answers the six or three call, and the hat check for hats the main model starts directly. Overlap with Deep Recon, Forge Idea and grilling stays untested: it rests on the deferral design, which accepts a richer skill picked directly, and `docs/refinement-todo.md` tracks it.
+  - Result, 2026-12-04: with coaster alone, all 160 runs picked the expected skill first, and Julien kept six skills ([slice 004-02](../specs/004-activation-test/slice-02-six-or-three.md)). The overlap with Deep Recon, Forge Idea and grilling stays open, as the note above says.
 - Risk: The grilling hand-off loses the challenge's flow or its posture (R-03).
   - Why it matters: Nested calls return to the main session (`ENB-06`), and grilling interviews relentlessly (`C-07`).
   - Retirement path: In Claude Code, hand off to grilling with and without the hats' rules, and check the dossier still gets updated.
@@ -90,7 +91,7 @@ The full register, R-01 to R-10, is in the [dossier](../prospects/coaster/dossie
 | claude.ai chat path (R-02), UC-7 and UC-8 | Julien's decision, 2026-11-09; never run | It becomes the next release |
 | R-09 and R-10 | Both depend on the chat path | They move with it |
 | Codex and Copilot | Planned for later, as v1 | Claude first |
-| Three-skill variant | Held until R-04 | Returns only if the activation test calls for it |
+| Three-skill variant | R-04's test found no coaster miss and no description dropped ([004-01](../specs/004-activation-test/slice-01-activation-runs.md)) | Julien kept six on 2026-12-04 ([004-02](../specs/004-activation-test/slice-02-six-or-three.md)) |
 | R-01, the BMAD toolbox test | Not a ship criterion | It does not block an install; run it if time allows |
 | Community marketplace listing and the essay (R-06) | Not in the delivery order | The pegboard listing comes first |
 
@@ -131,7 +132,7 @@ review — not here.
 - Before this release can ship:
   - `claude plugin validate --strict` passes on the package.
   - A fresh install from GitHub runs the whole loop. Spec 002's slices 002-01 to 002-03 are the record. In [slice 002-03](../specs/002-whole-loop-installed/slice-03-next-real-idea.md), Julien's real idea went from `capture` to a go and `name` from a fresh install. Its `handoff` counts as run by his ruling, and 002-01's installed runs are `handoff`'s checked evidence.
-  - R-04's activation test has a result, and the six or three call is made.
+  - R-04's activation test has a result, and the six or three call is made. [Slice 004-01](../specs/004-activation-test/slice-01-activation-runs.md) is the result: all 160 runs picked the expected skill first, and no hat started outside `challenge`. Julien kept six skills on 2026-12-04 ([slice 004-02](../specs/004-activation-test/slice-02-six-or-three.md)). No loss was left to ship with.
   - A `challenge` run's log shows each hat received the packaged rules intact. Slice 002-02's installed runs on `0.1.0-pre.12` are the record ([slice 002-02](../specs/002-whole-loop-installed/slice-02-challenge-round.md), [evidence](../specs/002-whole-loop-installed/evidence/slice-02-tool-calls.md#slice-002-02-the-installed-runs-2026-11-12)).
   - LICENSE, CHANGELOG and CI are in place, and CODEOWNERS has no placeholder.
   - `docs/prospects/` has been reviewed before going public.

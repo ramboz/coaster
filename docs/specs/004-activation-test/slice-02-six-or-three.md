@@ -1,5 +1,5 @@
 ---
-status: READY_FOR_REVIEW
+status: IN_PROGRESS
 dependencies: [004-01]
 last_verified:
 frame_review: true
@@ -21,7 +21,7 @@ shipped as a pre-release, and run again, so the release check's R-04 line can
 be ticked.
 
 **DoR:**
-- ⬜ 004-01 is DONE, and its result table is committed.
+- ✅ 004-01 is DONE, and its result table is committed (`b39c94c`).
 
 **Acceptance Criteria:**
 
@@ -124,27 +124,27 @@ descriptions, and the pre-release version under test.
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
-| 1 | 1 | Each counted coaster miss run within the flow, or a note that it could not be | | not-run | |
-| 2 | 2 | Julien's call quoted; the refinement entry and the Cutline row updated | | not-run | |
-| 3 | 3 | Descriptions sharpened for each prompt over the bar, or none needed | | not-run | |
-| 4 | 4 | Descriptions shortened and the listing checked again, or none needed | | not-run | |
-| 5 | 5 | The package rebuilt, checked and validated as a new pre-release | | not-run | |
-| 6 | 6 | The rerun: each counted loss at two of sixteen or fewer, and no new loss at eight of 32 | | not-run | |
-| 7 | 7 | The hat check closed, with a ruling or a proposed note | | not-run | |
-| 8 | 8 | The release check line and the chat entry updated | | not-run | |
+| 1 | 1 | Each counted coaster miss run within the flow, or a note that it could not be | No coaster miss counted, so no flow case ran; A7 stays untested | pass | [evidence](evidence/slice-02-six-or-three.md), AC 1 |
+| 2 | 2 | Julien's call quoted; the refinement entry and the Cutline row updated | "keep six"; "Six skills or three" struck through and pointing here; the Cutline row says Julien kept six | pass | [evidence](evidence/slice-02-six-or-three.md), AC 2 |
+| 3 | 3 | Descriptions sharpened for each prompt over the bar, or none needed | None needed: no loss in 160 runs | pass | [evidence](evidence/slice-02-six-or-three.md), ACs 3 to 6 |
+| 4 | 4 | Descriptions shortened and the listing checked again, or none needed | None needed: no description missing or cut short | pass | [evidence](evidence/slice-02-six-or-three.md), ACs 3 to 6 |
+| 5 | 5 | The package rebuilt, checked and validated as a new pre-release | No package change, so no new pre-release; `--check` exits 0 and the package stays `0.1.0-pre.12` | pass | [evidence](evidence/slice-02-six-or-three.md), ACs 3 to 6 |
+| 6 | 6 | The rerun: each counted loss at two of sixteen or fewer, and no new loss at eight of 32 | No change, so no rerun | pass | [evidence](evidence/slice-02-six-or-three.md), ACs 3 to 6 |
+| 7 | 7 | The hat check closed, with a ruling or a proposed note | Nothing flagged. The note was proposed and, on Julien's go-ahead, appended to ADR-0003 | pass | [evidence](evidence/slice-02-six-or-three.md), AC 7 |
+| 8 | 8 | The release check line and the chat entry updated | The check line points to 004-01 and here; the chat entry has Claude Code's counts; the competitors entry says no `V-02` phrase was added | pass | [evidence](evidence/slice-02-six-or-three.md), AC 8 |
 
 **DoD:**
-- [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
-- [ ] Any package change is a new pre-release, validated with
+- [x] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
+- [x] Any package change is a new pre-release, validated with
       `claude plugin validate --strict`.
-- [ ] The term and path searches pass on everything this slice commits.
+- [x] The term and path searches pass on everything this slice commits.
 - [ ] Reviewed by `reviewer` subagent. Reviewer prompt built by
       `review.py`.
 - [ ] Implementation review passed.
-- [ ] Deviation log produced under this slice heading.
-- [ ] Reconciliation sweep produced under this slice heading.
+- [x] Deviation log produced under this slice heading.
+- [x] Reconciliation sweep produced under this slice heading.
 - [ ] Reconciliation review passed.
-- [ ] `docs/refinement-todo.md` updated if any decisions were
+- [x] `docs/refinement-todo.md` updated if any decisions were
       deferred during the slice.
 
 ### Close-out (post-DONE)
@@ -166,19 +166,37 @@ is settled for the tag.
 
 The original spec is preserved above. Implementation notes:
 
-_None yet._
+1. **The run scripts are committed.** On Julien's go-ahead of 2026-12-04, the
+   activation test's run scripts were copied unchanged from `<runs>` into
+   `evals/activation/tools/`, with a README. No AC names them. The inbox item
+   from 004-01 asked for them before spec 004 is DONE, since 004-01's record
+   cites two of them and this slice ran no rerun.
+2. **The craft pass uses Julien's `pr-review`.** 004-01's craft pass was
+   built with jig's bundled baseline by mistake. The `candidates` step was
+   skipped, and `--non-interactive` hid the fail-fast that would have caught
+   it. For this slice, on Julien's choice, `candidates` ran first, and the
+   craft prompt points the reviewer to Julien's own `pr-review` skill.
+3. **ACs 1 and 3 to 6 are met with no change.** No coaster miss counted, no
+   loss reached the bar, and no description was missing or cut short. So no
+   flow case, no description change, no rebuild and no rerun took place, as
+   the ACs allow.
 
 ### Reconciliation sweep
 
 | Artifact | Disposition | Rationale |
 |----------|-------------|-----------|
-| `README.md` | `no-op` | _To check at reconciliation._ |
-| `docs/specs/README.md` | `updated` | _To check at reconciliation._ |
-| `docs/product-vision.md` | `no-op` | _To check at reconciliation: a call of three changes the shape._ |
-| `docs/architecture.md` | `no-op` | _To check at reconciliation._ |
-| Primer surfaces: `CLAUDE.md` / `AGENTS.md` / scaffold templates | `no-op` | _To check at reconciliation._ |
-| `docs/inbox.md` | `no-op` | _To check at reconciliation._ |
-| `docs/refinement-todo.md` | `updated` | _To check at reconciliation._ |
-| `docs/memory/**` | `no-op` | _To check at reconciliation._ |
-| `docs/decisions/README.md` / ADR index | `no-op` | _To check at reconciliation._ |
-| `docs/releases/claude-code-first-release.md` | `updated` | _To check at reconciliation._ |
+| `README.md` | `deferred` | Its layout block still does not list `evals/activation/`. `README.md` is copied into the package, so the line waits for the next package change, with its pre-release bump; the inbox holds it. |
+| `docs/specs/README.md` | `updated` | Regenerated by `workflow.py status-board` when the slice moves to RECONCILED, and again at DONE. |
+| `docs/product-vision.md` | `no-op` | The call keeps six skills, the shape the vision already describes. |
+| `docs/architecture.md` | `updated` | The layout line for `evals/activation/` names the scripts that run the cases. |
+| Primer surfaces: `CLAUDE.md` / `AGENTS.md` / scaffold templates | `no-op` | `CLAUDE.md`'s Active specs lists only the worked example, by its own convention, so closing spec 004 removes nothing there. There is no `AGENTS.md`. |
+| `docs/inbox.md` | `updated` | The run-scripts item is struck through as done here. |
+| `docs/refinement-todo.md` | `updated` | "Six skills or three" is resolved. "Activation on natural phrasing in chat" gains Claude Code's result. "Descriptions next to installed competitors" gains a line and stays open. |
+| `docs/memory/**` | `no-op` | No new term or learning beyond 004-01's. |
+| `docs/decisions/adr-0003-hats-as-plugin-agents.md` | `updated` | Accepted, so append-only. On Julien's go-ahead, a dated note says no hat was started directly outside `challenge`. The decision is unchanged. |
+| `docs/decisions/README.md` / ADR index | `no-op` | The index is derived from each ADR's Context, which the note does not touch. |
+| `docs/releases/claude-code-first-release.md` | `updated` | The R-04 check line, the three-skill Cutline row and the R-04 risk point to the result and the call. |
+| `docs/specs/004-activation-test/spec.md` | `no-op` | Its Deferred table already says 004-02 resolves "Six skills or three". This slice is the spec's last, so the spec rolls up to DONE with it. |
+| `evals/activation/tools/**` | `updated` | The run scripts, copied unchanged, and a README (deviation 1). |
+| `evidence/slice-02-six-or-three.md`, `reviews/slice-02-*.md` | `updated` | The call, the ACs met with no change, and the review verdicts. |
+| `hosts/claude/**`, `skills/**`, `templates/**`, `scripts/**` | `no-op` | No package change; `--check` exits 0. |
