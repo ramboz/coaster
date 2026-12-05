@@ -274,6 +274,9 @@ Julien accepted each of these on 2026-11-11, as the draft proposed them.
   any Python command in the project. Julien chose to keep jig's form and have
   the README tell users to answer Yes instead (ADR-0002). He judges the
   friction in 002-03.
+  **002-03, 2026-12-04:** its session ran in auto mode, which offered no
+  helper prompt, so the friction was not judged there. The probe's finding
+  stands (002-03's AC 4 ruling).
 - **A3.** The parent pastes the packaged sections into each hat's prompt
   intact. This is ADR-0001's open assumption, and 002-02's AC 6 tests it. If it
   fails, ADR-0001's kill criterion applies. **Settled on 2026-11-12, and
@@ -295,6 +298,7 @@ Julien accepted each of these on 2026-11-11, as the draft proposed them.
   the idea does not matter: 002-03 passes on a no-go or a park, and 002-01's
   installed runs are the evidence for `name` and `handoff` if his loop stops
   before them.
+  **Settled on 2026-11-12:** Julien ran the loop that day, in 002-03.
 - **A6.** Spec 001's A3 still holds: the path and term searches run by hand
   before each push, until CI arrives in scope 4.
 - **A7.** A new disposable profile can be kept to coaster and the built-in

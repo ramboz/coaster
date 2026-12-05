@@ -129,7 +129,7 @@ review — not here.
 
 - Before this release can ship:
   - `claude plugin validate --strict` passes on the package.
-  - A fresh install from GitHub runs the whole loop.
+  - A fresh install from GitHub runs the whole loop. Spec 002's slices 002-01 to 002-03 are the record. In [slice 002-03](../specs/002-whole-loop-installed/slice-03-next-real-idea.md), Julien's real idea went from `capture` to a go and `name` from a fresh install. Its `handoff` counts as run by his ruling, and 002-01's installed runs are `handoff`'s checked evidence.
   - R-04's activation test has a result, and the six or three call is made.
   - A `challenge` run's log shows each hat received the packaged rules intact. Slice 002-02's installed runs on `0.1.0-pre.12` are the record ([slice 002-02](../specs/002-whole-loop-installed/slice-02-challenge-round.md), [evidence](../specs/002-whole-loop-installed/evidence/slice-02-tool-calls.md#slice-002-02-the-installed-runs-2026-11-12)).
   - LICENSE, CHANGELOG and CI are in place, and CODEOWNERS has no placeholder.

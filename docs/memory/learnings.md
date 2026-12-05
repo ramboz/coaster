@@ -28,7 +28,7 @@ A `.pyc` file committed by accident held the absolute path of its source file. I
 
 ## A signed-in disposable profile picks up synced plugins and skills
 
-A new `CLAUDE_CONFIG_DIR` was clean at sign-in, and coaster was its only plugin. By the second run, account-synced plugins (jig, data, cowork-plugin-management) had joined it. The synced `deep-research` skill was there from the first session's start, which `scout` would hand research to. Check every run's stream-json `init` event (`plugins` and `skills`), and disable such plugins with `claude plugin disable`. Block skills with `Skill(...)` deny rules in that profile's settings, not in your own.
+A new `CLAUDE_CONFIG_DIR` was clean at sign-in, and coaster was its only plugin. By the second run, account-synced plugins (jig, data, cowork-plugin-management) had joined it. The synced `deep-research` skill was there from the first session's start, which `scout` would hand research to. Check every run's stream-json `init` event (`plugins` and `skills`), and disable such plugins with `claude plugin disable`. Block skills with `Skill(...)` deny rules in that profile's settings, not in your own. In 002-03, `claude plugin list` right after the sign-in session showed only coaster, yet the synced plugins loaded at the start of the next session, an interactive one, and jig's hooks wrote four files in the run folder. So list the plugins again after the first real session, or, before it, disable them by name: `claude plugin disable` writes `"<name>@synced": false` into the profile's `enabledPlugins`. Setting that before the plugins are listed has not been tried.
 
 ## "Don't ask again" on `python3 "<path>"` saves `Bash(python3 *)`
 
@@ -56,8 +56,16 @@ In Claude Code 2.1.322, a headless `claude -p` parent started its subagents in t
 
 ## A subagent's system prompt is in its transcript, not in the stream
 
-The stream-json log carries each `Agent` call's `prompt`, not the subagent's system prompt. The subagent's own transcript does, at `$CLAUDE_CONFIG_DIR/projects/<run folder>/<session>/subagents/agent-<task id>.jsonl`, in an attachment of type `prompt_snapshot`. Match an `Agent` call to its task with the `task_started` event. For a plugin agent, the first block equals the agent file's body, apart from surrounding whitespace (2.1.322). Its `tools` line held: a hat limited to `Read, Grep, Glob, WebSearch, WebFetch` made no other call, and `model: inherit` ran on the session's Sonnet and Opus.
+The stream-json log carries each `Agent` call's `prompt`, not the subagent's system prompt. The subagent's own transcript does, at `$CLAUDE_CONFIG_DIR/projects/<run folder>/<session>/subagents/agent-<task id>.jsonl`, in an attachment of type `prompt_snapshot`. Match an `Agent` call to its task with the `task_started` event. For a plugin agent, the first block equals the agent file's body, apart from surrounding whitespace (2.1.322). Its `tools` line held: a hat limited to `Read, Grep, Glob, WebSearch, WebFetch` made no other call, and `model: inherit` ran on the session's Sonnet and Opus. An interactive session's transcript has no `init` or `task_started` event. There, each subagent's `agent-<id>.meta.json`, beside its transcript, names its `agentType` and the `toolUseId` of the `Agent` call that started it (002-03).
 
 ## A copied profile is not signed in
 
 Copying a signed-in `CLAUDE_CONFIG_DIR` to a new path gives a profile that answers "Not logged in", because the sign-in is not stored in the folder. To run a local `--plugin-dir` build in place of an installed plugin without touching the profile, disable the installed one for that run only: `--settings '{"enabledPlugins":{"coaster@coaster":false}}'`. The `init` event then lists the `--plugin-dir` copy as `coaster@inline`.
+
+## A fresh profile starts in auto mode
+
+In Claude Code 2.1.322, a new `CLAUDE_CONFIG_DIR` with no `permissions.defaultMode` ran its first interactive session in auto mode, with no flag given. Its `.claude.json` then held `hasSeenAutoDefaultNotice` and `hasResetAutoModeOptInForDefaultOffer`. In auto mode most prompts never show, and slice 002-03 saved no "don't ask again" rule to record. For a run that must show prompts, set `permissions.defaultMode: "default"` in the profile's settings, pass `--permission-mode default`, and check the transcript's permission-mode entries afterwards.
+
+## A session's scratch folder does not keep a run's record
+
+Slice 002-03 kept its profile, run folder, session transcript and scripts in the Claude Code session's scratch folder. It was cleared 18 days after the run, before the slice closed. The record had to be rebuilt from the session's own log, and the resume it was waiting on was never read. Keep a run's raw record in a lasting folder outside the repository until its slice is DONE.
