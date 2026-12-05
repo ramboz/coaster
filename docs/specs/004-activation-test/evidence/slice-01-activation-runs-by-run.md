@@ -6,7 +6,10 @@ One row for each of the 160 counted runs, from the eval's JSON and each run's
 `<model>` is `sonnet-5-5` or `opus-5-5`, and `<case>` and `<N>` are the Run
 column's.
 
-- **Turns:** assistant messages of the main session, counted by message id.
+- **Turns:** assistant messages of the main session, counted by message id
+  across the whole session, including the turns after a background subagent
+  reports back. `max_turns` limits each query separately, so a row can show
+  more turns than its limit.
 - **Ended:** "done" is a run that ended with a reply; "turn limit" is a run that
   reached its `max_turns`, which the eval reports as an error.
 - **`Agent` calls:** each `subagent_type`, with the count when it was called

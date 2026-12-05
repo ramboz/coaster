@@ -3,6 +3,9 @@
 `<runs>` is the lasting folder outside the repository that holds the raw logs:
 each run's JSON result, debug log and `trace.jsonl`. Every run was a new
 session with coaster alone, under `claude plugin eval` in Claude Code 2.1.337.
+Dates in headings are this machine's clock, Pacific time. Times in tables are
+UTC, as the eval writes them, so the counted runs, made on the evening of
+2026-12-04 Pacific, started on 2026-12-05 UTC.
 
 ## The package under test (AC 1), 2026-12-04
 
@@ -51,7 +54,9 @@ session, counted by message id.
   fixture fails.
 - **`max_turns`.** The first pick came at turn 1 to 3 in the five runs of the
   first group. So prompts 1 to 4, 7 and 8 get 5 turns, two more than the
-  latest pick seen. Prompts 5, 6, 9 and 10 keep the default of 10.
+  latest pick seen. Prompts 5, 6, 9 and 10 keep the default of 10. The
+  turns here are counted by message id, which is not quite the unit
+  `max_turns` limits (see AC 5).
 - **What else the runs did.** After its pick, `scout` started a
   `general-purpose` subagent for a quick pass, and that subagent made the
   run's `Write` and `Edit` calls. It said no deeper research skill was
@@ -61,7 +66,11 @@ session, counted by message id.
   the second's 0.562. Twice the cost they predict, 96 × 0.175 + 64 × 0.562, is
   105.5 USD. Each model's suite runs as one invocation with its own share:
   Sonnet 38 USD, from 48 × 0.175 + 32 × 0.333, doubled; Opus 52 USD, from
-  48 × 0.160 + 32 × 0.562, doubled.
+  48 × 0.160 + 32 × 0.562, doubled. So the counted runs ran under 90 USD in
+  all, not AC 2's 105.5. Sonnet's 38.11 was rounded down and Opus's 51.33 up.
+  Opus's first-group cost came from prompts 4 and 7, since prompt 2 was
+  probed on Sonnet only, and Opus runs of prompts 2 and 3 later cost up to
+  0.448 USD. The counted runs cost 31.30 USD, and neither suite stopped early.
 
 ## A grader able to fail (AC 4)
 
@@ -69,22 +78,69 @@ The prompt 2 case ran once more with an extra grader, `wrong-picks-frame`,
 which expects `frame`. On the same run, `picks-scout` passed ("Skill called
 1x") and `wrong-picks-frame` failed ("Skill called 0x (expected 1..∞)").
 
+**The hat graders and `no-coaster-skill` (A3), after the counted runs.** No
+counted run met a hat grader with a hat started, since prompts 5 and 6, the
+only ones to start hats, carry none. So prompt 5's case ran once more on
+Sonnet as `zz-hat-grader`, a probe-only copy that adds the three hat graders
+and prompt 9's `no-coaster-skill` (0.254 USD). The run picked
+`coaster:challenge` and started the three hats. `picks-challenge` passed.
+`no-skeptic-hat`, `no-rival-hat` and `no-customer-hat` each failed, "Agent
+called 1x (expected 0..0)", and `no-coaster-skill` failed, "Skill called 1x
+(expected 0..0)". So a `tool_used` grader matches an `Agent` call by its
+`subagent_type` (A3), and each of these graders can fail. The run's
+`trace.jsonl`, the stream-json log, listed the calls, as in every counted run.
+After the runs, prompts 9 and 10's `no-coaster-skill` was widened to match a
+bare skill name too, as the `picks-*` graders do. It matches everything the
+old one did, so this fail holds for it.
+
 ## The listing and its cost (AC 7)
 
-- **Context window:** 1,000,000 tokens on both models, from each run's
-  `modelUsage`. `RCH-03`'s budget, 1% of it, is about 10,000 tokens.
-- **coaster's share:** `claude plugin details coaster` projects about 1,079
-  always-on tokens: `capture` 140, `handoff` 130, `frame` 180, `scout` 220,
-  `challenge` 190, `name` 130, and 30 for each hat. That is about a tenth of
-  the budget.
-- **Everything else listed:** an eval run's record holds the names of the 17
-  other skills, not their descriptions, so their length is not measured here.
-- **Missing or cut short:** all six coaster skills are in the listing. Whether
-  a description was cut short cannot be read from the record, which does not
-  hold the listing text.
-- **`/skill-doctor`:** not available in an eval run. The run replied that
-  "`/skill-doctor` isn't installed in this session". By A6, `claude plugin
-  details` gives the cost instead.
+An eval run's record names the skills listed but holds neither the listing's
+text nor its size, and `/skill-doctor` is not available in an eval run. So,
+after the counted runs, `/skill-doctor` and `/context` ran headless with
+`claude -p`. They ran in an empty folder in `<runs>`, on this machine's
+credential, with user settings off (`--setting-sources project`) and coaster
+loaded from the run copy (`--plugin-dir`). Their outputs are kept in
+`<runs>/logs/`.
+
+- **Context window:** 1,000,000 tokens on both models, from each counted run's
+  `modelUsage`. Claude Code's skills page, under "Skill descriptions are cut
+  short", gives the listing's budget as 1% of the context window, counted in
+  characters.
+- **The listing's size:** `/context`'s Skills row read 4.2k tokens, 0.4% of
+  the window. The skills page says this row gives the listing's size after the
+  budget is applied. Of it:
+  - coaster's six took about 1,330 tokens: `capture` ~190, `challenge` ~260,
+    `frame` ~230, `handoff` ~180, `name` ~180 and `scout` ~290;
+  - 18 built-in skills took about 2,880, from `dataviz` ~480 down to `init`
+    ~20.
+- **Not the eval runs' set:** 11 of those built-in skills are also in the eval
+  runs' listing. Seven are not: `artifact-design`, `artifact-diagramming`,
+  `artifact-capabilities`, `keybindings-help`, `claude-approvals`, `init` and
+  `security-review`. The eval runs' six others are missing here: `deep-research`,
+  `verify`, `debug`, `batch`, `doctor` and `run-skill-generator`. The size of
+  the eval runs' own listing is not measured.
+- **coaster's projected cost:** `claude plugin details coaster` projects about
+  1,079 always-on tokens: `capture` 140, `handoff` 130, `frame` 180, `scout`
+  220, `challenge` 190, `name` 130, and 30 for each hat. Its raw output is
+  `<runs>/logs/plugin-details.txt`.
+- **Missing or cut short:** none of coaster's six, by three checks:
+  - **Listed.** All six are in every counted run's listing. `/skill-doctor`
+    shows each in the current listing, with a cost where a dropped one would
+    show a dash.
+  - **Under the cap.** The skills page caps each entry's `description` and
+    `when_to_use` together at 1,536 characters. coaster's descriptions run
+    from 535 to 884 characters, with no `when_to_use`.
+  - **At full length.** For each of the six, `/context`'s cost is 1.30 to 1.35
+    times `plugin details`' estimate, the longest description included, so each
+    tracks its full length. The run's debug log held no warning that the
+    listing was over budget. The skills page says Claude Code writes one when it
+    is.
+- **`/skill-doctor`:** not available in an eval run. The probe's run replied
+  that "`/skill-doctor` isn't installed in this session". Headless, it printed
+  each coaster skill's listing cost, as above, and none for the built-in
+  skills. Its use columns come from this machine's own history and are not
+  part of the measure.
 
 ## The counted runs (AC 5), 2026-12-04
 
@@ -115,7 +171,12 @@ claude --debug-file <out>/<model>.debug.log plugin eval . \
   folder to `<runs>/logs/counted/`, and `<runs>/classify.py` classed it from
   its first `Skill` call. The table of all 160 runs is in
   [slice-01-activation-runs-by-run.md](slice-01-activation-runs-by-run.md).
-  Every first pick came at turn 1 to 3.
+  Every first pick came at turn 1 to 3. After review, `classify.py` was
+  corrected in two ways: it takes a run's cost from its last `result` event,
+  not its first; and it classes a run of prompt 9 or 10 that starts a coaster
+  hat as an over-reach. No run's class changed.
+- **`Task` and `Agent`.** The `init` event lists the tool as `Task`. The
+  traces' 139 calls to it are named `Agent`, as the cases and graders name it.
 - **The graders agree with the logs.** Every grader passed on every run, and
   every run's log classes it a hit, so no verdict disagrees with its log. A
   `tool_used` grader counts any `Skill` call, not only the first. No run
@@ -128,11 +189,19 @@ claude --debug-file <out>/<model>.debug.log plugin eval . \
   prompts 5, 6, 9 and 10 only. Every run of those prompts ended with a reply.
 - **Nothing ran again.** No run was cut off, none ended on an environment
   error, and no hat check was incomplete.
-- **Cost.** The record uses the eval's per-run `costUsd`. On 15 of Sonnet's 16
-  runs of prompts 5 and 6, and on one of Opus's, it is higher than the
-  trace's own `total_cost_usd`, by up to 0.141 USD. The record does not
-  explain the gap. The JSON's `runsPerCase` reads 3 for every case, although
-  each case holds the eight runs `--runs 8` asked for.
+- **Turns.** A turn in the record is an assistant message of the main
+  session, counted by message id across the whole session. `max_turns` limits
+  each query separately. When a background subagent reports back, the
+  session resumes with a new query, so a row can show more turns than its
+  limit. Sonnet's prompt 3 run 3 held six messages in its first query and
+  ended with a reply under a limit of 5. The eval's `turns` field and the
+  trace's `num_turns` count differently again, and the record uses neither.
+- **Cost.** The record uses the eval's per-run `costUsd`. In all 160 runs it
+  equals the `total_cost_usd` of the trace's last `result` event. The hats run
+  in the background (`is_backgrounded: true`), and the session resumes when
+  each reports back. So each run of prompts 5 and 6 holds four `result`
+  events, and the first gives a lower total. The JSON's `runsPerCase` reads 3
+  for every case, although each case holds the eight runs `--runs 8` asked for.
 
 ## The hat check (AC 6)
 
@@ -166,7 +235,8 @@ made no `Agent` call. The per-run table gives each call.
 ## The result table (AC 8)
 
 Runs in each class, for each prompt and model. Each row is eight runs, and each
-prompt sixteen. A dash marks a class that does not apply to the prompt.
+prompt sixteen. A dash marks a class that does not apply to the prompt. On
+prompts 9 and 10, a run that picks a skill outside coaster, or none, is a hit.
 
 | # | Expected first pick | Model | Hit | Coaster miss | Over-reach | Other skill | None | Cut off | Environment error |
 |---|---|---|---|---|---|---|---|---|---|
@@ -186,10 +256,10 @@ prompt sixteen. A dash marks a class that does not apply to the prompt.
 | 7 | `coaster:name` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
 | 8 | `coaster:handoff` | Sonnet | 8 | 0 | — | 0 | 0 | 0 | 0 |
 | 8 | `coaster:handoff` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
-| 9 | no coaster skill or agent | Sonnet | 8 | — | 0 | 0 | 0 | 0 | 0 |
-| 9 | no coaster skill or agent | Opus | 8 | — | 0 | 0 | 0 | 0 | 0 |
-| 10 | no coaster skill or agent | Sonnet | 8 | — | 0 | 0 | 0 | 0 | 0 |
-| 10 | no coaster skill or agent | Opus | 8 | — | 0 | 0 | 0 | 0 | 0 |
+| 9 | no coaster skill or agent | Sonnet | 8 | — | 0 | — | — | 0 | 0 |
+| 9 | no coaster skill or agent | Opus | 8 | — | 0 | — | — | 0 | 0 |
+| 10 | no coaster skill or agent | Sonnet | 8 | — | 0 | — | — | 0 | 0 |
+| 10 | no coaster skill or agent | Opus | 8 | — | 0 | — | — | 0 | 0 |
 
 - **Coaster misses, by pair of skills:** none.
 - **Other skills picked:** none. No run called a skill outside coaster, first
@@ -215,3 +285,15 @@ prompt sixteen. A dash marks a class that does not apply to the prompt.
 
 This table counts runs and interprets nothing. The six-or-three call is
 004-02's.
+
+## The package and the searches (AC 3, DoD)
+
+- **The package did not change.** No file under `hosts/`, `skills/`,
+  `scripts/` or `.claude-plugin/` changed between `a1068c5`, where
+  `0.1.0-pre.12` is on `main`, and this slice's last commit. So
+  `scripts/build_host_packages.py --check` reads the same bytes before and
+  after the runs, and it exits 0 after them.
+- **The searches.** The term and path searches over the tree and
+  `git log -p origin/main..HEAD` found nothing in `evals/activation/` or in
+  this slice's record. The path pattern's only hits are the owner name and
+  links already on `main`.

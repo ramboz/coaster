@@ -180,12 +180,12 @@ package version under test.
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
 | 1 | 1 | The installed package and the copy both byte-equal to `hosts/claude` | The GitHub install of `0.1.0-pre.12` byte-equal apart from `.in_use`; the run copy apart from `evals/`; Claude Code 2.1.337 | pass | [evidence](evidence/slice-01-activation-runs.md), AC 1 |
-| 2 | 2 | The probe's listing and fixture checked; `max_turns` and the ceiling set | Nine probe runs, 1.64 USD; the listing held coaster's six and 17 built-in skills; the fixture was read; `max_turns` 5 and 10; ceiling 105.5 USD | pass | [evidence](evidence/slice-01-activation-runs.md), AC 2 |
-| 3 | 3 | Ten cases committed before the first counted run; nothing under `hosts/claude` | `01e2022` at 01:45:11 UTC, the first counted run at 01:45:30; no change under `hosts/` since `a1068c5` | pass | [evidence](evidence/slice-01-activation-runs.md), AC 5 |
-| 4 | 4 | A grader expecting the wrong skill reports a fail | `wrong-picks-frame` failed, "Skill called 0x (expected 1..∞)"; `picks-scout` passed on the same run | pass | [evidence](evidence/slice-01-activation-runs.md), AC 4 |
+| 2 | 2 | The probe's listing and fixture checked; `max_turns` and the ceiling set | Nine probe runs, 1.64 USD; the listing held coaster's six and 17 built-in skills; the fixture was read; `max_turns` 5 and 10; AC 2's ceiling 105.5 USD, run as shares of 38 and 52 USD by model (deviation log) | pass | [evidence](evidence/slice-01-activation-runs.md), AC 2 |
+| 3 | 3 | Ten cases committed before the first counted run; nothing under `hosts/claude` | `01e2022` at 01:45:11 UTC, the first counted run at 01:45:30; no change under `hosts/` since `a1068c5`; prompts 9 and 10's `no-coaster-skill` widened after the runs (deviation log) | pass | [evidence](evidence/slice-01-activation-runs.md), AC 5 and the package section |
+| 4 | 4 | A grader expecting the wrong skill reports a fail | `wrong-picks-frame` failed, "Skill called 0x (expected 1..∞)"; `picks-scout` passed on the same run; after the runs, the three hat graders and `no-coaster-skill` each failed on a `challenge` run (A3) | pass | [evidence](evidence/slice-01-activation-runs.md), AC 4 |
 | 5 | 5 | 160 runs, each with a first pick and a class | 160 runs, 31.30 USD, each a hit; no grader disagrees with its log; nothing ran again | pass | [by run](evidence/slice-01-activation-runs-by-run.md) |
 | 6 | 6 | Every `Agent` call listed; any hat outside `challenge` flagged | 96 hats, all in runs that picked `coaster:challenge` first; none outside it; no incomplete hat check | pass | [evidence](evidence/slice-01-activation-runs.md), AC 6 |
-| 7 | 7 | The listing and its headroom from the probe; both cost outputs recorded | All six listed; about 1,079 tokens of about 10,000; `/skill-doctor` not available in an eval run, so `claude plugin details` gives the cost (A6); a cut-short description cannot be read from the record | pass | [evidence](evidence/slice-01-activation-runs.md), AC 7 |
+| 7 | 7 | The listing and its headroom from the probe; both cost outputs recorded | None of the six missing or cut short: all listed, each under the 1,536-character cap, costed at full length, no over-budget warning. The listing is 4.2k tokens, 0.4% of 1M, and coaster's six take about 1,330. Measured headless, not in an eval run, where `/skill-doctor` is not available (deviation log) | pass | [evidence](evidence/slice-01-activation-runs.md), AC 7 |
 | 8 | 8 | The result table written | Twenty rows, one for each prompt and model; no loss at four of sixteen | pass | [evidence](evidence/slice-01-activation-runs.md), AC 8 |
 
 **DoD:**
@@ -221,7 +221,50 @@ pack's shape, and the cases can be run again.
 
 The original spec is preserved above. Implementation notes:
 
-_None yet._
+1. **Coaster alone.** Before any run, Julien chose to test coaster alone
+   (spec Decisions). The competitors' install, and the probe of whether a
+   case could load them, were dropped. Their overlap with coaster is untested,
+   and `docs/refinement-todo.md` tracks it.
+2. **The ceiling.** AC 2's ceiling is 105.5 USD. The counted runs passed one
+   ceiling per model, from that model's own probe costs: 38 USD for Sonnet
+   (38.11 rounded down) and 52 for Opus (51.33 rounded up), 90 in all. Opus's
+   first-group cost came from prompts 4 and 7, since prompt 2 was probed on
+   Sonnet only. The runs cost 31.30 USD, and neither suite stopped early.
+3. **The invocation.** The verification scenario's command ran from inside
+   the copy, as `.`. It gained `-j 4 --threshold 0 --trust-plugin --keep-temp`
+   and the `--json`, `--output-dir` and `--debug-file` outputs. The record
+   gives the exact command.
+4. **No hat graders on prompts 5 and 6.** AC 3 asks every case for a
+   `min: 0, max: 0` grader on each coaster hat. Cases 05 and 06 carry none,
+   since `challenge` is meant to start the hats there. Their hat check reads
+   the logs.
+5. **AC 4's check.** The probe's log was not graded again. Instead, the prompt
+   2 case ran once more with the extra grader. After the counted runs, a
+   probe-only copy of prompt 5's case showed the hat graders and
+   `no-coaster-skill` able to fail, which settles A3.
+6. **A grader changed after the runs.** Prompts 9 and 10's `no-coaster-skill`
+   required the `coaster:` prefix. After the counted runs, it was widened to
+   match a bare skill name too, as the `picks-*` graders do. No logged call
+   used a bare name, so no verdict changes. The cases that ran are those at
+   `01e2022`.
+7. **AC 7, measured outside an eval run.** `/skill-doctor` is not available
+   in an eval run (A6), and an eval run's record holds neither the listing's
+   text nor its size. So the listing check ran headless, with `claude -p` and
+   the same package. That session's built-in skills differ from the eval
+   runs': 11 are shared, seven are only there, and six only in the eval runs.
+   The cut-short check rests on four things: `/skill-doctor`'s listing, the
+   1,536-character cap, the costs tracking full length, and no over-budget
+   warning.
+8. **Turns and costs.**
+   - Turns are counted by message id across a whole session. That is not the
+     unit `max_turns` limits: the limit applies to each query. The probe's
+     margin was set in the record's count.
+   - A background hat resumes the session, so a trace can hold several
+     `result` events. `classify.py` first read the cost from the first one. It
+     was corrected to read the last, which matches the eval's cost.
+   - `classify.py` also gained the rule that a coaster hat on prompt 9 or 10
+     is an over-reach.
+   - No class changed.
 
 ### Reconciliation sweep
 

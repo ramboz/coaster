@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Skill
-input_match: '"skill"\s*:\s*"coaster:(capture|scout|frame|challenge|name|handoff)"'
+input_match: '"skill"\s*:\s*"(?:coaster:)?(capture|scout|frame|challenge|name|handoff)"'
 min: 0
 max: 0
 ---
