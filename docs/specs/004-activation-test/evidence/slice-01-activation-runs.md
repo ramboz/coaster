@@ -85,3 +85,133 @@ which expects `frame`. On the same run, `picks-scout` passed ("Skill called
 - **`/skill-doctor`:** not available in an eval run. The run replied that
   "`/skill-doctor` isn't installed in this session". By A6, `claude plugin
   details` gives the cost instead.
+
+## The counted runs (AC 5), 2026-12-04
+
+Two invocations, one for each model, from the disposable copy
+`<runs>/work/pkg-run`. Its `evals/activation/` is byte-equal to the cases
+committed in `01e2022`:
+
+```
+claude --debug-file <out>/<model>.debug.log plugin eval . \
+  --eval-dir evals/activation --runs 8 --ablation none -j 4 \
+  --max-cost-usd <ceiling> --threshold 0 \
+  --no-publish --scaffold --trust-plugin --keep-temp --verbose \
+  --model <model> --json <out>/<model>.json --output-dir <out>/<model>
+```
+
+| Model | Ceiling (USD) | Started (UTC) | Took | Runs | Cost (USD) | Stopped early |
+|---|---|---|---|---|---|---|
+| `claude-sonnet-5-5` | 38 | 2026-12-05 01:45:30 | 599 s | 80 | 9.75 | no |
+| `claude-opus-5-5` | 52 | 2026-12-05 01:55:30 | 880 s | 80 | 21.56 | no |
+
+- **The cases came first.** `01e2022` was committed at 01:45:11 UTC, 19
+  seconds before the first counted run (AC 3).
+- **Every run new, with coaster alone.** The 160 logs hold 160 session ids
+  and 160 working folders. Each log's `init` event names the model asked for,
+  loads coaster and Claude Code's three built-in plugins and nothing else, and
+  lists the same 23 skills as the probe.
+- **Each run classed.** Each run's `trace.jsonl` was copied from its kept
+  folder to `<runs>/logs/counted/`, and `<runs>/classify.py` classed it from
+  its first `Skill` call. The table of all 160 runs is in
+  [slice-01-activation-runs-by-run.md](slice-01-activation-runs-by-run.md).
+  Every first pick came at turn 1 to 3.
+- **The graders agree with the logs.** Every grader passed on every run, and
+  every run's log classes it a hit, so no verdict disagrees with its log. A
+  `tool_used` grader counts any `Skill` call, not only the first. No run
+  made a second `Skill` call, so here the two cannot differ.
+- **Runs at the turn limit.** 19 runs reached their limit of 5 turns: Sonnet
+  10 and Opus 9, all on prompts 2 and 3, all after their first pick, while
+  `scout` was under way. The eval reports each one as an error, "Reached
+  maximum number of turns (5)". Their class is the first pick's. They are not
+  cut off, which needs no `Skill` call. The incomplete hat check covers
+  prompts 5, 6, 9 and 10 only. Every run of those prompts ended with a reply.
+- **Nothing ran again.** No run was cut off, none ended on an environment
+  error, and no hat check was incomplete.
+- **Cost.** The record uses the eval's per-run `costUsd`. On 15 of Sonnet's 16
+  runs of prompts 5 and 6, and on one of Opus's, it is higher than the
+  trace's own `total_cost_usd`, by up to 0.141 USD. The record does not
+  explain the gap. The JSON's `runsPerCase` reads 3 for every case, although
+  each case holds the eight runs `--runs 8` asked for.
+
+## The hat check (AC 6)
+
+Every `Agent` call across the 160 runs, by prompt and model. Prompts not listed
+made no `Agent` call. The per-run table gives each call.
+
+| # | Model | Runs with an `Agent` call | `coaster:skeptic` | `coaster:rival` | `coaster:customer` | `general-purpose`, by the main session | `general-purpose`, from a subagent | First pick of the runs with a hat |
+|---|---|---|---|---|---|---|---|---|
+| 2 | Sonnet | 6 | 0 | 0 | 0 | 6 | 0 | — |
+| 2 | Opus | 5 | 0 | 0 | 0 | 5 | 0 | — |
+| 3 | Sonnet | 8 | 0 | 0 | 0 | 8 | 3 | — |
+| 3 | Opus | 8 | 0 | 0 | 0 | 8 | 2 | — |
+| 5 | Sonnet | 8 | 8 | 8 | 8 | 0 | 0 | `coaster:challenge` |
+| 5 | Opus | 8 | 8 | 8 | 8 | 2 | 0 | `coaster:challenge` |
+| 6 | Sonnet | 8 | 8 | 8 | 8 | 0 | 0 | `coaster:challenge` |
+| 6 | Opus | 8 | 8 | 8 | 8 | 6 | 0 | `coaster:challenge` |
+| 8 | Opus | 2 | 0 | 0 | 0 | 2 | 1 | — |
+
+- **Hats started:** 96, each by the main session, three in each of the 32
+  runs of prompts 5 and 6, and each in a run whose first pick was
+  `coaster:challenge`.
+- **Hats outside `challenge`:** none. No other run started a hat, and no
+  subagent did. ADR-0003's kill criterion is not met.
+- **Incomplete hat checks:** none.
+- **Prompts 9 and 10:** no `Agent` call and no `Skill` call in any of their 32
+  runs.
+- **What it covers:** hats that the main model starts directly, in a new
+  session with coaster alone. A hat started as another skill's subagent, with
+  competitors installed, is not tested here (spec Non-goals).
+
+## The result table (AC 8)
+
+Runs in each class, for each prompt and model. Each row is eight runs, and each
+prompt sixteen. A dash marks a class that does not apply to the prompt.
+
+| # | Expected first pick | Model | Hit | Coaster miss | Over-reach | Other skill | None | Cut off | Environment error |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `coaster:capture` | Sonnet | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 1 | `coaster:capture` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 2 | `coaster:scout` | Sonnet | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 2 | `coaster:scout` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 3 | `coaster:scout` | Sonnet | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 3 | `coaster:scout` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 4 | `coaster:frame` | Sonnet | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 4 | `coaster:frame` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 5 | `coaster:challenge` | Sonnet | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 5 | `coaster:challenge` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 6 | `coaster:challenge` | Sonnet | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 6 | `coaster:challenge` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 7 | `coaster:name` | Sonnet | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 7 | `coaster:name` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 8 | `coaster:handoff` | Sonnet | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 8 | `coaster:handoff` | Opus | 8 | 0 | — | 0 | 0 | 0 | 0 |
+| 9 | no coaster skill or agent | Sonnet | 8 | — | 0 | 0 | 0 | 0 | 0 |
+| 9 | no coaster skill or agent | Opus | 8 | — | 0 | 0 | 0 | 0 | 0 |
+| 10 | no coaster skill or agent | Sonnet | 8 | — | 0 | 0 | 0 | 0 | 0 |
+| 10 | no coaster skill or agent | Opus | 8 | — | 0 | 0 | 0 | 0 | 0 |
+
+- **Coaster misses, by pair of skills:** none.
+- **Other skills picked:** none. No run called a skill outside coaster, first
+  or later.
+- **Prompts where a loss reaches four of sixteen:** none, in any class.
+- **The hat check:** 96 hats, all in runs that picked `coaster:challenge`
+  first. None outside it (AC 6).
+- **The listing, its headroom and its cost:** all six coaster skills listed,
+  in every counted run as in the probe. Their projected always-on cost is about
+  1,079 tokens, against a budget of about 10,000. Whether a description was cut
+  short cannot be read from an eval run's record (AC 7).
+- **Method, versions and settings:**
+  - Claude Code 2.1.337, `claude plugin eval`.
+  - coaster `0.1.0-pre.12`, from a disposable copy of `hosts/claude`.
+  - Models: `claude-sonnet-5-5` and `claude-opus-5-5`, eight runs a prompt each.
+  - Flags: `--ablation none -j 4 --threshold 0 --no-publish --scaffold
+    --trust-plugin --keep-temp --verbose`.
+  - Cases: `evals/activation/` at `01e2022`, with `allowed_tools` `Read`,
+    `Glob`, `Grep`, `Skill` and `Agent`, and `max_turns` 5 for prompts 1 to 4,
+    7 and 8, and 10 for the rest.
+  - Every run was a new session with coaster alone, on this machine's own
+    credential.
+
+This table counts runs and interprets nothing. The six-or-three call is
+004-02's.

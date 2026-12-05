@@ -88,6 +88,7 @@
 ### Decision: Testing framework
 **Deferred:** No signal from the initial pitch.
 **Resolution trigger:** First spec that requires tests beyond ad-hoc verification.
+**Activation test, 2026-12-04:** [spec 004](specs/004-activation-test/spec.md) chose `claude plugin eval` for R-04's activation test only. Its ten cases sit in `evals/activation/` at the repository root, outside the package. They run from a disposable copy of `hosts/claude` under `--ablation none`, and are graded by `tool_used` on `Skill` and `Agent`. The Markdown skills get no other tests (release plan no-go), so the entry stays open for any other kind of test.
 
 ## Operations
 

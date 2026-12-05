@@ -179,14 +179,14 @@ package version under test.
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
-| 1 | 1 | The installed package and the copy both byte-equal to `hosts/claude` | | not-run | |
-| 2 | 2 | The probe's listing and fixture checked; `max_turns` and the ceiling set | | not-run | |
-| 3 | 3 | Ten cases committed before the first counted run; nothing under `hosts/claude` | | not-run | |
-| 4 | 4 | A grader expecting the wrong skill reports a fail | | not-run | |
-| 5 | 5 | 160 runs, each with a first pick and a class | | not-run | |
-| 6 | 6 | Every `Agent` call listed; any hat outside `challenge` flagged | | not-run | |
-| 7 | 7 | The listing and its headroom from the probe; both cost outputs recorded | | not-run | |
-| 8 | 8 | The result table written | | not-run | |
+| 1 | 1 | The installed package and the copy both byte-equal to `hosts/claude` | The GitHub install of `0.1.0-pre.12` byte-equal apart from `.in_use`; the run copy apart from `evals/`; Claude Code 2.1.337 | pass | [evidence](evidence/slice-01-activation-runs.md), AC 1 |
+| 2 | 2 | The probe's listing and fixture checked; `max_turns` and the ceiling set | Nine probe runs, 1.64 USD; the listing held coaster's six and 17 built-in skills; the fixture was read; `max_turns` 5 and 10; ceiling 105.5 USD | pass | [evidence](evidence/slice-01-activation-runs.md), AC 2 |
+| 3 | 3 | Ten cases committed before the first counted run; nothing under `hosts/claude` | `01e2022` at 01:45:11 UTC, the first counted run at 01:45:30; no change under `hosts/` since `a1068c5` | pass | [evidence](evidence/slice-01-activation-runs.md), AC 5 |
+| 4 | 4 | A grader expecting the wrong skill reports a fail | `wrong-picks-frame` failed, "Skill called 0x (expected 1..∞)"; `picks-scout` passed on the same run | pass | [evidence](evidence/slice-01-activation-runs.md), AC 4 |
+| 5 | 5 | 160 runs, each with a first pick and a class | 160 runs, 31.30 USD, each a hit; no grader disagrees with its log; nothing ran again | pass | [by run](evidence/slice-01-activation-runs-by-run.md) |
+| 6 | 6 | Every `Agent` call listed; any hat outside `challenge` flagged | 96 hats, all in runs that picked `coaster:challenge` first; none outside it; no incomplete hat check | pass | [evidence](evidence/slice-01-activation-runs.md), AC 6 |
+| 7 | 7 | The listing and its headroom from the probe; both cost outputs recorded | All six listed; about 1,079 tokens of about 10,000; `/skill-doctor` not available in an eval run, so `claude plugin details` gives the cost (A6); a cut-short description cannot be read from the record | pass | [evidence](evidence/slice-01-activation-runs.md), AC 7 |
+| 8 | 8 | The result table written | Twenty rows, one for each prompt and model; no loss at four of sixteen | pass | [evidence](evidence/slice-01-activation-runs.md), AC 8 |
 
 **DoD:**
 - [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
