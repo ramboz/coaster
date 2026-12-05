@@ -24,7 +24,7 @@
 | [002-whole-loop-installed](002-whole-loop-installed/spec.md) | 002-04 — the hats as plugin agents | **DONE** |  |
 | [003-commits-and-releases](003-commits-and-releases/spec.md) | 003-01 — every PR checked | **DONE** | PR titles checked on PRs, subjects on main; force pushes are denied, so merge main into a pushed branch |
 | [003-commits-and-releases](003-commits-and-releases/spec.md) | 003-02 — releases from main | **DONE** | release-please keeps PR #3 open; merging it cuts v0.1.0, after the release check |
-| [004-activation-test](004-activation-test/spec.md) | 004-01 — the activation runs | READY_FOR_REVIEW (claude/trusting-blackburn-a…) |  |
+| [004-activation-test](004-activation-test/spec.md) | 004-01 — the activation runs | IN_PROGRESS (claude/trusting-blackburn-a…) |  |
 | [004-activation-test](004-activation-test/spec.md) | 004-02 — the six-or-three call | READY_FOR_REVIEW (claude/trusting-blackburn-a…) |  |
 
 ## Richer-skill selection audit (spec 096-05)

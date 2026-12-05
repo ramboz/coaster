@@ -1,5 +1,5 @@
 ---
-status: READY_FOR_REVIEW
+status: IN_PROGRESS
 dependencies: []
 last_verified:
 frame_review: true
@@ -21,10 +21,11 @@ that 004-02 can make the six-or-three call and see which descriptions lost.
 
 **DoR:**
 - ✅ Spec 002 is DONE: the package as it ships, `0.1.0-pre.12`, is on `main`.
-- ⬜ Julien approved the prompts below, their expected picks, and the bar of
-  four runs in sixteen. The approval comes with this spec's review.
-- ⬜ A lasting folder outside the repository holds the raw logs. It is named
-  `<runs>` in the record, and is not a session's scratch folder.
+- ✅ Julien approved the prompts below, their expected picks, and the bar of
+  four runs in sixteen, on 2026-12-04 ("Approve prompts").
+- ✅ A lasting folder outside the repository holds the raw logs and the
+  disposable profile. It is named `<runs>` in the record, and is not a
+  session's scratch folder.
 
 ### The prompts
 
