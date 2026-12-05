@@ -17,8 +17,8 @@ copied here unchanged. `classify.py` is the version after 004-01's review.
   first two characters of each file name. `run_suite.sh`'s names start with
   it. For `run_case.sh`'s, start `<tag>` with the case number, such as
   `05-retry`.
-- `run_table.py <counted-dir> <out.md>` writes the per-run table. It expects
-  these in `<counted-dir>`:
+- `python3 run_table.py <counted-dir> <out.md>` writes the per-run table. It
+  has no executable bit, as copied. It expects these in `<counted-dir>`:
   - `sonnet-5-5.json` and `opus-5-5.json`;
   - their `-traces/` folders;
   - `sonnet-classes.json` and `opus-classes.json`.
