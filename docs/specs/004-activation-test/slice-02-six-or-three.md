@@ -194,9 +194,15 @@ The original spec is preserved above. Implementation notes:
    release plan's "picked the expected skill first" became "were hits", since
    prompts 9 and 10 expect no pick. The scripts' README now gives
    `run_case.sh`'s differences, the absolute `<out-dir>`, `classify.py`'s
-   file-name rule and the source of the case rule. The ADR note's "this kill
+   file-name rule and the source of the case rule, and shows `run_table.py`
+   run with `python3`. The ADR note's "this kill
    criterion" stays as Julien approved it: it follows the list whose R-04
    item it means.
+5. **The craft record is trimmed.** `record-review` wrote all 126 skills
+   installed on the reviewing machine into the craft record's
+   `shown_candidates`, some from work outside coaster. The record keeps the
+   four high-confidence candidates and the applied `pr-review`, and its body
+   says 121 were left out. `check-reviews` still clears REVIEWED.
 
 ### Reconciliation sweep
 
@@ -209,7 +215,7 @@ The original spec is preserved above. Implementation notes:
 | Primer surfaces: `CLAUDE.md` / `AGENTS.md` / scaffold templates | `no-op` | `CLAUDE.md`'s Active specs lists only the worked example, by its own convention, so closing spec 004 removes nothing there. There is no `AGENTS.md`. |
 | `docs/inbox.md` | `updated` | The run-scripts item is struck through as done here. |
 | `docs/refinement-todo.md` | `updated` | "Six skills or three" is resolved. "Activation on natural phrasing in chat" gains Claude Code's result. "Descriptions next to installed competitors" gains a line and stays open. |
-| `docs/memory/**` | `no-op` | No new term or learning beyond 004-01's. |
+| `docs/memory/**` | `updated` | Two learnings from this slice's reviews: a craft pass picks its skill from `candidates`, run in full, and a craft record lists every installed skill. No new term. |
 | `docs/decisions/adr-0003-hats-as-plugin-agents.md` | `updated` | Accepted, so append-only. On Julien's go-ahead, a dated note says no hat was started directly outside `challenge`. The decision is unchanged. |
 | `docs/decisions/README.md` / ADR index | `no-op` | The index is derived from each ADR's Context, which the note does not touch. |
 | `docs/releases/claude-code-first-release.md` | `updated` | The R-04 check line, the three-skill Cutline row and the R-04 risk point to the result and the call. |
