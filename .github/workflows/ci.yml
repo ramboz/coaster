@@ -16,7 +16,9 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: from Ubuntu 26.04, setup-python has no 3.9 build, so
+    # the 3.9 job failed before any check ran. 24.04 still has one.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
