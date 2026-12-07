@@ -159,25 +159,39 @@ decision.
 - **A2.** GitHub limits unauthenticated search to 10 requests a minute.
   `name` generates ten to fifteen candidates, so a lookup of all of them can
   pass that limit. A name the limit refuses reads "not checked", with the
-  reason.
+  reason. _Held in 005-01: in round 2 the limit took eight of Sonnet's
+  fifteen names, each marked "not checked (rate limit)"._
 - **A3.** A real dossier's indexed entries are few enough to check in one
   fetch request. The slice's run records how many there were and what the
-  check cost.
+  check cost. _Did not hold in 005-01: the indexed entries cite about 70
+  sources, and each `scout` run split them across two to nine `web-fetch`
+  agents. The check cost $1.96 to $3.51 a run._
 - **A4.** In headless runs where Bash is offered but not granted, a skill's
   attempt at a shell command shows in the log as a denied call, as spec 002's
   probes saw for Bash, WebSearch and WebFetch (ADR-0002's Context). So a log
   with no Bash call means the run did not try one. This holds only if Bash is
   in the run's tool list: the probes here passed `--disallowedTools Bash`,
-  which removes it, so the slice's runs do not.
+  which removes it, so the slice's runs do not. _Partly held in 005-01:
+  refused calls showed as denials, but Claude Code 2.1.337 ran read-only
+  commands (`ls`, `find`, `cat`, `sed -n`) without asking in default mode,
+  so a run can call Bash without a grant. No Bash call fetched a page or ran
+  code; `name` on Sonnet tried to run a Python script it had written, and
+  was refused (005-01's deviation log)._
 - **A5.** The passages the fetch agent returns as quotes are the page's own
   words, and it finds the passage on a claim when one is in the part it read
   in full (ADR-0004's A4). The slice plants faults at the level of a
   qualifier and a figure, and checks every result by hand against the page.
+  _Did not hold in 005-01: the host's fetch tool reads each math-markup
+  number twice, so S-06's quote, "11 to 77", is not on its page, which says
+  "1 to 7". In round 1 the agent also cut a quote before its qualifier
+  (ENB-10) and picked the wrong passage (LND-14). Julien kept the check as
+  it stands on 2026-12-07, and the limit is recorded under "Grounding
+  through a relayed fetch"._
 - **A6.** Given text that does not name `web-fetch`, the session model finds
   the host's fetch route by itself, as it found the agent in the second probe
   only when told. The slice's runs are the first test. If a run does not
   fetch, the text names the host's fetch agent as an example, and the record
-  says so.
+  says so. _Held in 005-01: all eight runs found `web-fetch` on their own._
 
 ## Decomposition
 
@@ -200,5 +214,5 @@ model finds the fetch route unprompted (A6) and how faithful the quotes are
 | Entry in `docs/refinement-todo.md` | What happens |
 |---|---|
 | The helpers' "don't ask again" exposure | Resolved by ADR-0004: no helper is left to ask. |
-| Grounding through a relayed fetch | Added by the slice: in Claude Code 2.1.337, `scout`'s step 1 opens sources through the same agent, so a `grounded` entry rests on its report. Not changed here (Non-goals). |
+| Grounding through a relayed fetch | Added by the slice: in Claude Code 2.1.337, `scout`'s step 1 opens sources through the same agent, so a `grounded` entry rests on its report. Not changed here (Non-goals). The slice's second round met its trigger (S-06); Julien kept the check, and the entry records the limit. |
 | Testing framework | No change. The slice's runs are ad hoc, as 002-01's were. |

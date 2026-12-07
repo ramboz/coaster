@@ -216,7 +216,65 @@ run Python and no Python file in the plugin.
 
 The original spec is preserved above. Implementation notes:
 
-_Filled at reconciliation._
+- **"Link check" became "Source check".** The step now checks what each
+  source says, not only that its link loads. `scout`'s step 3 is "Check the
+  sources", the dossier template's line is `**Source check:**`, and
+  `challenge` and the hat agents say "source check". Older dossiers and
+  records keep "link check", as history.
+- **AC 5 ran twice (Julien, 2026-12-07, "Tighten and re-run").** Round 1, on
+  `0.1.0-pre.13`, fired ADR-0004's third kill criterion: ENB-10 was "not
+  confirmed" on both models, and LND-14 on Opus, though both pages say the
+  claim. The fetch agent's quotes were cut short or picked the wrong passage,
+  and the session model read the gap as absence. Round 2 ran on
+  `0.1.0-pre.14`, which changes four things:
+  - `scout` asks for one short quote per part of a claim;
+  - a part with nothing found gets a second ask before "not confirmed";
+  - entries that share a source are judged one by one;
+  - a state that has changed counts as a fixed fact that differs.
+  The evidence keeps both rounds.
+- **Round 2 fired the kill criterion too, through the host (Julien,
+  2026-12-07, "Accept and record").** Opus confirmed S-06 on "11 to 77
+  skills (median 22)". The paper says "1 to 7 skills (median 2)": Claude
+  Code's fetch tool reads each math-markup number twice, and the `web-fetch`
+  agent quoted the tool's text faithfully. Every other round-2 result checked
+  by hand that was wrong is a judgement call or a "not checked" (evidence,
+  round 2). `scout`'s check stays as `0.1.0-pre.14` ships it. The limit is
+  recorded under "Grounding through a relayed fetch" in
+  `docs/refinement-todo.md`.
+- **S-06 is corrected in coaster's own dossier,** which AC 7 does not list.
+  The entry was grounded through the same tool on 2026-10-21 and was wrong
+  from the start. The wrong figures are struck in `challenge/round-1.md`,
+  in skeptic 4's critique and in the dossier's index line, and the right
+  ones added, as `LND-03`'s date was corrected in round 1. No reading
+  changes: they cite S-06 for shadowing and distinct descriptions, which
+  hold.
+- **AC 4's pre-release is `0.1.0-pre.14`, not `0.1.0-pre.13`.** The fix
+  changed package bytes after `pre.13` was committed, so the version moved
+  again. `pre.13` was never pushed.
+- **`name` fetches a fifth page.** On npm it also fetches
+  `registry.npmjs.org/<name>/latest` and takes the description from it. In
+  round 1, Sonnet's `plumbbob` cell gave an old version's description,
+  because the full record is 171,420 characters and its top-level
+  description falls past the 40,000-character cut. ADR-0004's four URLs stay
+  as they are, with the full npm record as the existence check, since
+  `/latest` gives the same 404 for a free name and for an unpublished one.
+  AC 1 names four pages; the extra page adds to them and replaces none.
+- **Bash was called, read-only.** Spec A4 expected no Bash call. In round 1,
+  the runs made seven, all from the main session:
+  - five read-only calls (`ls`, `find`, `cat`), which Claude Code ran
+    without asking under `--permission-mode default`;
+  - two refused: a `sed` writing to the session's scratchpad, and an `ls`
+    of folders outside the run's own.
+  None ran `python3`, `curl`, `gh` or any other command that fetches or runs
+  code, which is what A4 guards against. Round 2 made fourteen: seven ran,
+  all read-only, and seven were refused. One refused call was `name` on
+  Sonnet running a `join.py` it had written into its scratchpad, to splice
+  `naming.md`. That is the model's own habit, as with `frame`'s inline
+  `python3 -` edits (inbox, 2026-11-11), and `name` never mentions Python.
+  Still, an interactive user would have been asked about it. Left as an
+  inbox item, since `name` has no file-tools line like `scout`'s.
+- **The runs' folders are `<runs>/005-01/` (round 1) and `<runs>/005-01b/`
+  (round 2)**, where AC 5 named only the first.
 
 ### Reconciliation sweep
 
