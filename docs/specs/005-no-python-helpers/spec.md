@@ -115,15 +115,15 @@ decision.
   Entries that are not indexed are not checked, and the record says so. A
   coaster agent that fetches every URL was considered and set aside
   (ADR-0004, option D).
-- **Only "not confirmed" changes a tag (recommended; Julien's call at
-  review).** An entry whose source, read in full, does not say its claim goes
+- **Only "not confirmed" changes a tag (Julien, 2026-12-07, "Approve as
+  drafted").** An entry whose source, read in full, does not say its claim goes
   back to `unverified`, with the quote kept. A `grounded` entry is one whose
   source says it, and the tag is what `frame` and the hats count: `frame` does
   not read the check's list. Every other result leaves the tag. A running
   count that changed since the entry's access date was true on that date. A
   fixed fact that differs, such as a date or a version, is not confirmed. The
   alternative is to keep every tag and add a rule to `frame` on citing such
-  entries (ADR-0004, Open questions).
+  entries, which Julien did not choose.
 - **No other command to the same end.** As now, a refused or failed fetch is
   never worked around with `curl`, `gh`, an inline script or any other
   command. The skill uses web search where it can, and otherwise records the

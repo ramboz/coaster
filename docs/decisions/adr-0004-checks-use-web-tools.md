@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 dependencies: [adr-0001]
 last_verified: 2026-12-07
 frame_review: true
@@ -9,7 +9,7 @@ frame_review: true
 
 ## Status
 
-Proposed (2026-12-07)
+Accepted (2026-12-07)
 
 ## Context
 
@@ -49,7 +49,7 @@ Probes on Claude Code 2.1.337, recorded in [spec 005's Current state](../specs/0
 
 ## Recommended Decision
 
-Option C, chosen by Julien on 2026-12-07, in asking for spec 005 to replace both helpers this way.
+Option C, chosen by Julien on 2026-12-07, in asking for spec 005 to replace both helpers this way. On approving the spec the same day ("Approve as drafted"), Julien also chose that a "not confirmed" result sends its entry back to `unverified`, rather than keeping every tag and adding a rule to `frame`.
 
 - **`name`.** For each name left after the same-space check, it fetches `registry.npmjs.org/<name>`, `pypi.org/pypi/<name>/json`, `crates.io/api/v1/crates/<name>` and `api.github.com/search/repositories?q=<name>+in:name&sort=stars&per_page=5`. A registry's 404 means the name is free there, and a package record means it is taken. The GitHub column gives `total_count` and the top five repositories by stars, marking any whose name matches exactly. That replaces the helper's count of exact-name matches among fifty results, which no longer fit the part of a page read word for word. Where the host fetches through an agent, all names go in one request.
 - **`scout`.** It opens the source of each entry indexed in the dossier's Evidence section, in one request where the host fetches through an agent. That request asks, for each source:
@@ -98,5 +98,4 @@ This supersedes ADR-0002 once spec 005 removes the last helper.
 
 ## Open questions
 
-- **Whether a "not confirmed" result changes the tag.** Recommended above, because otherwise nothing acts on it: `frame` counts `grounded` tags and does not read the check's list. The alternative is to keep tags as they are and add a rule to `frame` on citing and counting such entries. Julien's call before acceptance.
-- Whether chat can fetch the registries' pages is left to R-02's chat-path run, which runs both checks in chat.
+None. Whether chat can fetch the registries' pages is left to R-02's chat-path run, which runs both checks in chat.

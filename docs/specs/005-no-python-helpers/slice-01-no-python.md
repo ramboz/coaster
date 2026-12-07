@@ -1,5 +1,5 @@
 ---
-status: READY_FOR_REVIEW
+status: IN_PROGRESS
 dependencies: []
 last_verified: 2026-12-07
 frame_review: true
@@ -27,8 +27,9 @@ step asks to run Python, and the release check's item on the helpers closes.
 - ✅ The probes in the spec's Current state settled how each registry shows
   a missing name and what a fetch returns for a long page. Whether the model
   finds the fetch route unprompted is AC 5's to test (spec A6).
-- ⏳ Julien approves this spec and ADR-0004's decision. ADR-0004 passes its
-  frame critique and is accepted before any skill text changes.
+- ✅ Julien approved this spec and ADR-0004's decision on 2026-12-07 ("Approve
+  as drafted"). ADR-0004 passed its frame critique and was accepted on
+  2026-12-07, before any skill text changed.
 
 **Acceptance Criteria:**
 
@@ -68,7 +69,7 @@ step asks to run Python, and the release check's item on the helpers closes.
      - that entries which are not indexed were not checked.
    - An entry whose source is not confirmed goes back to `unverified` in its
      lane file and its index line, with the quote kept (spec Decisions,
-     Julien's call at review). Every other result leaves the tag.
+     Julien's call on approval). Every other result leaves the tag.
    - The refusal rule is AC 1's, with "not run" for "not checked".
 3. **The skills say nothing of Python.**
    - The warnings to answer Yes rather than "don't ask again" are gone from
