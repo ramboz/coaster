@@ -171,15 +171,16 @@ unchanged. `capture`, `challenge` and the three hat agents change only where
 `frame` and `handoff` do not change.
 
 **Code revision / dirty-change identity:** the commit holding the rebuilt
-`0.1.0-pre.13` package.
+`0.1.0-pre.13` package. Round 2 and AC 6 ran `0.1.0-pre.14` (`79cc21c`), and
+the slice ships `0.1.0-pre.15` (deviation log).
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
-| 1 | 3, 4 | The searches and file listing come back empty; `--check` and `validate --strict` exit 0; both versions read `0.1.0-pre.13` | | not-run | |
-| 2 | 1, 5 | `name`'s cells match the pages, checked by hand, on each model, with Bash offered and not called | | not-run | |
-| 3 | 2, 5 | `scout`'s check gives the dead link "broken" and the two other planted faults "not confirmed", and no result checked by hand is wrong, on each model, with Bash offered and not called | | not-run | |
-| 4 | 6 | The prompt and the saved rule recorded, or Julien's choice not to run it | | not-run | |
-| 5 | 7 | Each doc in AC 7 updated | | not-run | |
+| 1 | 3, 4 | The searches and file listing come back empty; `--check` and `validate --strict` exit 0; both versions read `0.1.0-pre.13` | Both empty; both exit 0; both versions read `0.1.0-pre.15` | pass, with the version deviation | evidence, AC 3 and AC 4 |
+| 2 | 1, 5 | `name`'s cells match the pages, checked by hand, on each model, with Bash offered and not called | Round 2: Sonnet 52 of 52 cells right, 8 GitHub cells "not checked (rate limit)"; Opus 51 of 52, one exact-match mark wrong. Bash called read-only; Sonnet's `python3` call refused | pass, with deviation: one wrong cell, and Bash called | evidence, round 2, `name`; deviation log |
+| 3 | 2, 5 | `scout`'s check gives the dead link "broken" and the two other planted faults "not confirmed", and no result checked by hand is wrong, on each model, with Bash offered and not called | Planted faults right on both models in both rounds. Round 2 wrong results: S-06 on Opus, a quote the fetch tool garbled (kill criterion 3), and four judgement calls or "not checked". Bash called read-only | pass, as ruled: S-06 fired kill criterion 3, and Julien chose "Accept and record" | evidence, round 2, `scout`; Julien's second decision |
+| 4 | 6 | The prompt and the saved rule recorded, or Julien's choice not to run it | One prompt per site; "don't ask again" saved `WebFetch(domain:<site>)` in the project's local settings; mode stayed `default` | pass | evidence, AC 6 |
+| 5 | 7 | Each doc in AC 7 updated | Every AC 7 doc updated, `README.md` last, from AC 6 | pass | `git log origin/main..HEAD` |
 
 **DoD:**
 - [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
@@ -248,9 +249,17 @@ The original spec is preserved above. Implementation notes:
   ones added, as `LND-03`'s date was corrected in round 1. No reading
   changes: they cite S-06 for shadowing and distinct descriptions, which
   hold.
-- **AC 4's pre-release is `0.1.0-pre.14`, not `0.1.0-pre.13`.** The fix
-  changed package bytes after `pre.13` was committed, so the version moved
-  again. `pre.13` was never pushed.
+- **AC 4's pre-release is `0.1.0-pre.15`, not `0.1.0-pre.13`.** The fix
+  changed package bytes after `pre.13` was committed, so round 2 ran
+  `pre.14`. AC 6 ran `pre.14` too, and `README.md`'s permission sentence,
+  written from it, changed the package's copy of the README, so the version
+  moved to `pre.15`. Only `pre.15` is pushed.
+- **One of `name`'s cells was wrong in round 2.** Opus marked
+  `kivy-garden/tickmarker` as an exact-name match for `tickmark`. AC 5 asks
+  every cell to match its page. It is the model's slip, since `name` says to
+  mark only a name that is exactly the candidate, and not one of ADR-0004's
+  kill criteria. Julien had the round-2 results, this one included, when
+  they chose "Accept and record".
 - **`name` fetches a fifth page.** On npm it also fetches
   `registry.npmjs.org/<name>/latest` and takes the description from it. In
   round 1, Sonnet's `plumbbob` cell gave an old version's description,

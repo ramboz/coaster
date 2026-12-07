@@ -16,7 +16,7 @@ logs, run folders and by-hand checks are outside the repository, in
 | `git ls-files hosts/claude`, less Markdown, JSON and `LICENSE` | empty |
 | `python3 scripts/build_host_packages.py --check` | `OK: hosts/claude is in sync with source.` |
 | `claude plugin validate --strict hosts/claude` | `Validation passed` |
-| `version` in both `plugin.json` files | `0.1.0-pre.14` (round 1 ran `0.1.0-pre.13`) |
+| `version` in both `plugin.json` files | `0.1.0-pre.15` (round 1 ran `0.1.0-pre.13`, round 2 and AC 6 `0.1.0-pre.14`; `pre.15` adds only `README.md`'s permission sentence) |
 
 ## AC 5: how the runs ran
 
@@ -436,4 +436,64 @@ wrong cell in the run's table myself.
 
 ## AC 6: the fetch permission
 
-_Waiting on Julien's interactive run._
+Julien ran it on 2026-12-07, interactive, in a copy of coaster's dossier at
+`<runs>/005-01/ac6/`, on `0.1.0-pre.14`:
+
+```text
+claude --plugin-dir <worktree>/hosts/claude --permission-mode default --setting-sources local
+/coaster:name check only serde and zq-coaster-probe-7k2v; skip the questions
+```
+
+`--setting-sources local` loads no user or project settings, and the
+folder had no `.claude/` before the run, so the session started with no
+permission rules.
+
+**What Claude Code asked.** The session sent all ten pages (five for each
+name) to one `web-fetch` agent. Claude Code queued a prompt for each fetch,
+headed "Fetch · from the web-fetch agent" and counted "1 of 10", and showed
+the URL and the agent's request. For `https://registry.npmjs.org/serde` it
+read:
+
+```text
+Claude wants to fetch content from registry.npmjs.org
+Do you want to allow Claude to fetch this content?
+❯ 1. Yes
+  2. Yes, and don't ask again for registry.npmjs.org
+  3. No, and tell Claude what to do differently (esc)
+```
+
+Julien chose option 2. The next prompt they saw was "5 of 10", for
+`pypi.org`, and they chose option 2 again, and then for `crates.io` and
+`api.github.com`. That is four prompts, one for each site: the agent fetched
+four npm pages, and only the first asked.
+
+**What it saved.** `<runs>/005-01/ac6/.claude/settings.local.json`, written
+by the session:
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:registry.npmjs.org)",
+      "WebFetch(domain:pypi.org)",
+      "WebFetch(domain:crates.io)",
+      "WebFetch(domain:api.github.com)"
+    ]
+  }
+}
+```
+
+Each rule allows fetches from one site, and nothing else. The prompts came
+from fetches inside the `web-fetch` agent, and what they saved are ordinary
+`WebFetch` rules, in the project's local settings.
+
+**The permission mode.** All three of the transcript's `permission-mode`
+entries read `default`, and its `mode` entries read `normal`. The mode did
+not change.
+
+Also seen:
+
+- The session's one `Bash` call, an `ls` of the folder, ran without a
+  prompt, as in AC 5: Claude Code allows read-only commands in default mode.
+- The `web-fetch` agent fetched all ten pages. The rest of the run, writing
+  `naming.md`, is not part of AC 6 and is not recorded here.

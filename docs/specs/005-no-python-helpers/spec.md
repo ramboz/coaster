@@ -155,7 +155,10 @@ decision.
 - **A1.** In default permission mode, Claude Code asks before the first fetch
   to each site, including a fetch the `web-fetch` agent makes, and "don't ask
   again" saves a rule for that site only. The probes ran headless with
-  fetching allowed, so no prompt showed. The slice's AC 6 checks it.
+  fetching allowed, so no prompt showed. The slice's AC 6 checks it. _Held
+  in 005-01: Julien's run asked once for each of the four sites, "Yes, and
+  don't ask again for <site>" saved `WebFetch(domain:<site>)` in the
+  project's local settings, and the permission mode stayed `default`._
 - **A2.** GitHub limits unauthenticated search to 10 requests a minute.
   `name` generates ten to fifteen candidates, so a lookup of all of them can
   pass that limit. A name the limit refuses reads "not checked", with the
