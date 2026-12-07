@@ -73,6 +73,9 @@ Python 3.9, the floor CI checks; any newer `python3` misses syntax that needs
   stale. `hosts/` is generated: edit the source, run
   `python3 scripts/build_host_packages.py`, and commit the result. Never edit
   `hosts/` by hand.
+- The build stops on any skill's `scripts/` folder, since the package ships no
+  code (ADR-0004). A checkout that ran the old Python helpers may still hold an
+  ignored `skills/<skill>/scripts/__pycache__/`; delete that folder.
 - The byte-compile runs on Python 3.9 and 3.12 in CI, because the build script
   and the activation-test tools run on contributors' `python3`. The package
   itself ships no Python

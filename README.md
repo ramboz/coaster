@@ -56,9 +56,10 @@ on npm, PyPI, crates.io and GitHub. coaster grants itself no permissions. In
 Claude Code's default permission mode, the first fetch from each site asks
 first: four sites for name, and each source's site for scout, so one scout
 check can ask many times. "Yes, and don't ask again" allows fetches from that
-one site in this project, and nothing else. If you decline, name searches the
-web instead when it can, and either skill otherwise records that the check was
-not run.
+one site in this project, and nothing else. If you decline a site, name looks
+that column up by web search when it can, and otherwise marks it not checked;
+scout marks that site's sources refused, and records its check as not run if
+it can fetch nothing.
 
 In Claude Code, challenge's three hats run as coaster's own agents,
 `coaster:skeptic`, `coaster:rival` and `coaster:customer`. Each carries the

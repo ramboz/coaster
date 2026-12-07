@@ -108,7 +108,9 @@ as the long-form record.
 3. **Check the sources**, once the entries are filed, so the check sees them.
    Research tools invent or misattribute part of their citations, so this step
    is never skipped. Check the source of every entry the Evidence section
-   indexes. Entries that are not indexed are not checked.
+   indexes. Entries that are not indexed are not checked. Read a source that
+   is a local file, such as one in the user's own record, with the file tools
+   at the path the entry gives; if it is not there, it is broken.
 
    Fetch the sources with your own fetch tool or the agent your host offers
    for fetching pages, all in one request if it is an agent. First split each
@@ -135,22 +137,26 @@ as the long-form record.
      still has nothing found after the second ask on a page read in full. A
      fixed fact that differs is not confirmed: a date, a version, a name, or
      a state that has since changed, such as an issue now closed;
-   - **not checked:** the page was still cut, and the part read says nothing
-     on the claim;
-   - **broken** or **refused:** the page did not load, or refused automated
-     requests.
+   - **not checked:** the page was still cut, and a part still has nothing
+     found in the part read;
+   - **broken** or **refused:** the page did not load, or the site or the
+     user refused the fetch.
 
    Record the check in the Evidence section, under **Source check:** the
    date, how many sources were opened, the count for each result, each source
    that was not confirmed with its result and quote, and that entries which
-   are not indexed were not checked. Send each `not confirmed` entry back to
-   `unverified`, in its lane file and its index line, keeping the quote. Leave
-   every other tag as it is: a count that changed was true on its access date.
+   are not indexed were not checked. Send each entry judged not confirmed
+   back to `unverified`, in its lane or round file and its index line, keeping
+   the quote. Leave every other tag as it is, including that of an entry
+   judged confirmed on a source another entry failed: a count that changed was
+   true on its access date.
 
-   If fetching is refused or fails, try no other command to the same end, such
-   as `curl` or an inline script. Record the source check as "not run", with
-   the reason and the pages to open by hand. Never record a result that no
-   tool returned.
+   If fetching is refused or fails altogether, try no other command to the
+   same end, such as `curl`, `gh` or an inline script, even when an error
+   message suggests one. A web search shows only snippets, which cannot
+   confirm a claim, so do not search instead: record the source check as "not
+   run", with the reason and the pages to open by hand. Never record a result
+   that no tool returned.
 4. **Note the gaps in the report**: lanes it skipped, sources it could not
    read, questions it did not answer. Frame needs to know what was not looked
    at.
@@ -164,6 +170,6 @@ ledger.
 - lanes drafted, run and processed, and the tool that ran them;
 - entries added, and the three that surprised you most;
 - notable absences with their searches;
-- the link-check result;
+- the source-check result;
 - set `status: scouted` and `last_scouted`;
 - suggest `frame` next.

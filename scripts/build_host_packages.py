@@ -6,8 +6,8 @@ each rendered SKILL.md carries the full text of its files under `## Packaged:`
 headings. challenge's three hats are rendered as plugin agents (ADR-0003), each
 carrying the same parts its skill does. The package ships no scripts
 (ADR-0004), so a skill with a `scripts/` folder fails the build. `--check`
-rebuilds into a scratch
-folder and compares it with the committed tree, naming each file that drifted.
+rebuilds into a scratch folder and compares it with the committed tree,
+naming each file that drifted.
 """
 
 from __future__ import annotations
