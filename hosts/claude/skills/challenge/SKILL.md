@@ -62,7 +62,7 @@ independence is what they add.
   holds its hat's name, the dossier path, the paths of earlier round files,
   and today's date, and nothing else: no notes, rules, limits, lens
   instructions or reply shape of your own.
-- `challenge` does not run the link check. That belongs to `scout`'s next
+- `challenge` does not run the source check. That belongs to `scout`'s next
   pass, and every change to the dossier belongs to you.
 - **In a chat project:** write one paste-in prompt per hat, holding the full
   text of the `## Packaged: hats` section, the `## Packaged: evidence rules` section and
@@ -238,10 +238,11 @@ Rules:
 - **Reports from research tools are leads until opened.** A claim imported
   from Research mode, `/deep-research`, or any other tool is `unverified`
   until its source is opened and says it.
-- **Check the links before reading the evidence.** In Claude Code, run
-  scout's `link_check.py` helper on the dossier folder and record the result
-  in the Evidence section. A resolving link only proves the page exists; a
-  quote still has to match its source, qualifiers included.
+- **Check the sources before reading the evidence.** `scout` opens the
+  source of each entry the Evidence section indexes, and judges a
+  word-for-word quote from each against its entry's claim, qualifiers
+  included. An entry whose source does not say it goes back to `unverified`.
+  A page that loads, or a summary of it, proves nothing more.
 - **Quote sparingly.** Paraphrase sources. A direct quote stays under fifteen
   words, in quotation marks, with attribution.
 - **Freshness.** Set `last_scouted` in the dossier's frontmatter. When a

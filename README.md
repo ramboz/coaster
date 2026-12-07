@@ -47,14 +47,14 @@ to jig and shaper is written, and the first release is being built from it.
 
 ## What's inside
 
-Markdown skills and templates. Each installed skill carries the templates and
-shared rules it needs, so it reads none of its own files at runtime. Two
-optional standard-library Python helpers need network access and run only in
-Claude Code or a terminal: scout's link check and name's collision check.
-coaster grants itself no permissions, so Claude Code asks before each helper
-runs. Answer Yes rather than "don't ask again": for these commands, that option
-saves a rule allowing any Python command in the project. If you decline, the
-skill checks on the web when it can, and otherwise records that the check was
+Markdown skills and templates, and no code: the plugin runs nothing on your
+machine. Each installed skill carries the templates and shared rules it needs,
+so it reads none of its own files at runtime. Two checks use your host's web
+tools. scout opens the sources behind the dossier's load-bearing entries and
+checks that each says what its entry claims, and name looks candidate names up
+on npm, PyPI, crates.io and GitHub. coaster grants itself no permissions, so
+Claude Code may ask before these fetches. If you decline, name searches the
+web instead when it can, and either skill otherwise records that the check was
 not run.
 
 In Claude Code, challenge's three hats run as coaster's own agents,
@@ -86,6 +86,7 @@ scripts/             builds the Claude Code package from the folders above
 hosts/claude/        the generated Claude Code package
 docs/prospects/      one dossier folder per idea (a "prospect dossier")
 docs/dogfood/        what each run on its own idea taught
+evals/activation/    the activation test's cases and run tools, outside the package
 ```
 
 ## If you try it in a Claude Project

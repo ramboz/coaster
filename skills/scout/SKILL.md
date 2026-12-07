@@ -105,23 +105,42 @@ as the long-form record.
    files, the dossier included, with the file tools, which make the `scout/`
    folder as needed, not with a shell command or an inline script. Never copy
    or renumber entries.
-3. **Check the links**, once the entries are filed, so the check sees them.
+3. **Check the sources**, once the entries are filed, so the check sees them.
    Research tools invent or misattribute part of their citations, so this step
-   is never skipped. In chat, open the sources behind the load-bearing claims.
+   is never skipped. Check the source of every entry the Evidence section
+   indexes. Entries that are not indexed are not checked.
 
-   In Claude Code, first tell the user that if Claude Code asks, they should
-   answer Yes rather than "don't ask again", which would allow any Python
-   command in the project. Then run `python3 scripts/link_check.py <dossier-folder>`
-   exactly as written, without listing or reading the plugin's own folder, and
-   record the result in the Evidence section.
+   Fetch the sources with your own fetch tool or the agent your host offers
+   for fetching pages, all in one request if it is an agent. For each, ask
+   whether the page loaded, for the passage on the entry's claim quoted word
+   for word from the part of the page read in full, never from a summary, and
+   whether the page was cut. Where the fetch offers to read on past a cut,
+   read on, up to two more reads. Then judge each quote against its entry
+   yourself, and give each source one result:
 
-   If the helper is refused, try no other command to the same end, such as
-   `curl` or an inline script, because the user declined running code. If it is
-   refused or fails and web tools are allowed, open the sources behind the
-   load-bearing claims instead, as in chat, and say in the Evidence section that
-   the links were checked on the web. Otherwise record the link check as "not
-   run", with the reason and the command to run by hand. Never record a result
-   that no tool returned.
+   - **confirmed:** the quote says the claim, qualifiers included;
+   - **changed since `<access date>`:** the quote shows a figure the page
+     presents as a running count, such as stars, installs or downloads, at a
+     new value. Record both figures;
+   - **not confirmed:** the page was read in full and nothing in it says the
+     claim, or the quote contradicts it. A fixed fact that differs, such as a
+     date, a version or a name, is not confirmed;
+   - **not checked:** the page was still cut, and the part read says nothing
+     on the claim;
+   - **broken** or **refused:** the page did not load, or refused automated
+     requests.
+
+   Record the check in the Evidence section, under **Source check:** the
+   date, how many sources were opened, the count for each result, each source
+   that was not confirmed with its result and quote, and that entries which
+   are not indexed were not checked. Send each `not confirmed` entry back to
+   `unverified`, in its lane file and its index line, keeping the quote. Leave
+   every other tag as it is: a count that changed was true on its access date.
+
+   If fetching is refused or fails, try no other command to the same end, such
+   as `curl` or an inline script. Record the source check as "not run", with
+   the reason and the pages to open by hand. Never record a result that no
+   tool returned.
 4. **Note the gaps in the report**: lanes it skipped, sources it could not
    read, questions it did not answer. Frame needs to know what was not looked
    at.

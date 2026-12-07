@@ -59,18 +59,27 @@ crowded where it matters: in the first run, eight of seventeen workshop-tool
 candidates already named an AI agent or spec-driven tool. Drop or flag those
 before spending time on registries.
 
-In chat, use web search. In Claude Code, first tell the user that if Claude
-Code asks, they should answer Yes rather than "don't ask again", which would
-allow any Python command in the project. Then `python3 "${CLAUDE_PLUGIN_ROOT}/skills/name/scripts/name_check.py" <name> ...`,
-run exactly as written without listing or reading the plugin's own folder, does
-the registry and GitHub lookups.
+For the names left, fetch these pages, with your own fetch tool or the agent
+your host offers for fetching pages, all names in one request if it is an
+agent:
 
-If the helper is refused, try no other command to the same end, such as `curl`
-or an inline script, because the user declined running code. If it is refused
-or fails and web tools are allowed, do the lookups by web search instead and
-say so in `naming.md`. Otherwise mark those columns "not checked", with the
-reason and the command to run by hand. Never record a result that no tool
-returned.
+- `https://registry.npmjs.org/<name>`
+- `https://pypi.org/pypi/<name>/json`
+- `https://crates.io/api/v1/crates/<name>`
+- `https://api.github.com/search/repositories?q=<name>+in:name&sort=stars&per_page=5`
+
+A registry that answers 404 does not hold the name: record it as free there.
+A package record means the name is taken: record its one-line description.
+For GitHub, record `total_count` and the five repositories returned, the top
+one first, marking any whose name is exactly the candidate. GitHub allows
+about ten searches a minute without sign-in, so a name it refuses reads "not
+checked (rate limit)".
+
+If fetching is refused or fails, try no other command to the same end, such
+as `curl`, `gh` or an inline script, even when an error message suggests one.
+Do the lookups by web search instead and say so in `naming.md`. If that is not
+allowed either, mark those columns "not checked", with the reason and the page
+to open by hand. Never record a result that no tool returned.
 
 ## 4. Shortlist
 

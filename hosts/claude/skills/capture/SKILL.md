@@ -163,7 +163,7 @@ files under `challenge/`; this section indexes the entries the readings rest
 on, one line each. In a chat project, keep everything in this one artifact,
 with a heading per lane._
 
-**Link check:** _not run yet._
+**Source check:** _not run yet._
 
 ### Reported at capture
 
@@ -270,10 +270,11 @@ Rules:
 - **Reports from research tools are leads until opened.** A claim imported
   from Research mode, `/deep-research`, or any other tool is `unverified`
   until its source is opened and says it.
-- **Check the links before reading the evidence.** In Claude Code, run
-  scout's `link_check.py` helper on the dossier folder and record the result
-  in the Evidence section. A resolving link only proves the page exists; a
-  quote still has to match its source, qualifiers included.
+- **Check the sources before reading the evidence.** `scout` opens the
+  source of each entry the Evidence section indexes, and judges a
+  word-for-word quote from each against its entry's claim, qualifiers
+  included. An entry whose source does not say it goes back to `unverified`.
+  A page that loads, or a summary of it, proves nothing more.
 - **Quote sparingly.** Paraphrase sources. A direct quote stays under fifteen
   words, in quotation marks, with attribution.
 - **Freshness.** Set `last_scouted` in the dossier's frontmatter. When a

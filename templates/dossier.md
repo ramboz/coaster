@@ -66,7 +66,7 @@ files under `challenge/`; this section indexes the entries the readings rest
 on, one line each. In a chat project, keep everything in this one artifact,
 with a heading per lane._
 
-**Link check:** _not run yet._
+**Source check:** _not run yet._
 
 ### Reported at capture
 

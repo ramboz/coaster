@@ -4,7 +4,9 @@ Source is host-neutral Markdown: skills name packaged files by relative path.
 The installed plugin cannot read those paths without a permission grant, so
 each rendered SKILL.md carries the full text of its files under `## Packaged:`
 headings. challenge's three hats are rendered as plugin agents (ADR-0003), each
-carrying the same parts its skill does. `--check` rebuilds into a scratch
+carrying the same parts its skill does. The package ships no scripts
+(ADR-0004), so a skill with a `scripts/` folder fails the build. `--check`
+rebuilds into a scratch
 folder and compares it with the committed tree, naming each file that drifted.
 """
 
@@ -43,10 +45,6 @@ SKILL_FILES = {
     "handoff": ["templates/handoff.md"],
 }
 HATS = {"skeptic": "Skeptic", "rival": "Rival", "customer": "Customer"}  # agent -> heading
-HELPERS = {  # source form -> skill that owns the helper
-    "`python3 scripts/link_check.py": "scout",
-    "`python3 scripts/name_check.py": "name",
-}
 FORBIDDEN = ("`templates/", "`../_shared/", "`evidence.md`", "`scripts/",
              "python3 scripts/", "allowed-tools")
 INTRO = ("Each `## Packaged:` section below runs to the next `## Packaged:` heading "
@@ -76,14 +74,6 @@ def render_skill(skill: str, root: Path) -> str:
     text = (root / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
     for rel in SKILL_FILES[skill]:
         text = text.replace(_ref(rel), f"the `## Packaged: {FILES[rel][0]}` section")
-    for old, owner in HELPERS.items():
-        if owner == skill:
-            if old not in text:
-                raise SystemExit(f"ERROR: {skill}: helper reference not found: {old}")
-            # jig's form: python3 "${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<file>"
-            new = old.replace("`python3 scripts/",
-                              f'`python3 "${{CLAUDE_PLUGIN_ROOT}}/skills/{skill}/scripts/') + '"'
-            text = text.replace(old, new)
     sections = "\n".join(_section(rel, root) for rel in SKILL_FILES[skill])
     text = text.rstrip("\n") + "\n\n" + INTRO + "\n\n" + sections
     for bad in FORBIDDEN:
@@ -123,6 +113,9 @@ def build(root: Path, out: Path) -> None:
     found = {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
     if found != set(SKILL_FILES):
         raise SystemExit(f"ERROR: skills and map differ: {sorted(found ^ set(SKILL_FILES))}")
+    for skill in SKILL_FILES:
+        if (root / "skills" / skill / "scripts").exists():
+            raise SystemExit(f"ERROR: {skill}: has a scripts/ folder; the package ships no code (ADR-0004)")
     tmp = Path(tempfile.mkdtemp(prefix="coaster-build-"))
     try:
         tmp.chmod(0o755)
@@ -135,13 +128,9 @@ def build(root: Path, out: Path) -> None:
         for agent in HATS:
             (tmp / "agents" / f"{agent}.md").write_text(render_agent(agent, root), encoding="utf-8")
         for skill in SKILL_FILES:
-            src, dst = root / "skills" / skill, tmp / "skills" / skill
+            dst = tmp / "skills" / skill
             dst.mkdir(parents=True)
             (dst / "SKILL.md").write_text(render_skill(skill, root), encoding="utf-8")
-            for helper in sorted((src / "scripts").glob("*")):
-                if not _skipped(helper.relative_to(root)):
-                    (dst / "scripts").mkdir(exist_ok=True)
-                    shutil.copy(helper, dst / "scripts" / helper.name)
         if out.exists():
             shutil.rmtree(out)
         out.parent.mkdir(parents=True, exist_ok=True)

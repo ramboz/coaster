@@ -62,7 +62,7 @@ independence is what they add.
   holds its hat's name, the dossier path, the paths of earlier round files,
   and today's date, and nothing else: no notes, rules, limits, lens
   instructions or reply shape of your own.
-- `challenge` does not run the link check. That belongs to `scout`'s next
+- `challenge` does not run the source check. That belongs to `scout`'s next
   pass, and every change to the dossier belongs to you.
 - **In a chat project:** write one paste-in prompt per hat, holding the full
   text of `../_shared/hats.md`, `../_shared/evidence.md` and
