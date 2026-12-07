@@ -34,8 +34,10 @@ coaster/
 - **Runtime / language:** Markdown skills and templates only. The package
   runs no code; the checks that need the network use the host's web tools
   ([ADR-0004](decisions/adr-0004-checks-use-web-tools.md)). Locked.
-- **Platform commitments:** Claude chat and Claude Code first, then Codex
-  and Copilot later, as v1. Locked.
+- **Platform commitments:** Claude Code first, then Codex and Copilot CLI
+  ([host parity](releases/host-parity.md)), then the claude.ai chat path.
+  Locked. Julien changed the order on 2026-12-07; it was Claude chat and
+  Claude Code first, then Codex and Copilot.
 - **Package manager:** none. The Claude Code package is a generated
   `hosts/claude`, rendered by a standard-library script
   ([ADR-0001](decisions/adr-0001-rendered-claude-package.md)).

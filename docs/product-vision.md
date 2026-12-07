@@ -120,8 +120,9 @@ The evidence for each row is in the
 
 - **Runtime / language:** Markdown skills and templates only; the checks
   that need the network use the host's web tools, so coaster runs no code.
-- **Platform commitments:** Claude chat and Claude Code first, then Codex
-  and Copilot later, as v1.
+- **Platform commitments:** Claude Code first, then Codex and Copilot CLI,
+  then the claude.ai chat path (Julien's order, 2026-12-07; it was Claude
+  chat and Claude Code first, then Codex and Copilot).
   - Deployment shape: open; the family convention is a generated
     `hosts/claude`.
   - Package manager: none.
