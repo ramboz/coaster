@@ -203,8 +203,9 @@ _Full entries in [challenge/round-1.md](challenge/round-1.md). Hat-local IDs:
 - **S-03** Three more 0-star skills run the brief, external run, ingest loop.
 - **S-04** [absence] No public source for the `anthropic-skills:deep-research`
   skill; only this setup has it.
-- **S-06** The selection study compares bundles of 11 to 77 skills against
-  libraries of up to 202, and blames overlapping descriptions.
+- **S-06** The selection study compares bundles of ~~11 to 77~~ 1 to 7
+  skills (corrected 2026-12-07) against libraries of up to 202, and blames
+  overlapping descriptions.
 - **S-10** Deep-research prompt builders show 1 to 3 installs each; in-session
   research skills show hundreds of thousands.
 - **V-02** Deep Recon's and Forge Idea's trigger phrases overlap scout's and
