@@ -26,6 +26,7 @@
 | [003-commits-and-releases](003-commits-and-releases/spec.md) | 003-02 — releases from main | **DONE** | release-please keeps PR #3 open; merging it cuts v0.1.0, after the release check |
 | [004-activation-test](004-activation-test/spec.md) | 004-01 — the activation runs | **DONE** |  |
 | [004-activation-test](004-activation-test/spec.md) | 004-02 — the six-or-three call | **DONE** |  |
+| [005-no-python-helpers](005-no-python-helpers/spec.md) | 005-01 — coaster without Python | READY_FOR_REVIEW (claude/trusting-blackburn-a…) |  |
 
 ## Richer-skill selection audit (spec 096-05)
 

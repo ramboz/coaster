@@ -1,0 +1,222 @@
+---
+status: READY_FOR_REVIEW
+dependencies: []
+last_verified: 2026-12-07
+frame_review: true
+claimed_by: claude/trusting-blackburn-a5b423
+---
+
+<!-- jig self-defining vocabulary (soft, forward-only): expand each acronym on
+     first use and link the term to docs/memory/glossary.md (or jig's lexicon).
+     See docs/workflow.md "Self-defining vocabulary". -->
+
+<!-- jig grounding (spec 064-02 / ADR-0020): ground factual claims about
+     runnable surfaces by probe first (run it / read source) or a citation,
+     else mark them as assumptions in the spec's `## Assumptions` section —
+     never assert an unverified claim as fact. -->
+
+## Slice 005-01 — coaster without Python
+
+**Goal:** `scout` and `name` do their checks with the host's web tools, and
+the two Python helpers and the build's handling of them are gone. The package
+ships as a pre-release that runs no code on the user's machine, so no coaster
+step asks to run Python, and the release check's item on the helpers closes.
+
+**DoR:**
+- ✅ Spec 004 is DONE and on `main` (`4825236`), and CI is green on `65faaf8`.
+- ✅ The probes in the spec's Current state settled how each registry shows
+  a missing name and what a fetch returns for a long page. Whether the model
+  finds the fetch route unprompted is AC 5's to test (spec A6).
+- ⏳ Julien approves this spec and ADR-0004's decision. ADR-0004 passes its
+  frame critique and is accepted before any skill text changes.
+
+**Acceptance Criteria:**
+
+1. **`name` fetches the registries.** `skills/name/SKILL.md`'s lookup
+   paragraph, for every host, replaces the helper. For each name left after
+   the same-space check, `name` fetches the four pages ADR-0004 lists, all
+   names in one request where the host fetches through an agent.
+   - A registry's 404 reads as free there.
+   - A package record reads as taken, with its one-line description.
+   - The GitHub column gives `total_count` and the top five repositories by
+     stars, marking any whose name matches exactly (ADR-0004).
+   - Nothing runs `python3`, `gh` or any other shell command.
+   - If a fetch is refused or fails, that column is done by web search, and
+     `naming.md` says so. Otherwise it reads "not checked", with the reason
+     and the page to open by hand. A name GitHub's rate limit refuses reads
+     "not checked" too (spec A2).
+   - No column records a result that no tool returned.
+2. **`scout` checks the load-bearing sources.** `skills/scout/SKILL.md`'s
+   step 3 and the link-check rule in `skills/_shared/evidence.md`, for every
+   host, replace the helper.
+   - `scout` opens the source of each entry indexed in the dossier's Evidence
+     section, in one request where the host fetches through an agent. The
+     request asks, for each source, whether the page loaded, the passage on
+     the entry's claim quoted word for word from the part read in full, and
+     whether the page was cut. Where the fetch offers to read on past the
+     cut, it reads on, up to two more reads.
+   - The session model judges each quote against its entry and gives one of
+     ADR-0004's results: confirmed, changed since the access date, not
+     confirmed, not checked, broken or refused. Support that shows only in a
+     summary of a cut page counts as not checked. "Changed" is only for a
+     figure the page presents as a running count, with both figures
+     recorded; a fixed fact that differs is not confirmed.
+   - The Evidence section records:
+     - the date;
+     - how many sources were opened, and the count for each result;
+     - each source that is not confirmed, with its result and the quote;
+     - that entries which are not indexed were not checked.
+   - An entry whose source is not confirmed goes back to `unverified` in its
+     lane file and its index line, with the quote kept (spec Decisions,
+     Julien's call at review). Every other result leaves the tag.
+   - The refusal rule is AC 1's, with "not run" for "not checked".
+3. **The skills say nothing of Python.**
+   - The warnings to answer Yes rather than "don't ask again" are gone from
+     `scout` and `name`.
+   - `skills/challenge/hat-agent.md` no longer tells the hats they "neither
+     run a helper".
+   - `git grep -n -E 'link_check|name_check|python3|don.t ask again' --
+     skills templates` returns nothing.
+4. **The package ships no code.**
+   - `skills/scout/scripts/` and `skills/name/scripts/` are deleted.
+   - The build loses its `HELPERS` map, its path rewrite and its copy of
+     `scripts/`, and fails if a source skill has a `scripts/` folder.
+     `FORBIDDEN` keeps its `scripts/` and `python3 scripts/` entries, so a
+     reference cannot creep back into the package.
+   - After the rebuild, `git ls-files hosts/claude` lists no file other than
+     Markdown, JSON and `LICENSE`.
+   - `scripts/build_host_packages.py --check` and `claude plugin validate
+     --strict hosts/claude` exit 0.
+   - The pre-release in both `plugin.json` files goes to `0.1.0-pre.13`.
+5. **Headless runs show both checks working without Python.** The rebuilt
+   package is loaded with `--plugin-dir hosts/claude`, and each run is
+   headless in `--permission-mode default`, with fetching allowed. Bash stays
+   in the tool list but is not granted, and the record shows the run's tool
+   list (spec A4). Each check runs once on Sonnet and once on Opus.
+   - **`name`** runs on a copy of coaster's own dossier, with the prompt
+     adding two names to check: one that is taken on at least one registry,
+     and one made up. Each registry and GitHub cell matches the page, checked
+     by hand against the page itself, not against the run's own report.
+   - **`scout`'s check** runs on a copy of coaster's own dossier, which
+     indexes about 30 entries in its Evidence section, with three faults
+     planted in indexed entries:
+     - a link changed to a page that does not exist;
+     - a qualifier changed, such as "most" to "all";
+     - a figure changed that the source does not show changing, such as a
+       release date.
+     Each run gives the dead link "broken", and the qualifier and the fixed
+     figure "not confirmed", each sent back to `unverified`. Every other
+     result that is not confirmed is checked by hand against the page, and so
+     is a sample of five confirmed ones, each quote included. The record
+     lists every result found wrong. A running count that changed since its
+     access date is right when reported as changed.
+   - The record gives how many sources were opened, how many pages were cut,
+     how many ended "not checked", and what each run cost (spec A3).
+   - Each log shows that the session found the fetch route without the text
+     naming it (spec A6), and shows no Bash call (spec A4). It lists every
+     `Agent` call, and none starts a coaster hat (ADR-0003).
+   - A wrong result on a planted fault, a quote not on its page, or a "not
+     confirmed" whose page says the claim fires ADR-0004's third kill
+     criterion. Julien then decides before the docs are updated.
+   - The raw logs are kept in `<runs>/005-01/`, and the record is in
+     `evidence/slice-01-no-python.md`.
+6. **The permission a fetch asks for is recorded.** Julien runs `name` once
+   in an interactive session with `--permission-mode default` and a fresh
+   profile, answers the first fetch prompt with "don't ask again", and the
+   record states what Claude Code asked and what it saved (spec A1). The
+   profile is checked afterwards for the saved rule and for the session's
+   permission mode (inbox, 2026-12-04). If Julien does not run it, the record
+   says so and that the path a fresh user takes is then untested, since every
+   AC 5 run allows fetching in advance. The README then states only what
+   Claude Code's documentation says about fetch permissions.
+7. **The docs say coaster runs no code.**
+   - `README.md`'s "What's inside" says the skills check pages with the
+     host's web tools and that coaster runs no code. Its permission sentence
+     follows AC 6. Its layout block lists `evals/activation/` (inbox,
+     2026-12-04). `README.md` is copied into the package, so this rides on
+     AC 4's pre-release.
+   - `docs/architecture.md`: the tech stack loses its helpers; the "Helpers
+     ask for Bash" section becomes one for ADR-0004; the "CLI output" row in
+     Module boundaries goes.
+   - `docs/product-vision.md`'s runtime line loses its helpers.
+   - ADR-0002 is marked superseded with `adr.py supersede 0002 0004`, and the
+     decision index is regenerated.
+   - `docs/refinement-todo.md`'s entry "The helpers' 'don't ask again'
+     exposure" is struck through and resolved by ADR-0004. A new entry,
+     "Grounding through a relayed fetch", records that `scout`'s step 1
+     grounds entries through the same agent in Claude Code 2.1.337, with a
+     trigger: the host giving the session a fetch tool of its own, or a
+     check run showing a quote that is not on its page.
+   - The release plan's check line on the helpers says the exposure is gone,
+     and points here.
+   - The comment on CI's Python matrix gives the reason for the 3.9 floor
+     that is left: the build script runs on contributors' `python3`.
+   - The inbox items on the helpers' wording ("refused or fails") and on
+     `name`'s web route are struck through, as done or moot.
+
+### Verification scenario
+
+**Preconditions:** ADR-0004 accepted. A copy of `docs/prospects/coaster/`
+for each run, in `<runs>/005-01/`, with AC 5's faults planted in the `scout`
+copy. Claude Code 2.1.337 or later, the version recorded.
+
+**Invocation:** `claude -p --plugin-dir hosts/claude --permission-mode
+default`, with fetching allowed and no Bash grant, `--output-format
+stream-json --verbose`, on each model. AC 6 is Julien's interactive run.
+
+**Preserved behavior:** `scout`'s other steps and `name`'s other sections are
+unchanged. `capture`, `challenge` and the three hat agents change only where
+`skills/_shared/evidence.md`'s link-check rule is rendered into them, and
+`frame` and `handoff` do not change.
+
+**Code revision / dirty-change identity:** the commit holding the rebuilt
+`0.1.0-pre.13` package.
+
+| Step | AC | Expected | Observed | Outcome | Evidence |
+|------|----|----------|----------|---------|----------|
+| 1 | 3, 4 | The searches and file listing come back empty; `--check` and `validate --strict` exit 0; both versions read `0.1.0-pre.13` | | not-run | |
+| 2 | 1, 5 | `name`'s cells match the pages, checked by hand, on each model, with Bash offered and not called | | not-run | |
+| 3 | 2, 5 | `scout`'s check gives the dead link "broken" and the two other planted faults "not confirmed", and no result checked by hand is wrong, on each model, with Bash offered and not called | | not-run | |
+| 4 | 6 | The prompt and the saved rule recorded, or Julien's choice not to run it | | not-run | |
+| 5 | 7 | Each doc in AC 7 updated | | not-run | |
+
+**DoD:**
+- [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
+- [ ] The package change is a new pre-release, validated with
+      `claude plugin validate --strict`.
+- [ ] The term and path searches pass on everything this slice commits.
+- [ ] Reviewed by `reviewer` subagent. Reviewer prompt built by
+      `review.py`.
+- [ ] Implementation review passed.
+- [ ] Deviation log produced under this slice heading.
+- [ ] Reconciliation sweep produced under this slice heading.
+- [ ] Reconciliation review passed.
+- [ ] `docs/refinement-todo.md` updated if any decisions were
+      deferred during the slice.
+
+### Close-out (post-DONE)
+
+These items can only be ticked AFTER the final `RECONCILED → DONE`
+transition. Slice-land's `check_dod` (slice 009-01) excludes them
+from the count.
+
+- [ ] `docs/specs/README.md` regenerated by `workflow.py status-board`.
+      Notes column receives any load-bearing per-slice invariant
+      (it's preserved across regen).
+- [ ] Primer hygiene per spec 025-01 rule: this slice closes the spec, so
+      check `CLAUDE.md` and compress or drop the spec's Active-specs entry.
+
+**Anti-horizontal-phasing check:** after this slice, a user who installs
+coaster and runs `name` gets its registry and GitHub lookup, and one who runs
+`scout` gets a check of what the load-bearing sources say, with no prompt to
+run Python and no Python file in the plugin.
+
+### Deviation log (after reconciliation)
+
+The original spec is preserved above. Implementation notes:
+
+_Filled at reconciliation._
+
+### Reconciliation sweep
+
+_Filled at reconciliation._
