@@ -32,7 +32,7 @@ A new `CLAUDE_CONFIG_DIR` was clean at sign-in, and coaster was its only plugin.
 
 ## "Don't ask again" on `python3 "<path>"` saves `Bash(python3 *)`
 
-In Claude Code 2.1.322, answering "Yes, and don't ask again" to a helper run as `python3 "<script>" ...` saved `Bash(python3 *)` in the project's `.claude/settings.local.json`. That rule allows any Python command. An allow rule must also quote a path the way the command does: an unquoted rule did not match a quoted command. A wildcard for a version folder also matches a `../..` path out of it. Probe the saved rule before relying on a prompt being narrow.
+In Claude Code 2.1.322, answering "Yes, and don't ask again" to a helper run as `python3 "<script>" ...` saved `Bash(python3 *)` in the project's `.claude/settings.local.json`. That rule allows any Python command. An allow rule must also quote a path the way the command does: an unquoted rule did not match a quoted command. A wildcard for a version folder also matches a `../..` path out of it. Probe the saved rule before relying on a prompt being narrow. Since ADR-0004 (2026-12-07), coaster ships no helpers, so this applies to any other skill that runs a script.
 
 ## A release-please manifest at `0.0.0` means "never released"
 
@@ -89,3 +89,19 @@ In spec 004's 160 counted runs, every `min: 0, max: 0` hat grader passed. None h
 ## A craft record lists every installed skill
 
 A craft record written after `candidates` holds `shown_candidates`, with every skill installed on the reviewing machine. In 004-02 that was 126 names, some from work outside coaster, in a public repository. Keep the high-confidence tier and the applied skill, say in the body how many were left out, and run `check-reviews` again. Earlier records on `main` hold up to 61 names.
+
+## The fetch tool reads math-markup numbers twice
+
+On arXiv's HTML pages, each number in a formula is a MathML element that carries the digit twice: as `<mn>1</mn>` and as its TeX annotation. Claude Code 2.1.337's fetch tool joins the two, so "1 to 7 skills (median 2)" comes back as "11 to 77 skills (median 22)". A `web-fetch` agent quotes that text faithfully, so a check that reads quotes cannot see the error. coaster's own `S-06` was grounded through the same tool and had been wrong since 2026-10-21. A figure from such a page needs the page's HTML or PDF read by hand (spec 005, round 2).
+
+## A fetch prompt's "don't ask again" saves one site's rule
+
+In Claude Code 2.1.337's default permission mode, a fetch made inside the `web-fetch` agent asks once for each site, headed "Fetch · from the web-fetch agent". "Yes, and don't ask again for <site>" saves `WebFetch(domain:<site>)` in the project's `.claude/settings.local.json`, and the permission mode stays `default` (slice 005-01, AC 6).
+
+## Read-only Bash runs without a prompt in default mode
+
+In Claude Code 2.1.337 under `--permission-mode default`, with Bash offered but not granted, read-only commands such as `ls`, `find`, `cat` and `sed -n` ran without asking. Compound commands, writes and `python3` were refused. So a log with Bash calls does not mean a grant was given, and a log with none does not prove the model did not want one: count the denials too (slice 005-01).
+
+## npm's current description is in `/latest`
+
+The full record at `registry.npmjs.org/<name>` lists every version. For a package with many, the top-level description falls past the 40,000 characters a fetch reads in full, and the model reports an old version's text. Take the description from `registry.npmjs.org/<name>/latest`. Keep the full record for the existence check: `/latest` gives the same 404 for a free name as for an unpublished one (slice 005-01, round 1).
