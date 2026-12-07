@@ -2,7 +2,9 @@
 
 ## Status
 
-`candidate`
+`shipped`
+
+`v0.1.0` was tagged and released on 2026-12-07. Julien marked the plan shipped that day and moved the pegboard listing to [host parity](host-parity.md).
 
 Allowed statuses: `candidate`, `committed`, `shipping`, `shipped`, `dropped`.
 Do not move a plan from `candidate` to `committed` without an explicit user
@@ -34,7 +36,7 @@ demoable value on its own (not "just the data model" / "just the parser").
 1. Install and capture. Add coaster's marketplace from GitHub in Claude Code, install it, run capture in an empty repo, and get a correct dossier.
 2. The whole loop, installed. Run capture through handoff on the next real idea, with the helpers working from the plugin. Spec 002 meets this with slices 002-01 to 002-03 together, and the real idea runs as far as Julien's decision takes it (see [spec 002's Decisions](../specs/002-whole-loop-installed/spec.md#decisions)).
 3. Deferral to richer skills. Hand off to grilling and to an installed research skill, and the dossier still gets updated (R-03).
-4. Public release. Tag v0.1.0 and install it through the ai-pegboard catalog. [Spec 003](../specs/003-commits-and-releases/spec.md) puts CI and release-please in place: release-please keeps its `release 0.1.0` PR open ([#3](https://github.com/ramboz/coaster/pull/3)), and merging it cuts `v0.1.0`, so it waits for the release check below. The catalog listing is still to do.
+4. Public release. Tag v0.1.0 and install it through the ai-pegboard catalog. [Spec 003](../specs/003-commits-and-releases/spec.md) puts CI and release-please in place: release-please keeps its `release 0.1.0` PR open ([#3](https://github.com/ramboz/coaster/pull/3)), and merging it cuts `v0.1.0`, so it waits for the release check below. The catalog listing moved to [host parity](host-parity.md)'s scope 4: Julien wants coaster on all three hosts before it is listed (2026-12-07).
 
 ## Risks / Rabbit Holes
 
@@ -88,9 +90,9 @@ The full register, R-01 to R-10, is in the [dossier](../prospects/coaster/dossie
 
 | Item | Evidence | Rationale |
 |---|---|---|
-| claude.ai chat path (R-02), UC-7 and UC-8 | Julien's decision, 2026-11-09; never run | It becomes the next release |
+| claude.ai chat path (R-02), UC-7 and UC-8 | Julien's decision, 2026-11-09; never run | It becomes the next release. On 2026-12-07 Julien put it after [host parity](host-parity.md) |
 | R-09 and R-10 | Both depend on the chat path | They move with it |
-| Codex and Copilot | Planned for later, as v1 | Claude first |
+| Codex and Copilot | Planned for later, as v1 | Claude first. They are the next release, [host parity](host-parity.md) (Julien, 2026-12-07) |
 | Three-skill variant | R-04's test found no coaster miss and no description dropped ([004-01](../specs/004-activation-test/slice-01-activation-runs.md)) | Julien kept six on 2026-12-04 ([004-02](../specs/004-activation-test/slice-02-six-or-three.md)) |
 | R-01, the BMAD toolbox test | Not a ship criterion | It does not block an install; run it if time allows |
 | Community marketplace listing and the essay (R-06) | Not in the delivery order | The pegboard listing comes first |
