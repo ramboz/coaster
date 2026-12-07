@@ -26,7 +26,7 @@
 | [003-commits-and-releases](003-commits-and-releases/spec.md) | 003-02 — releases from main | **DONE** | release-please keeps PR #3 open; merging it cuts v0.1.0, after the release check |
 | [004-activation-test](004-activation-test/spec.md) | 004-01 — the activation runs | **DONE** |  |
 | [004-activation-test](004-activation-test/spec.md) | 004-02 — the six-or-three call | **DONE** |  |
-| [005-no-python-helpers](005-no-python-helpers/spec.md) | 005-01 — coaster without Python | IN_PROGRESS (claude/trusting-blackburn-a…) |  |
+| [005-no-python-helpers](005-no-python-helpers/spec.md) | 005-01 — coaster without Python | **DONE** |  |
 
 ## Richer-skill selection audit (spec 096-05)
 
@@ -34,9 +34,10 @@ Advisory (ADR-0040 auditability — never blocks). Regenerated from `reviews/sli
 
 - **0** pass(es) recorded `not-shown` (selection step did not run — the kill-criterion-1 defect signal).
 - **7** pass(es) recorded `non-interactive` (declared no-orchestrator / CI).
-- **5** shown-and-declined anomaly(ies) (a high-confidence richer skill was shown and not applied):
+- **6** shown-and-declined anomaly(ies) (a high-confidence richer skill was shown and not applied):
   - `002-whole-loop-installed/slice-01-craft.md` — applied `pr-review`; declined: independent-review, scout-pr-review
   - `002-whole-loop-installed/slice-04-craft.md` — applied `pr-review`; declined: independent-review, scout-pr-review
   - `003-commits-and-releases/slice-01-craft.md` — applied `pr-review`; declined: independent-review, scout-pr-review
   - `003-commits-and-releases/slice-02-craft.md` — applied `pr-review`; declined: independent-review, scout-pr-review
   - `004-activation-test/slice-02-craft.md` — applied `pr-review`; declined: independent-review
+  - `005-no-python-helpers/slice-01-craft.md` — applied `pr-review`; declined: independent-review

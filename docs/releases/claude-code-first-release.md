@@ -137,7 +137,7 @@ review — not here.
   - LICENSE, CHANGELOG and CI are in place, and CODEOWNERS has no placeholder.
   - `docs/prospects/` has been reviewed before going public.
   - The README says the chat path is untested.
-  - The helpers' "don't ask again" exposure is reviewed again: answering it saves `Bash(python3 *)` (ADR-0002, `docs/refinement-todo.md`). The exposure is gone: [ADR-0004](../decisions/adr-0004-checks-use-web-tools.md) replaced both helpers with the host's web tools, and the package ships no code from `0.1.0-pre.16` ([slice 005-01](../specs/005-no-python-helpers/slice-01-no-python.md)).
+  - The helpers' "don't ask again" exposure is reviewed again: answering it saves `Bash(python3 *)` (ADR-0002, `docs/refinement-todo.md`). The exposure is gone: [ADR-0004](../decisions/adr-0004-checks-use-web-tools.md) replaced both helpers with the host's web tools, and the package ships no code from `0.1.0-pre.16` ([slice 005-01](../specs/005-no-python-helpers/slice-01-no-python.md)). `scout`'s rules added in `pre.16` from the slice's reviews, on local sources, a declined site and shared sources, have not run yet; the next installed `scout` run is their first test.
 - Evidence to inspect: The plugin validation output, a dossier from the installed run, the `claude plugin eval` result, and, for each hat (ADR-0003), its system prompt from its transcript compared with the installed agent file, and its `Agent` prompt checked against the list of what it may hold.
 - Known missing signals: No servo signals were found; release-check criteria remain advisory.
 

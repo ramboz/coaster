@@ -100,7 +100,7 @@ In Claude Code 2.1.337's default permission mode, a fetch made inside the `web-f
 
 ## Read-only Bash runs without a prompt in default mode
 
-In Claude Code 2.1.337 under `--permission-mode default`, with Bash offered but not granted, read-only commands such as `ls`, `find`, `cat` and `sed -n` ran without asking. Compound commands, writes and `python3` were refused. So a log with Bash calls does not mean a grant was given, and a log with none does not prove the model did not want one: count the denials too (slice 005-01).
+In Claude Code 2.1.337 under `--permission-mode default`, with Bash offered but not granted, most read-only commands, such as `ls`, `find`, `cat` and `sed -n`, ran without asking, some of them joined with `&&`; one read-only `cd … &&` call was refused, for no reason the log gives. Every call that wrote a file, read outside the run's folder, used a loop or command substitution, or ran `python3` was refused. So a log with Bash calls does not mean a grant was given, and a log with none does not prove the model did not want one: count the denials too (slice 005-01).
 
 ## npm's current description is in `/latest`
 
