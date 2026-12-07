@@ -73,8 +73,10 @@ Python 3.9, the floor CI checks; any newer `python3` misses syntax that needs
   stale. `hosts/` is generated: edit the source, run
   `python3 scripts/build_host_packages.py`, and commit the result. Never edit
   `hosts/` by hand.
-- The byte-compile runs on Python 3.9 and 3.12 in CI, because the helpers run
-  on users' `python3`.
+- The byte-compile runs on Python 3.9 and 3.12 in CI, because the build script
+  and the activation-test tools run on contributors' `python3`. The package
+  itself ships no Python
+  ([ADR-0004](docs/decisions/adr-0004-checks-use-web-tools.md)).
 - `claude plugin validate` runs on the package folder and the marketplace
   file, not the repository root, where `--strict` fails on the root
   `CLAUDE.md`.

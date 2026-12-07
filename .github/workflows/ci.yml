@@ -22,8 +22,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The helpers run on users' python3. Bracket the range jig and servo
-        # support: the 3.9 floor that macOS ships, and a current 3.x.
+        # The package ships no Python (ADR-0004), but the build script and the
+        # activation-test tools run on contributors' python3. Bracket the range
+        # jig and servo support: the 3.9 floor that macOS ships, and a current 3.x.
         python-version: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v7

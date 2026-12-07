@@ -17,7 +17,7 @@
 ```
 coaster/
 ├── .claude-plugin/    # the source manifest; the root is not a supported plugin target
-├── skills/            # the six skills, _shared/ (evidence rules, lenses, hats), two Python helpers
+├── skills/            # the six skills and _shared/ (evidence rules, lenses, hats); no code
 ├── templates/         # dossier, research brief, challenge round, naming, handoff
 ├── scripts/           # build_host_packages.py renders hosts/claude from source
 ├── hosts/claude/      # the generated, committed Claude Code package, with challenge's hat agents; never edit by hand
@@ -31,9 +31,9 @@ coaster/
 
 <!-- elicited: 2026-11-09 / status: filled / hash: sha256:1f659fce3877 -->
 
-- **Runtime / language:** Markdown skills and templates, plus two
-  standard-library Python helpers that run only in Claude Code or a terminal.
-  Locked.
+- **Runtime / language:** Markdown skills and templates only. The package
+  runs no code; the checks that need the network use the host's web tools
+  ([ADR-0004](decisions/adr-0004-checks-use-web-tools.md)). Locked.
 - **Platform commitments:** Claude chat and Claude Code first, then Codex
   and Copilot later, as v1. Locked.
 - **Package manager:** none. The Claude Code package is a generated
@@ -41,7 +41,8 @@ coaster/
   ([ADR-0001](decisions/adr-0001-rendered-claude-package.md)).
 - **Database / state:** none.
 - **Key external services:** GitHub for marketplace install; claude.ai Projects
-  and Research; npm, PyPI, crates.io and GitHub for name checks.
+  and Research; npm, PyPI, crates.io and GitHub for name checks, fetched with
+  the host's web tools.
 
 ## Core architecture decisions
 
@@ -83,19 +84,30 @@ dossier's own files are counts as part of the dossier path (Julien's ruling,
 text into one prompt per hat. A later chat or Codex build must skip
 `hat-agent.md`.
 
-### Helpers ask for Bash ([ADR-0002](decisions/adr-0002-helpers-ask-for-bash.md))
+### Checks use web tools ([ADR-0004](decisions/adr-0004-checks-use-web-tools.md))
 
-**Principle:** coaster grants itself no permissions. Running a script that
-makes network requests is the user's call.
+Supersedes ADR-0002, under which two Python helpers did these checks and
+asked for Bash.
 
-**Mechanics:** source runs each helper as `python3 scripts/<file>`, and the
-build renders it in jig's form,
-`python3 "${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<file>"`. Claude Code
-asks before each run. Answering "don't ask again" saves `Bash(python3 *)`
-(Claude Code 2.1.322), so the README, `scout` and `name` tell users to answer
-Yes instead. A refused helper is never worked around with another command: the
-skill takes the web route when it can, and otherwise records the check as not
-run.
+**Principle:** coaster runs no code on the user's machine and grants itself
+no permissions. A fetch goes through the host's own tool, which asks the user
+as the host sees fit.
+
+**Mechanics:** `scout`'s source check and `name`'s collision check fetch pages
+with the session's own fetch tool, or the agent the host offers for fetching.
+In Claude Code 2.1.337 that is the built-in `web-fetch` agent, on Haiku, which
+reads a page's first 40,000 characters word for word.
+
+- `name` fetches, for each name, npm's record and its `/latest`, PyPI,
+  crates.io and GitHub's repository search. A 404 means free.
+- `scout` splits each indexed entry's claim into parts and asks for one short
+  quote per part. A part with nothing found gets a second ask. The session
+  model judges the quotes: confirmed, changed since the access date (running
+  counts only), not confirmed (sent back to `unverified`), not checked,
+  broken or refused.
+- A refused or failed fetch is never worked around with `curl`, `gh` or a
+  script. The build fails if a skill has a `scripts/` folder, and its
+  `FORBIDDEN` list keeps `scripts/` references out of the package.
 
 ## Module boundaries
 
@@ -104,7 +116,6 @@ run.
 - **skills:** one step of the loop each, reading and updating the dossier
 - **_shared:** the rules every skill follows
 - **templates:** the file shapes the skills write
-- **helpers:** link and name-collision checks
 - **package:** the generated `hosts/claude`, built only from the source above
 
 Coupling: in source, skills couple only through the dossier and by relative
@@ -128,7 +139,6 @@ Claude Project.
   skills
 - **Internal data shapes** (artifact: handoff template at
   `templates/handoff.md`) — `handoff.md`, read by jig's vision step and shaper
-- **CLI output** (no artifact yet) — `link_check.py` and `name_check.py`
 - **Plugin manifest** (artifact: `.claude-plugin/plugin.json`) — the plugin name,
   the version installers update on, and the `/coaster:<skill>` commands. From
   `v0.1.0`, release-please sets the version in it and in the package's copy

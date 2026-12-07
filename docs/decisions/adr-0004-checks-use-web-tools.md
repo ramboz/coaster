@@ -10,6 +10,7 @@ frame_review: true
 ## Status
 
 Accepted (2026-12-07)
+Supersedes ADR-0002
 
 ## Context
 

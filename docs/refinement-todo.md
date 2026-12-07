@@ -45,9 +45,15 @@
 **Resolution trigger:** R-04's activation test, then R-02's chat-path run.
 **Claude Code's result, 2026-12-04:** R-04's activation test ran with coaster alone, each run a new session. Each of prompts 1 to 8 picked its coaster skill first in 16 of 16 runs, on Sonnet and Opus. No run picked no skill: 0 of 128. There was no rerun, so no count is in-sample ([slice 004-01](specs/004-activation-test/slice-01-activation-runs.md)). The entry stays open for R-02's chat-path run.
 
-### Decision: The helpers' "don't ask again" exposure
-**Deferred:** Answering "don't ask again" to a helper prompt saves `Bash(python3 *)`, which allows any Python command in the project. [ADR-0002](decisions/adr-0002-helpers-ask-for-bash.md) keeps jig's command form and warns users in the README and in `scout` and `name`. The in-session warning is not reliable: `name` ran its helper without it on `0.1.0-pre.8`, and again at both helper calls on `0.1.0-pre.10`, after the warning moved before the command. Option D, executable helpers run by their own path, is the fallback. It would remove only coaster's share of the exposure, because the model's own inline `python3 -` edits, seen in several of 002-01's runs, would also run unprompted under that rule.
+### ~~Decision: The helpers' "don't ask again" exposure~~ — RESOLVED 2026-12-07
+~~**Deferred:** Answering "don't ask again" to a helper prompt saves `Bash(python3 *)`, which allows any Python command in the project. [ADR-0002](decisions/adr-0002-helpers-ask-for-bash.md) keeps jig's command form and warns users in the README and in `scout` and `name`. The in-session warning is not reliable: `name` ran its helper without it on `0.1.0-pre.8`, and again at both helper calls on `0.1.0-pre.10`, after the warning moved before the command. Option D, executable helpers run by their own path, is the fallback. It would remove only coaster's share of the exposure, because the model's own inline `python3 -` edits, seen in several of 002-01's runs, would also run unprompted under that rule.~~
 **Resolution trigger:** An issue report of users accepting the broad rule, or the scope-4 release check before `v0.1.0`, whichever comes first.
+**Resolved by:** [ADR-0004: Checks use web tools, not Python helpers](decisions/adr-0004-checks-use-web-tools.md).
+
+### Decision: Grounding through a relayed fetch
+**Deferred:** In Claude Code 2.1.337 the main session has no fetch tool of its own, so `scout`'s step 1 opens sources through the `web-fetch` agent, on Haiku, as the source check does. A `grounded` entry then rests on that agent's report, not on the page itself. Step 1 was not changed ([spec 005](specs/005-no-python-helpers/spec.md), Non-goals).
+**Resolution trigger:** The host gives the session a fetch tool of its own, or a check run shows a quote that is not on its page.
+**Trigger met, 2026-12-07:** in spec 005's second round of check runs, Opus confirmed coaster's own `S-06` on "11 to 77 skills (median 22)". The paper says "1 to 7 skills (median 2)". Claude Code's fetch tool reads each math-markup number on arXiv's HTML pages twice, and the agent quoted the tool's text faithfully. `S-06` was grounded through the same tool on 2026-10-21 and was wrong from the start; it is now corrected. In the first round, the agent also cut one quote before its qualifier (`ENB-10`) and picked the wrong passage for another (`LND-14`), which the check now guards against with one quote per part of a claim ([slice 005-01](specs/005-no-python-helpers/slice-01-no-python.md)). Julien kept the check as it stands ("Accept and record"): no wording in a skill can see past the tool. So the entry stays open, as a known limit: a figure in math markup may be misread. The first trigger stands, and so does the second for any quote this limit does not explain.
 
 ## Product
 
@@ -81,6 +87,7 @@
 ~~**Deferred:** Whether the claim holds while the pack ships two optional Python helpers. Round 1's rival names a pack with no scripts as the line BMAD cannot match (`V-13`).~~
 **Resolution trigger:** First packaging spec, or the next change to the positioning.
 **Resolved:** spec 001 changed the line to "one plugin and nothing else to install or run", and the README calls the two helpers optional. Julien did not choose between the wordings offered, so this is the recommended default, and his go-ahead to publish covers it.
+**Since ADR-0004, 2026-12-07:** the package ships no code at all, so the claim no longer leans on the helpers being optional.
 
 ## Conventions
 

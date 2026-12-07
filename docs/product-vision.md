@@ -118,8 +118,8 @@ The evidence for each row is in the
 
 <!-- elicited: 2026-11-09 / status: filled / hash: sha256:bfba736864d0 -->
 
-- **Runtime / language:** Markdown skills and templates, plus two
-  standard-library Python helpers that run only in Claude Code or a terminal.
+- **Runtime / language:** Markdown skills and templates only; the checks
+  that need the network use the host's web tools, so coaster runs no code.
 - **Platform commitments:** Claude chat and Claude Code first, then Codex
   and Copilot later, as v1.
   - Deployment shape: open; the family convention is a generated

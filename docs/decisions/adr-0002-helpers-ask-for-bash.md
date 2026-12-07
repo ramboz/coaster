@@ -1,5 +1,5 @@
 ---
-status: Accepted
+status: Superseded
 dependencies: [adr-0001]
 last_verified: 2026-11-11
 frame_review: true
@@ -9,7 +9,10 @@ frame_review: true
 
 ## Status
 
-Accepted (2026-11-11). Julien chose this option in spec 002's Decisions on 2026-11-11, and kept it with a warning after the A2 probe the same day.
+Accepted (2026-11-11)
+Superseded by [ADR-0004](./adr-0004-checks-use-web-tools.md) (2026-12-07)
+
+Julien chose this option in spec 002's Decisions on 2026-11-11, and kept it with a warning after the A2 probe the same day.
 
 ## Context
 
