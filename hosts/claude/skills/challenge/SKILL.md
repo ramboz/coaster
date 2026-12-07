@@ -239,8 +239,8 @@ Rules:
   from Research mode, `/deep-research`, or any other tool is `unverified`
   until its source is opened and says it.
 - **Check the sources before reading the evidence.** `scout` opens the
-  source of each entry the Evidence section indexes, and judges a
-  word-for-word quote from each against its entry's claim, qualifiers
+  source of each entry the Evidence section indexes, and judges word-for-word
+  quotes from it against each part of its entry's claim, qualifiers
   included. An entry whose source does not say it goes back to `unverified`.
   A page that loads, or a summary of it, proves nothing more.
 - **Quote sparingly.** Paraphrase sources. A direct quote stays under fifteen

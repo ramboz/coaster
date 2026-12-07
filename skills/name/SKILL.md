@@ -63,13 +63,17 @@ For the names left, fetch these pages, with your own fetch tool or the agent
 your host offers for fetching pages, all names in one request if it is an
 agent:
 
-- `https://registry.npmjs.org/<name>`
+- `https://registry.npmjs.org/<name>` and `https://registry.npmjs.org/<name>/latest`
 - `https://pypi.org/pypi/<name>/json`
 - `https://crates.io/api/v1/crates/<name>`
 - `https://api.github.com/search/repositories?q=<name>+in:name&sort=stars&per_page=5`
 
 A registry that answers 404 does not hold the name: record it as free there.
 A package record means the name is taken: record its one-line description.
+On npm, take the description from `/latest`: the full record lists every
+version, and on a long one the current description lies past the part a
+fetch reads in full. A record that says it was unpublished has no `/latest`;
+record it as unpublished, with the date.
 For GitHub, record `total_count` and the five repositories returned, the top
 one first, marking any whose name is exactly the candidate. GitHub allows
 about ten searches a minute without sign-in, so a name it refuses reads "not

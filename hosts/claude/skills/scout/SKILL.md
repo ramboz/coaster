@@ -111,20 +111,30 @@ as the long-form record.
    indexes. Entries that are not indexed are not checked.
 
    Fetch the sources with your own fetch tool or the agent your host offers
-   for fetching pages, all in one request if it is an agent. For each, ask
-   whether the page loaded, for the passage on the entry's claim quoted word
-   for word from the part of the page read in full, never from a summary, and
-   whether the page was cut. Where the fetch offers to read on past a cut,
-   read on, up to two more reads. Then judge each quote against its entry
-   yourself, and give each source one result:
+   for fetching pages, all in one request if it is an agent. First split each
+   entry's claim into its parts: who or what, when, how many, and each
+   qualifier, such as "only", "all", "most" or "without". For each source, ask
+   whether the page loaded, whether it was cut, and, for each part, a short
+   quote word for word from the part of the page read in full, never from a
+   summary, or "nothing found". One short quote per part keeps a qualifier
+   from falling off the end of a long one. Where the fetch offers to read on
+   past a cut, read on, up to two more reads.
 
-   - **confirmed:** the quote says the claim, qualifiers included;
+   A part that comes back "nothing found" is not settled yet. Ask once more,
+   for those parts alone, naming the words to look for. Then judge the quotes
+   against the entry yourself. Where several entries cite one source, judge
+   each entry on its own; the source is confirmed only if every one of them
+   is. Give each source one result:
+
+   - **confirmed:** the quotes say every part of the claim, qualifiers
+     included;
    - **changed since `<access date>`:** the quote shows a figure the page
      presents as a running count, such as stars, installs or downloads, at a
      new value. Record both figures;
-   - **not confirmed:** the page was read in full and nothing in it says the
-     claim, or the quote contradicts it. A fixed fact that differs, such as a
-     date, a version or a name, is not confirmed;
+   - **not confirmed:** a quote contradicts a part of the claim, or a part
+     still has nothing found after the second ask on a page read in full. A
+     fixed fact that differs is not confirmed: a date, a version, a name, or
+     a state that has since changed, such as an issue now closed;
    - **not checked:** the page was still cut, and the part read says nothing
      on the claim;
    - **broken** or **refused:** the page did not load, or refused automated
@@ -283,8 +293,8 @@ Rules:
   from Research mode, `/deep-research`, or any other tool is `unverified`
   until its source is opened and says it.
 - **Check the sources before reading the evidence.** `scout` opens the
-  source of each entry the Evidence section indexes, and judges a
-  word-for-word quote from each against its entry's claim, qualifiers
+  source of each entry the Evidence section indexes, and judges word-for-word
+  quotes from it against each part of its entry's claim, qualifiers
   included. An entry whose source does not say it goes back to `unverified`.
   A page that loads, or a summary of it, proves nothing more.
 - **Quote sparingly.** Paraphrase sources. A direct quote stays under fifteen
