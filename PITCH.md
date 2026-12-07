@@ -40,7 +40,8 @@ before spending a weekend on either.
 
 What it adds: it starts in a chat Project before any repository exists; it is
 encouraging by default, with a challenge only on request; every claim is
-sourced, dated and link-checked; the dossier moves into the repository with
+sourced and dated, and the load-bearing ones are checked against their
+sources; the dossier moves into the repository with
 the build; and it uses the research and grilling tools you already have
 instead of shipping its own. Its value is the breadth of the workflow, not the
 depth of any one step, the same way jig provides the floor and lets you bring
