@@ -52,8 +52,11 @@ machine. Each installed skill carries the templates and shared rules it needs,
 so it reads none of its own files at runtime. Two checks use your host's web
 tools. scout opens the sources behind the dossier's load-bearing entries and
 checks that each says what its entry claims, and name looks candidate names up
-on npm, PyPI, crates.io and GitHub. coaster grants itself no permissions, so
-Claude Code may ask before these fetches. If you decline, name searches the
+on npm, PyPI, crates.io and GitHub. coaster grants itself no permissions. In
+Claude Code's default permission mode, the first fetch from each site asks
+first: four sites for name, and each source's site for scout, so one scout
+check can ask many times. "Yes, and don't ask again" allows fetches from that
+one site in this project, and nothing else. If you decline, name searches the
 web instead when it can, and either skill otherwise records that the check was
 not run.
 
