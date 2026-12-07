@@ -27,14 +27,14 @@ claude plugin install coaster@coaster
 
 Then start a dossier with `/coaster:capture` followed by your idea.
 
-**Status:** pre-release. coaster has run twice on its own idea: the
+**Status:** first release, for Claude Code. coaster has run twice on its own idea: the
 [field-research dossier](https://github.com/ramboz/coaster/blob/main/docs/prospects/field-research/dossier.md),
 now superseded, then the
 [coaster dossier](https://github.com/ramboz/coaster/blob/main/docs/prospects/coaster/dossier.md),
 after the slimming. What each run taught is in
 [docs/dogfood/](https://github.com/ramboz/coaster/tree/main/docs/dogfood). Its
 [handoff](https://github.com/ramboz/coaster/blob/main/docs/prospects/coaster/handoff.md)
-to jig and shaper is written, and the first release is being built from it.
+to jig and shaper is written, and the first release was built from it.
 
 ## Where it works
 
