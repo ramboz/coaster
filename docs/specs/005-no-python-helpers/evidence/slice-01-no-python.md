@@ -442,6 +442,19 @@ wrong cell in the run's table myself.
   at the same time, from one address, 28 searches in all against a limit of
   ten a minute, so a single user's run meets the limit later than this.
 
+### Julien's ruling at the review gate
+
+The compliance review found three shortfalls against the ACs that no
+earlier question had put to Julien. Asked whether they accept them, Julien
+answered "Accept all three" (2026-12-07):
+
+1. Opus's wrong `tickmark` cell in round 2's `name` run (AC 5: each cell
+   matches its page).
+2. The read-only Bash calls in both rounds (AC 5: the log shows no Bash
+   call).
+3. `scout` going straight to "not run" when fetching fails, with no
+   web-search route (AC 2 takes AC 1's refusal rule).
+
 ## AC 6: the fetch permission
 
 Julien ran it on 2026-12-07, interactive, in a copy of coaster's dossier at

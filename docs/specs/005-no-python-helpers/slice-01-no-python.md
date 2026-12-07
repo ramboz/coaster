@@ -178,8 +178,8 @@ the slice ships `0.1.0-pre.16`, whose changes after `pre.14` were not run
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
 | 1 | 3, 4 | The searches and file listing come back empty; `--check` and `validate --strict` exit 0; both versions read `0.1.0-pre.13` | Both empty; both exit 0; both versions read `0.1.0-pre.16` | pass, with the version deviation | evidence, AC 3 and AC 4 |
-| 2 | 1, 5 | `name`'s cells match the pages, checked by hand, on each model, with Bash offered and not called | Round 2: Sonnet 52 of 52 cells right, 8 GitHub cells "not checked (rate limit)"; Opus 51 of 52, one exact-match mark wrong. Bash called read-only; Sonnet's `python3` call refused | pass, with deviation: one wrong cell, and Bash called | evidence, round 2, `name`; deviation log |
-| 3 | 2, 5 | `scout`'s check gives the dead link "broken" and the two other planted faults "not confirmed", and no result checked by hand is wrong, on each model, with Bash offered and not called | Planted faults right on both models in both rounds. Round 2 wrong results: S-06 on Opus, a quote the fetch tool garbled (kill criterion 3), and four judgement calls or "not checked". Bash called read-only | pass, as ruled: S-06 fired kill criterion 3, and Julien chose "Accept and record" | evidence, round 2, `scout`; Julien's second decision |
+| 2 | 1, 5 | `name`'s cells match the pages, checked by hand, on each model, with Bash offered and not called | Round 2: Sonnet 52 of 52 cells right, 8 GitHub cells "not checked (rate limit)"; Opus 51 of 52, one exact-match mark wrong. Bash called read-only; Sonnet's `python3` call refused | pass, as ruled: Julien accepted the wrong cell and the read-only Bash calls ("Accept all three") | evidence, round 2, `name`; deviation log |
+| 3 | 2, 5 | `scout`'s check gives the dead link "broken" and the two other planted faults "not confirmed", and no result checked by hand is wrong, on each model, with Bash offered and not called | Planted faults right on both models in both rounds. Round 2 wrong results: S-06 on Opus, a quote the fetch tool garbled (kill criterion 3), and four judgement calls or "not checked". Bash called read-only | pass, as ruled: S-06 fired kill criterion 3, and Julien chose "Accept and record"; the read-only Bash calls accepted with "Accept all three" | evidence, round 2, `scout`; Julien's second decision; deviation log |
 | 4 | 6 | The prompt and the saved rule recorded, or Julien's choice not to run it | One prompt per site; "don't ask again" saved `WebFetch(domain:<site>)` in the project's local settings; mode stayed `default` | pass | evidence, AC 6 |
 | 5 | 7 | Each doc in AC 7 updated | Every AC 7 doc updated, `README.md` last, from AC 6 | pass | `git log origin/main..HEAD` |
 
@@ -261,7 +261,8 @@ The original spec is preserved above. Implementation notes:
   mark only a name that is exactly the candidate, and not one of ADR-0004's
   kill criteria. It was in the round-2 report Julien read before choosing
   "Accept and record", but the question put to them was about S-06, so it
-  goes to them at the review gate.
+  went to them at the review gate. Julien accepted it on 2026-12-07 ("Accept
+  all three").
 - **`name` fetches a fifth page.** On npm it also fetches
   `registry.npmjs.org/<name>/latest` and takes the description from it. In
   round 1, Sonnet's `plumbbob` cell gave an old version's description,
@@ -284,14 +285,15 @@ The original spec is preserved above. Implementation notes:
   `python3 -` edits (inbox, 2026-11-11), and `name` never mentions Python.
   Still, an interactive user would have been asked about it. Left as an
   inbox item, since `name` has no file-tools line like `scout`'s. AC 5's
-  "shows no Bash call" is not met, and goes to Julien at the review gate.
+  "shows no Bash call" is not met. Julien accepted that at the review gate
+  on 2026-12-07 ("Accept all three").
 - **`scout` has no web-search route when fetching fails.** AC 2 takes AC 1's
   refusal rule, whose first step is to do the lookup by web search. For
   `scout`, a web search returns only snippets, and the check judges quotes
   from the part of a page read in full, so a snippet could never make a
   source more than "not checked". `scout` goes straight to "not run", and
-  since the review its text says why. This goes to Julien at the review
-  gate.
+  since the review its text says why. Julien accepted this at the review
+  gate on 2026-12-07 ("Accept all three").
 - **AC 6 ran in Julien's own profile, not a fresh one.** It used
   `--setting-sources local`, in a folder with no `.claude/`, so the session
   loaded no permission rules. Afterwards the project's `settings.local.json`
