@@ -94,6 +94,7 @@ The full register, R-01 to R-10, is in the [dossier](../prospects/coaster/dossie
 | Three-skill variant | R-04's test found no coaster miss and no description dropped ([004-01](../specs/004-activation-test/slice-01-activation-runs.md)) | Julien kept six on 2026-12-04 ([004-02](../specs/004-activation-test/slice-02-six-or-three.md)) |
 | R-01, the BMAD toolbox test | Not a ship criterion | It does not block an install; run it if time allows |
 | Community marketplace listing and the essay (R-06) | Not in the delivery order | The pegboard listing comes first |
+| Deferral to richer skills (scope 3) and R-03's grilling hand-off test | Never run as its own scope; the skills' deferral text ships as written, and the README lists the grilling hand-off under "Not done yet" | The first scope to cut, as the appetite says; Julien's call, 2026-12-07 |
 
 ### Split
 
