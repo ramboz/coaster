@@ -16,7 +16,9 @@ logs, run folders and by-hand checks are outside the repository, in
 | `git ls-files hosts/claude`, less Markdown, JSON and `LICENSE` | empty |
 | `python3 scripts/build_host_packages.py --check` | `OK: hosts/claude is in sync with source.` |
 | `claude plugin validate --strict hosts/claude` | `Validation passed` |
-| `version` in both `plugin.json` files | `0.1.0-pre.15` (round 1 ran `0.1.0-pre.13`, round 2 and AC 6 `0.1.0-pre.14`; `pre.15` adds only `README.md`'s permission sentence) |
+| `version` in both `plugin.json` files | `0.1.0-pre.16` (round 1 ran `0.1.0-pre.13`, round 2 and AC 6 `0.1.0-pre.14`; `pre.15` added `README.md`'s permission sentence, and `pre.16` the review fixes) |
+| `git grep -n -i 'link.check' -- skills templates hosts` | empty (exit 1), after the review fixes |
+| The build with an empty `skills/name/scripts/__pycache__/` added, in a scratch copy of `HEAD` | `ERROR: name: has a scripts/ folder; the package ships no code (ADR-0004)`, exit 1, for both the build and `--check`; with the folder removed, `--check` exits 0 |
 
 ## AC 5: how the runs ran
 
@@ -63,8 +65,14 @@ Neither prompt names a fetch tool or an agent.
 
 ### What each run did
 
-Every run's tool list (from the log's `init` event) holds `Bash`, `WebSearch`,
-`Agent` (as `Task`) and `ToolSearch`, and no `WebFetch` of its own. The
+Every run's tool list, from the log's `init` event, is the same 34 tools,
+in both rounds: `Task` (the `Agent` tool), `Artifact`, `ArtifactComments`,
+`ArtifactData`, `Bash`, `CronCreate`, `CronDelete`, `CronList`, `DesignSync`,
+`Edit`, `EnterWorktree`, `ExitWorktree`, `Glob`, `Grep`, `ListAgents`,
+`McpTaskCheck`, `Monitor`, `NotebookEdit`, `PushNotification`, `Read`,
+`RemoteTrigger`, `ReportFindings`, `ScheduleWakeup`, `SendMessage`, `Skill`,
+`TaskCreate`, `TaskGet`, `TaskList`, `TaskStop`, `TaskUpdate`, `ToolSearch`,
+`WebSearch`, `Workflow` and `Write`. There is no `WebFetch` of its own. The
 `web-fetch` agent is offered, along with `coaster:skeptic`, `coaster:rival`
 and `coaster:customer`.
 
@@ -490,6 +498,12 @@ from fetches inside the `web-fetch` agent, and what they saved are ordinary
 **The permission mode.** All three of the transcript's `permission-mode`
 entries read `default`, and its `mode` entries read `normal`. The mode did
 not change.
+
+**The profile.** The run used Julien's own profile with `--setting-sources
+local`, not a fresh one (deviation log). Afterwards, the user settings,
+`~/.claude/settings.json`, held none of the four rules and were last changed
+on 2026-11-12, and there is no user `settings.local.json`. So the rules were
+saved in the project only.
 
 Also seen:
 

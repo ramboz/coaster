@@ -172,11 +172,12 @@ unchanged. `capture`, `challenge` and the three hat agents change only where
 
 **Code revision / dirty-change identity:** the commit holding the rebuilt
 `0.1.0-pre.13` package. Round 2 and AC 6 ran `0.1.0-pre.14` (`79cc21c`), and
-the slice ships `0.1.0-pre.15` (deviation log).
+the slice ships `0.1.0-pre.16`, whose changes after `pre.14` were not run
+(deviation log).
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
-| 1 | 3, 4 | The searches and file listing come back empty; `--check` and `validate --strict` exit 0; both versions read `0.1.0-pre.13` | Both empty; both exit 0; both versions read `0.1.0-pre.15` | pass, with the version deviation | evidence, AC 3 and AC 4 |
+| 1 | 3, 4 | The searches and file listing come back empty; `--check` and `validate --strict` exit 0; both versions read `0.1.0-pre.13` | Both empty; both exit 0; both versions read `0.1.0-pre.16` | pass, with the version deviation | evidence, AC 3 and AC 4 |
 | 2 | 1, 5 | `name`'s cells match the pages, checked by hand, on each model, with Bash offered and not called | Round 2: Sonnet 52 of 52 cells right, 8 GitHub cells "not checked (rate limit)"; Opus 51 of 52, one exact-match mark wrong. Bash called read-only; Sonnet's `python3` call refused | pass, with deviation: one wrong cell, and Bash called | evidence, round 2, `name`; deviation log |
 | 3 | 2, 5 | `scout`'s check gives the dead link "broken" and the two other planted faults "not confirmed", and no result checked by hand is wrong, on each model, with Bash offered and not called | Planted faults right on both models in both rounds. Round 2 wrong results: S-06 on Opus, a quote the fetch tool garbled (kill criterion 3), and four judgement calls or "not checked". Bash called read-only | pass, as ruled: S-06 fired kill criterion 3, and Julien chose "Accept and record" | evidence, round 2, `scout`; Julien's second decision |
 | 4 | 6 | The prompt and the saved rule recorded, or Julien's choice not to run it | One prompt per site; "don't ask again" saved `WebFetch(domain:<site>)` in the project's local settings; mode stayed `default` | pass | evidence, AC 6 |
@@ -249,17 +250,18 @@ The original spec is preserved above. Implementation notes:
   ones added, as `LND-03`'s date was corrected in round 1. No reading
   changes: they cite S-06 for shadowing and distinct descriptions, which
   hold.
-- **AC 4's pre-release is `0.1.0-pre.15`, not `0.1.0-pre.13`.** The fix
+- **AC 4's pre-release is `0.1.0-pre.16`, not `0.1.0-pre.13`.** The fix
   changed package bytes after `pre.13` was committed, so round 2 ran
-  `pre.14`. AC 6 ran `pre.14` too, and `README.md`'s permission sentence,
-  written from it, changed the package's copy of the README, so the version
-  moved to `pre.15`. Only `pre.15` is pushed.
+  `pre.14`. AC 6 ran `pre.14` too. `README.md`'s permission sentence,
+  written from AC 6, made `pre.15`, and the review fixes below made
+  `pre.16`. Only `pre.16` is pushed.
 - **One of `name`'s cells was wrong in round 2.** Opus marked
   `kivy-garden/tickmarker` as an exact-name match for `tickmark`. AC 5 asks
   every cell to match its page. It is the model's slip, since `name` says to
   mark only a name that is exactly the candidate, and not one of ADR-0004's
-  kill criteria. Julien had the round-2 results, this one included, when
-  they chose "Accept and record".
+  kill criteria. It was in the round-2 report Julien read before choosing
+  "Accept and record", but the question put to them was about S-06, so it
+  goes to them at the review gate.
 - **`name` fetches a fifth page.** On npm it also fetches
   `registry.npmjs.org/<name>/latest` and takes the description from it. In
   round 1, Sonnet's `plumbbob` cell gave an old version's description,
@@ -281,7 +283,41 @@ The original spec is preserved above. Implementation notes:
   `naming.md`. That is the model's own habit, as with `frame`'s inline
   `python3 -` edits (inbox, 2026-11-11), and `name` never mentions Python.
   Still, an interactive user would have been asked about it. Left as an
-  inbox item, since `name` has no file-tools line like `scout`'s.
+  inbox item, since `name` has no file-tools line like `scout`'s. AC 5's
+  "shows no Bash call" is not met, and goes to Julien at the review gate.
+- **`scout` has no web-search route when fetching fails.** AC 2 takes AC 1's
+  refusal rule, whose first step is to do the lookup by web search. For
+  `scout`, a web search returns only snippets, and the check judges quotes
+  from the part of a page read in full, so a snippet could never make a
+  source more than "not checked". `scout` goes straight to "not run", and
+  since the review its text says why. This goes to Julien at the review
+  gate.
+- **AC 6 ran in Julien's own profile, not a fresh one.** It used
+  `--setting-sources local`, in a folder with no `.claude/`, so the session
+  loaded no permission rules. Afterwards the project's `settings.local.json`
+  held the four rules, and the user settings held none of them and had not
+  changed since 2026-11-12 (evidence, AC 6).
+- **The reviews changed `scout`, `README.md`, the build's docstring and
+  `CONTRIBUTING.md`, in `0.1.0-pre.16`.** No run used these changes.
+  - `scout`'s Output list still said "the link-check result". AC 3's search
+    looks for `link_check`, with an underscore, so it passed; the line now
+    says "the source-check result", and a search for `link.check` over
+    `skills`, `templates` and `hosts` is empty.
+  - `scout` reads a source that is a local file with the file tools, at the
+    path the entry gives, and calls it broken if it is not there. In round
+    2, Sonnet called the `OWN` entries' link broken and Opus found the file
+    elsewhere.
+  - A site the user declines gives its sources "refused", and only a check
+    that can fetch nothing is "not run". `README.md` says the same.
+  - Tags go back per entry: an entry judged confirmed keeps its tag beside a
+    failed entry on the same source. Lane or round file, not lane file.
+  - "Not checked" also covers a cut page where some parts are quoted and
+    one has nothing found.
+  - The no-workaround rule names `gh` and "even when an error message
+    suggests one", as `name`'s does.
+  - `CONTRIBUTING.md` says to delete a leftover `scripts/__pycache__/`,
+    which the build's new guard refuses. A probe in a scratch copy showed
+    the guard firing on one (evidence, AC 3 and AC 4).
 - **The runs' folders are `<runs>/005-01/` (round 1) and `<runs>/005-01b/`
   (round 2)**, where AC 5 named only the first.
 
