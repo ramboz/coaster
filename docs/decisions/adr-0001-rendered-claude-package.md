@@ -10,6 +10,7 @@ frame_review: true
 ## Status
 
 Accepted (2026-11-09)
+Amended by [ADR-0005](./adr-0005-three-host-packages.md) (2026-12-07)
 
 ## Context
 
@@ -55,7 +56,7 @@ The release plan rules out a "bespoke plugin framework or build system", so any 
 
 Option A, chosen by Julien on 2026-11-09 with the alternatives in front of him.
 
-`scripts/build_host_packages.py` renders `hosts/claude/` from `skills/` and `templates/`. It is standard-library only, Claude-only and under 200 lines. Its only changes to skill text are an explicit skill-to-files map, which appends each skill's packaged files under `## Packaged:` headings, and the two helper paths. `--check` fails when the committed package is stale. The rendered `challenge` tells the parent to paste the packaged sections into each hat's prompt, because a subagent cannot see its parent's skill.
+`scripts/build_host_packages.py` renders `hosts/claude/` from `skills/` and `templates/`. It is standard-library only, ~~Claude-only and under 200 lines~~. *Amended 2026-12-07 by [ADR-0005](./adr-0005-three-host-packages.md): one script writes and checks the Claude, Codex and Copilot packages, under 300 lines.* Its only changes to skill text are an explicit skill-to-files map, which appends each skill's packaged files under `## Packaged:` headings, and the two helper paths. `--check` fails when the committed package is stale. The rendered `challenge` tells the parent to paste the packaged sections into each hat's prompt, because a subagent cannot see its parent's skill.
 
 Whether the parent passes that text intact is unproven. Scope 2 checks it before the `v0.1.0` tag, by comparing each hat's prompt in a `challenge` run's log with the packaged sections. Intact means each prompt holds the rules every hat follows, its own hat section, the evidence rules and the round shape. If the text is condensed, the hats move to Option F, which may raise the script's size bound. The check can follow publication because a failure leaks nothing and ships as a pre-release bump.
 
@@ -65,7 +66,7 @@ The release plan's no-go now names this one script as its exception. The gain ov
 
 **Becomes easier:**
 - Changing a template or the evidence rules, which happens in one place.
-- Trusting the installed package, which reads none of its own text at runtime and asks for no read permission.
+- Trusting the installed package, which reads none of its own text at runtime and asks for no read permission. *2026-12-07, [ADR-0005](./adr-0005-three-host-packages.md): on Codex only, each skill is split into files in its own folder, which the model reads at runtime.*
 - Starting a chat or Codex build from source that names no host-only paths.
 
 **Becomes harder:**

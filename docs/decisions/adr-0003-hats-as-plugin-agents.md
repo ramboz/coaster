@@ -10,6 +10,7 @@ frame_review: true
 ## Status
 
 Accepted (2026-11-12). Julien chose Option F on 2026-11-12, after slice 002-02's AC 6 failed, and accepted this record the same day.
+Amended by [ADR-0005](./adr-0005-three-host-packages.md) (2026-12-07)
 
 ## Context
 
@@ -55,7 +56,7 @@ Option F1, chosen by Julien on 2026-11-12.
 - **Tools and model.** Each agent has `tools: Read, Grep, Glob, WebSearch, WebFetch` and `model: inherit`.
 - **`challenge`.** In Claude Code, `challenge` starts the three agents in one message. Their prompts carry only the hat's name, the dossier path, the paths of earlier rounds and today's date, and restate, shorten or add to none of the hats' rules. It still writes `challenge/round-N.md` from their replies, and it says it does not run the link check, which belongs to `scout`. The chat path still writes one paste-in prompt per hat from `challenge`'s packaged sections. Those sections stay in the rendered skill for that path, for the grilling hand-off and for the round, so the parent still has the rules in front of it.
 - **The release check.** "Each hat received the packaged rules intact" now has two halves, because the parent still writes each hat's prompt. Each hat's system prompt, in its subagent transcript, holds the four parts as the installed agent file renders them. And each hat's `Agent` prompt, recorded in full with local paths trimmed, carries only the items above, with at most one line asking the hat to begin, and states no rule, limit, lens instruction or reply shape of its own.
-- **The build's bound.** ADR-0001's bound on the script, Claude-only and under 200 lines, stays. Its text changes widen from the skill-to-files map and the two helper paths to also include rendering the three agents from source.
+- **The build's bound.** ~~ADR-0001's bound on the script, Claude-only and under 200 lines, stays.~~ *Amended 2026-12-07 by [ADR-0005](./adr-0005-three-host-packages.md): one script, standard library only, under 300 lines, writing and checking all three packages.* Its text changes widen from the skill-to-files map and the two helper paths to also include rendering the three agents from source.
 
 ADR-0001 otherwise stands. Its Option A still renders every skill. This ADR replaces only the paste for the hats, which is what ADR-0001's kill criterion named Option F for.
 
@@ -87,7 +88,7 @@ ADR-0001 otherwise stands. Its Option A still renders every skill. This ADR repl
 - A hat reads, lists or searches the installed plugin's folder, with `Read`, `Glob` or `Grep`.
 - A hat runs on a model other than the session's.
 - The main model starts a coaster hat for work outside `challenge` in R-04's activation test.
-- The build outgrows its 200-line bound.
+- ~~The build outgrows its 200-line bound.~~ *Amended 2026-12-07 by [ADR-0005](./adr-0005-three-host-packages.md):* the build outgrows its 300-line bound.
 
 A breach of the `Agent` prompt list is met first by tightening `challenge`'s wording and running again. It reopens this choice only if it recurs after that.
 
