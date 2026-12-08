@@ -97,15 +97,16 @@ Julien's interactive run.
 the version changes, and `claude plugin validate --strict` still passes on it.
 
 **Code revision / dirty-change identity:** the commit holding the rebuilt
-package, with its version.
+package, with its version. *Observed:* `419a1dd`, pushed as the branch
+`006-02-codex-install`, package `0.2.0-pre.1`, run on Codex CLI `0.174.0`.
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
-| 1 | 1, 2, 3 | Package and manifest as the record says; `--check` catches a one-byte change; one version everywhere | _not run_ | _not-run_ | |
-| 2 | 4, 5 | Installs from GitHub in a fresh home; the cache holds the Codex package, byte-identical; five skills listed from a separate folder | _not run_ | _not-run_ | |
-| 3 | 6 | A dossier with every template heading; reads only in `capture`'s folder, each file to its end | _not run_ | _not-run_ | |
-| 4 | 7 | Julien's run recorded | _not run_ | _not-run_ | |
-| 5 | 8, 9 | Docs updated; searches clean | _not run_ | _not-run_ | |
+| 1 | 1, 2, 3 | Package and manifest as the record says; `--check` catches a one-byte change; one version everywhere | Five split skills, no `challenge`, no file over 200 lines, text equal to the Claude render; both Codex marketplace files; `--check` exit 1 naming a changed Codex skill file and the root pointer, exit 0 after a rebuild; a file over 200 lines fails the build; `0.2.0-pre.1` in all four manifests, release-please and the release check cover the Codex ones | pass | [evidence](evidence/slice-02-codex.md) |
+| 2 | 4, 5 | Installs from GitHub in a fresh home; the cache holds the Codex package, byte-identical; five skills listed from a separate folder | `codex plugin marketplace add ramboz/coaster --ref 006-02-codex-install` and `codex plugin add coaster@coaster` exit 0 in a fresh home; Codex read the root `.agents/plugins/marketplace.json`; the cache is `0.2.0-pre.1`, 15 files, no `challenge`, `diff -r` clean; `codex debug prompt-input` lists the five `coaster:` skills under the cache's skill root | pass | [evidence](evidence/slice-02-codex.md) |
+| 3 | 6 | A dossier with every template heading; reads only in `capture`'s folder, each file to its end | Headless run in Julien's home: reads only `SKILL.md`, `dossier-template.md` and `evidence-rules.md` in the cache, each whole; no failed read; dossier with all 24 template headings | pass | [evidence](evidence/slice-02-codex.md) |
+| 4 | 7 | Julien's run recorded | Julien's interactive run: no trust, command or write prompt; the same reads; dossier with all 24 headings; jig's hook-approval messages, not coaster's | pass | [evidence](evidence/slice-02-codex.md) |
+| 5 | 8, 9 | Docs updated; searches clean | README, architecture and CONTRIBUTING updated; path, term and idea searches clean on what the slice commits | pass | [evidence](evidence/slice-02-codex.md) |
 
 **DoD:**
 - [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
