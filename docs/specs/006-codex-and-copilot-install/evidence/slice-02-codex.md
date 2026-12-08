@@ -47,8 +47,9 @@ Lines per file. None is over 200.
   checks this on every run, so `--check` in CI does too. In a scratch copy, a
   build changed to drop each section's last line fails with `ERROR: codex
   capture: the split files do not rejoin to the Claude text`
-  (`ac1-guards.log`). A skill with no `## Packaged:` section fails with an
-  `ERROR:` line, not a traceback.
+  (`ac1-guards.log`). In the same copy, a dummy skill with no packaged files
+  fails with an `ERROR:` line saying it has no `## Packaged:` section to
+  split, not a traceback.
 - **The line limit.** In a scratch copy of the repository, 100 lines appended
   to `templates/dossier.md` make both `--check` and the build exit 1 with
   `ERROR: codex capture/dossier-template.md: 213 lines, over 200`
@@ -231,9 +232,11 @@ jig's hooks, not part of this run.
   `hosts/codex`, `.codex-plugin/` and the two Codex marketplace files to the
   layout, module boundaries and contract surfaces. `CONTRIBUTING.md` says the
   build writes more than one package, and gives the `0.2.0-pre.N` rule.
-- The term and path searches ran on the two commits before the branch push.
-  The path, term and idea searches found nothing. The name search found only
-  public repository links, the license line and `ramboz/<name>` in the spec.
+- The term and path searches ran on the two commits before the branch push,
+  and again on every commit and file the slice lands, the review records and
+  this file included. The path, term and idea searches found nothing. The name
+  search found only public repository links, the license line and
+  `ramboz/<name>` in the spec.
   No dossier is committed; both run dossiers stay under `<runs>` and
   `<scratch>`.
 

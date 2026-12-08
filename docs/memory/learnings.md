@@ -125,3 +125,11 @@ Run in the background or from a script, `codex exec "<prompt>"` printed "Reading
 ## Copilot's plugin uninstall only disables a local plugin
 
 On Copilot CLI `1.0.123-1`, `copilot plugin uninstall` on a plugin from a local marketplace left it in `settings.json`, disabled. Snapshot `settings.json` before a test install, and restore it after checking that the plugin's entry is the only difference (slice 006-01).
+
+## Codex installs a repository's `.agents` marketplace first
+
+On Codex CLI `0.174.0`, `codex plugin marketplace add owner/repo --ref <ref>` read the repository's root `.agents/plugins/marketplace.json`, though the root also holds a `.claude-plugin/marketplace.json`, a legacy path for Codex, with the same marketplace and plugin names. `codex plugin list` would show `coaster@coaster` either way, so check what Codex cached: its manifest, version and files (slice 006-02).
+
+## Codex lists skill paths through a roots table
+
+On Codex CLI `0.174.0`, `codex debug prompt-input` writes each skill's path as `r<N>/<skill>/SKILL.md`, and a "Skill roots" table sets each `r<N>` to a folder. `0.133.0` wrote full paths. A check that looks for a cache path in the prompt must read the table first (slice 006-02).

@@ -1,5 +1,5 @@
 ---
-status: IN_PROGRESS
+status: REVIEWED
 dependencies: [006-01]
 last_verified:
 frame_review: true
@@ -109,17 +109,17 @@ package, with its version. *Observed:* `419a1dd`, pushed as the branch
 | 5 | 8, 9 | Docs updated; searches clean | README, architecture and CONTRIBUTING updated; path, term and idea searches clean on what the slice commits | pass | [evidence](evidence/slice-02-codex.md) |
 
 **DoD:**
-- [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
-- [ ] The package change is a new pre-release, and the Claude package still
+- [x] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
+- [x] The package change is a new pre-release, and the Claude package still
       passes `claude plugin validate --strict`.
-- [ ] The term and path searches pass on everything this slice commits.
-- [ ] Reviewed by `reviewer` subagent. Reviewer prompt built by
+- [x] The term and path searches pass on everything this slice commits.
+- [x] Reviewed by `reviewer` subagent. Reviewer prompt built by
       `review.py`.
-- [ ] Implementation review passed.
-- [ ] Deviation log produced under this slice heading.
-- [ ] Reconciliation sweep produced under this slice heading.
+- [x] Implementation review passed.
+- [x] Deviation log produced under this slice heading.
+- [x] Reconciliation sweep produced under this slice heading.
 - [ ] Reconciliation review passed.
-- [ ] `docs/refinement-todo.md` updated if any decisions were
+- [x] `docs/refinement-todo.md` updated if any decisions were
       deferred during the slice.
 
 ### Close-out (post-DONE)
@@ -141,18 +141,79 @@ install coaster from GitHub and start a dossier with `capture`.
 
 The original spec is preserved above. Implementation notes:
 
-_Filled at reconciliation._
+- **The frame critique changed the ACs before work started.** Round 1 found
+  that Codex installs from GitHub through a root
+  `.agents/plugins/marketplace.json`, as jig and servo commit, and that the
+  root `.claude-plugin/marketplace.json`, a legacy path for Codex, also names a
+  plugin `coaster`. AC 1 gained the root pointer, AC 2 both Codex marketplace
+  files, AC 4 the cache check, and AC 8 both marketplace files. The spec's
+  Current state and A1 gained dated notes. Julien had approved the slice
+  before the critique; the changes tighten its checks and follow the
+  siblings' layout, so the slice went ahead on that approval.
+- **The build writes a file outside `hosts/`.** The root
+  `.agents/plugins/marketplace.json` is generated with the package's own
+  marketplace file, from one definition, so `--check` guards it.
+- **A root source manifest.** `.codex-plugin/plugin.json` is new at the root,
+  as `.claude-plugin/plugin.json` is for Claude, and the package holds a byte
+  copy. It carries `author`, `homepage` and `repository` beyond AC 1's fields.
+- **The category is `Productivity`,** where the siblings use `Engineering`.
+  coaster is for ideas before a project exists. A throwaway plugin in an
+  isolated Codex home installed with that category and with a pre-release
+  version before the build used them.
+- **One sentence, two forms.** The sentence that replaces the
+  packaged-sections line is singular for a skill with one packaged file.
+- **Docs beyond AC 8.**
+  - `docs/architecture.md` gained a section for ADR-0005, and Codex rows in
+    the layout, tech stack and contract surfaces.
+  - `CONTRIBUTING.md`'s Versions section said nobody edits the version by hand
+    after `v0.1.0`, which spec 006's version rule (Julien, 2026-12-07)
+    overturned. It now gives the `0.2.0-pre.N` rule.
+  - `README.md` changed in more places than AC 8 names, and it is copied into
+    both packages, so `hosts/claude/README.md` changed too.
+- **AC 5 reads paths through a table.** Codex `0.174.0` writes each skill's
+  path as `r2/<skill>/SKILL.md`, with a "Skill roots" table that sets `r2` to
+  the cache's `skills` folder.
+- **AC 6, a listing.** The headless run also listed the empty run folder with
+  `rg --files` before writing. It read no file there, so it is counted as the
+  dossier's destination, not a read elsewhere.
+- **AC 7.** Julien's session ran on 2026-12-08, in a tab opened the evening
+  before. It showed jig's hook-approval messages each turn, and an MCP server
+  from Julien's config wrote a log and an empty folder into the run folder.
+  Neither comes from coaster. Julien did not try `$` or `/skills`, which the AC
+  does not ask for.
+- **Left in Julien's Codex home.** coaster stays installed from the branch
+  `006-02-codex-install`, with `config.toml` backed up from before. Moving it
+  to `main`, and deleting the branch, wait on Julien.
+- **Guards added after the reviews (`9d2f1fa`).** The build now fails when the
+  two source manifests' versions differ, and when a Codex skill's files do not
+  rejoin to the Claude text, which replaces the one-off text check. A skill
+  with nothing to split fails with an `ERROR:` line. A check that the Codex
+  manifest holds AC 1's fields was not added, to keep line headroom: the build
+  is 268 lines, so 006-03 has 32 left under ADR-0005's bound.
+- **Tested only with a ref.** The installs used `--ref 006-02-codex-install`.
+  The README's commands have no ref, so they install from `main` once the
+  branch merges, and its "Codex CLI support is on `main`" holds from then.
+  Codex choosing the root `.agents` marketplace over the root `.claude-plugin`
+  one is shown on `0.174.0` only. `hosts/codex/.agents/plugins/marketplace.json`
+  is built and drift-checked, but nothing installed from it.
+- **Left for the release.** The release workflow's install note gives only
+  Claude Code's commands. The release that ships the new hosts adds theirs.
+- **Version.** Every `plugin.json` went from `0.1.0` to `0.2.0-pre.1`. The
+  later commits changed no package byte.
 
 ### Reconciliation sweep
 
 | Artifact | Disposition | Rationale |
 |----------|-------------|-----------|
-| `README.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/specs/README.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/product-vision.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/architecture.md` | _TBD_ | _Filled at reconciliation._ |
-| Primer surfaces: `CLAUDE.md` / `AGENTS.md` / scaffold templates | _TBD_ | _Filled at reconciliation._ |
-| `docs/inbox.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/refinement-todo.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/memory/**` | _TBD_ | _Filled at reconciliation._ |
-| `docs/decisions/README.md` / ADR index | _TBD_ | _Filled at reconciliation._ |
+| `README.md` | Updated | Codex install commands, a Codex line under "Where it works", where Codex finds a skill's templates, `hosts/codex` in the layout, and "Not done yet" now names Copilot and the rest of the loop on Codex. Copied into both packages. |
+| `docs/specs/README.md` | Regenerated | `workflow.py status-board` at each transition. |
+| `docs/product-vision.md` | Updated | The deployment-shape line named only `hosts/claude`; it now says one generated package per host. |
+| `docs/architecture.md` | Updated | A section for ADR-0005; `.codex-plugin/`, `.agents/plugins/` and `hosts/codex/` in the layout; the tech stack, module boundaries, coupling paragraph and contract surfaces cover the Codex package and its two marketplace files. |
+| Primer surfaces: `CLAUDE.md` / `AGENTS.md` / scaffold templates | No change | `CLAUDE.md` names no package or host. There is no `AGENTS.md`. |
+| `docs/inbox.md` | No change | Its two notes about `README.md` being copied into the package are already done. |
+| `docs/refinement-todo.md` | No change | No decision was deferred. "Module boundaries" stays open: the Codex package adds no contract between skills. "Codex's `challenge` route" stays open for scope 3. |
+| `docs/memory/**` | Updated | Two learnings in `learnings.md`: Codex installs a repository's `.agents` marketplace ahead of the legacy `.claude-plugin` one, and `0.174.0` lists skill paths through a roots table. |
+| `docs/decisions/README.md` / ADR index | No change | No new decision record. `adr.py check-index` is clean. |
+| `CONTRIBUTING.md` | Updated | The build writes more than one package, `--check` covers them and the root Codex marketplace file, release-please sets every `plugin.json`, and the Versions section gives the `0.2.0-pre.N` rule and the build's version guard. |
+| `.github/` | Updated | release-please and the release check cover the Codex manifests. CI needs no change: `--check` covers Codex. The release install note is left for the release that ships the new hosts. |
+| `docs/releases/host-parity.md` | No change | Scope 1 is still in progress, with 006-03 left. |
