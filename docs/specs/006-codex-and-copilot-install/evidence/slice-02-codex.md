@@ -55,9 +55,18 @@ Lines per file. None is over 200.
   `ERROR: codex capture/dossier-template.md: 213 lines, over 200`
   (`ac1-line-limit.log`).
 - **The build's size.** `scripts/build_host_packages.py` is 268 lines,
-  standard library only, and compiles on Python 3.9. That leaves 32 lines
-  under ADR-0005's bound for 006-03's Copilot package.
+  standard library only, and compiles on Python 3.9. ADR-0005 bounds it
+  under 300 lines, so 006-03's Copilot package has 31 left.
 - **Hats.** None in the Codex package, as ADR-0005 says.
+- **Category and policy.** Both marketplace files give coaster the category
+  `Productivity` and the `policy` block jig, servo and shaper use. Those
+  three use `Engineering` in their Codex marketplace files and manifests
+  (`ac1-sibling-categories.log`, read on GitHub 2026-12-08). Before the build
+  used the values, a throwaway plugin in a local marketplace, with the
+  category `Productivity` and the version `0.2.0-pre.1`, installed into an
+  isolated Codex home on `0.174.0`, and `codex plugin list` showed it at that
+  version (`ac1-category-probe.log`). AC 4's install from GitHub shows the
+  same for coaster.
 
 ## AC 2: the drift guard
 
@@ -204,7 +213,8 @@ What Julien typed and saw:
    round on request.
 
 - **Prompts.** No folder-trust prompt, no command approval and no write
-  approval. The commands were the same as in AC 6: `SKILL.md`,
+  approval, with the home's sandbox, rule and skill approvals off, so a new
+  user's home may prompt where this one did not (spec A5). The commands were the same as in AC 6: `SKILL.md`,
   `dossier-template.md` and `evidence-rules.md` from the plugin cache with
   the same 240-, 260- and 220-line windows, a listing of the run folder,
   `mkdir`, and a patch adding the dossier.

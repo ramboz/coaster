@@ -160,7 +160,11 @@ comes before the build changes.
   ([ENB-16](../../prospects/field-research/scout/enablers.md)). coaster's
   root has that file, for Claude Code, with a marketplace and plugin of the
   same name, `coaster`. So an install that finds coaster does not show which
-  file Codex read; 006-02's AC 4 checks what it cached.
+  file Codex read; 006-02's AC 4 checks what it cached. *006-02, 2026-12-08:*
+  it holds on Codex `0.174.0`. `codex plugin marketplace add ramboz/coaster
+  --ref 006-02-codex-install` read the root `.agents/plugins/marketplace.json`,
+  not the `.claude-plugin` one, and cached the Codex package byte for byte
+  (ADR-0005's C1). An install from `main` without a ref waits on the merge.
 - **A2.** The rendered skills, with their `## Packaged:` sections, load and run
   on both hosts as they do in Claude Code, so `capture` reads no plugin file at
   runtime. Never run on either host. Each slice's `capture` run checks it.
@@ -168,7 +172,11 @@ comes before the build changes.
   whole rendered `capture`. On Codex the model read only the first 260 of its
   286 lines, so [ADR-0005](../../decisions/adr-0005-three-host-packages.md)
   splits Codex's skills into a short `SKILL.md` and the packaged
-  files it names, which the model read whole.
+  files it names, which the model read whole. *006-02, 2026-12-08:* on Codex
+  `0.174.0`, `gpt-5.6-luna` at low effort read `capture`'s three files whole
+  from the plugin cache, headless and in Julien's interactive run, and both
+  dossiers had every template heading (ADR-0005's C5, for `capture` on that
+  model only). The build that makes the split is 268 lines, under C3's 300.
 - **A3.** A headless run in Julien's signed-in home shows what an interactive
   user gets, apart from permission prompts and agent starts, which jig found
   observable only interactively on these CLIs. 006-01 has Julien run one short
@@ -176,6 +184,11 @@ comes before the build changes.
   Julien's own interactive `capture` run on that host. *006-01, 2026-12-07:*
   agent starts were seen headless on both CLIs, with Codex's control agent
   and Copilot's hat. Permission prompts still needed the interactive runs.
+  *006-02, 2026-12-08:* Julien's interactive `capture` run on Codex showed no
+  trust, command or write prompt, and made the same reads as the headless run.
+  That held with the home's sandbox, rule and skill approvals off (A5), so it
+  may not be what a new user sees. Each turn showed jig's hook-approval messages,
+  not coaster's.
 - **A4.** Installing coaster into Julien's real Codex and Copilot homes for the
   model runs can be undone with each CLI's `remove` or `uninstall`. 006-01
   records the commands and checks the config afterwards. *006-01,
@@ -186,7 +199,13 @@ comes before the build changes.
 - **A5.** Julien's homes are not a new user's. They may hold jig's agents,
   earlier URL grants, trusted folders and other settings. Discovery runs in an
   isolated home, and every signed-in finding records the settings it ran
-  under, so a "yes" that depends on them is marked as such.
+  under, so a "yes" that depends on them is marked as such. *006-02,
+  2026-12-08:* the Codex runs record theirs: `gpt-5.6-luna` at low effort,
+  sandbox `workspace-write`, and, interactively, an approval policy with
+  sandbox, rule and skill approvals off and permission requests and MCP
+  elicitations on. A3's no-prompt result depends on those. jig's hooks and an
+  MCP server from Julien's config were active; neither changed what `capture`
+  read or wrote.
 
 ## Decomposition
 
