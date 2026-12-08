@@ -1,0 +1,13 @@
+{
+  "name": "coaster",
+  "owner": {
+    "name": "ramboz"
+  },
+  "plugins": [
+    {
+      "name": "coaster",
+      "source": "./hosts/copilot",
+      "description": "A light-weight front door for new project ideas: capture a hunch, scout the field, read the evidence through six lenses, decide, name it and hand it off."
+    }
+  ]
+}

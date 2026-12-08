@@ -69,12 +69,14 @@ The `git grep` line should print nothing. `/usr/bin/python3` is macOS's
 Python 3.9, the floor CI checks; any newer `python3` misses syntax that needs
 3.10 or later.
 
-- The build writes more than one package: `hosts/claude` for Claude Code and
-  `hosts/codex` for Codex CLI, plus the root `.agents/plugins/marketplace.json`
-  that Codex installs from. `--check` rebuilds them all and fails if any
-  committed file is stale, or if a Codex skill file is longer than 200 lines
+- The build writes three packages: `hosts/claude` for Claude Code,
+  `hosts/codex` for Codex CLI and `hosts/copilot` for Copilot CLI, plus the
+  root `.agents/plugins/marketplace.json` and `.github/plugin/marketplace.json`
+  that Codex and Copilot install from. `--check` rebuilds them all and fails if
+  any committed file is stale, if a Codex skill file is longer than 200 lines,
+  or if a skill's description is longer than Copilot's 1024 characters
   ([ADR-0005](docs/decisions/adr-0005-three-host-packages.md)). `hosts/` and
-  that marketplace file are generated: edit the source, run
+  those marketplace files are generated: edit the source, run
   `python3 scripts/build_host_packages.py`, and commit the result. Never edit
   them by hand.
 - The build stops on any skill's `scripts/` folder, since the package ships no
@@ -148,5 +150,5 @@ version changes. Before `v0.1.0` that was `0.1.0-pre.N`. After it, from spec
 coaster's `main` while its entry is unpinned. release-please sets the release
 version in the same files when a release PR merges. The build fails when the
 versions in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`
-differ. Leave `.github/.release-please-manifest.json` alone: release-please
+differ. The Copilot manifest is derived from the Claude one, so it follows. Leave `.github/.release-please-manifest.json` alone: release-please
 owns it.

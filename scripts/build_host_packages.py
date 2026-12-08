@@ -1,4 +1,4 @@
-"""Build coaster's committed host packages: `hosts/claude` and `hosts/codex`.
+"""Build coaster's committed host packages: `hosts/claude`, `hosts/codex`, `hosts/copilot`.
 
 Source is host-neutral Markdown: skills name packaged files by relative path.
 The installed plugin cannot read those paths without a permission grant, so
@@ -10,11 +10,11 @@ carrying the same parts its skill does. The package ships no scripts
 The Codex package (ADR-0005) carries five skills, without challenge and its
 agents. Each is the same rendered text, split: `SKILL.md` keeps the part
 above the first `## Packaged:` heading, and each packaged section becomes a
-file beside it that the skill tells the model to read whole. The build also
-writes the Codex marketplace files, one under `hosts/codex` and the
-remote-install pointer at the repository root. `--check` rebuilds all of it
-into a scratch folder and compares it with the committed files, naming each
-file that drifted.
+file beside it that the skill tells the model to read whole. The Copilot
+package carries the Claude skills and hats as they are, the hats with
+Copilot's tool names. The build also writes each host's marketplace files,
+and `--check` rebuilds all of it into a scratch folder and compares it with
+the committed files, naming each file that drifted.
 """
 
 from __future__ import annotations
@@ -55,15 +55,15 @@ SKILL_FILES = {
 CODEX_SKILLS = ["capture", "scout", "frame", "name", "handoff"]  # no challenge yet
 MAX_LINES = 200
 MARKET = ".agents/plugins/marketplace.json"
+COPILOT_MARKET = ".github/plugin/marketplace.json"
+HOSTS = ("claude", "codex", "copilot")
+CLAUDE_TOOLS = "tools: Read, Grep, Glob, WebSearch, WebFetch\nmodel: inherit\n"
+COPILOT_TOOLS = "tools: view, glob, grep, web_search, web_fetch\n"  # no model: the session's
 HATS = {"skeptic": "Skeptic", "rival": "Rival", "customer": "Customer"}  # agent -> heading
 FORBIDDEN = ("`templates/", "`../_shared/", "`evidence.md`", "`scripts/",
              "python3 scripts/", "allowed-tools")
 INTRO = ("Each `## Packaged:` section below runs to the next `## Packaged:` heading "
          "or the end of this file.")
-
-
-def _skipped(rel: Path) -> bool:
-    return any(part in SKIP or part.endswith(".pyc") for part in rel.parts)
 
 
 def _ref(rel: str) -> str:
@@ -190,18 +190,45 @@ def render_codex(root: Path, out: Path) -> None:
             (dst / name).write_text(body, encoding="utf-8")
 
 
+def render_copilot(claude: Path, out: Path) -> None:
+    """Copilot: the rendered Claude skills under `.github/`, its hats with Copilot's tools."""
+    shutil.copytree(claude, out, ignore=shutil.ignore_patterns(".claude-plugin", "agents", "skills"))
+    shutil.copytree(claude / "skills", out / ".github" / "skills")
+    (out / ".github" / "agents").mkdir()
+    for agent in HATS:
+        text = (claude / "agents" / f"{agent}.md").read_text(encoding="utf-8")
+        if text.count(CLAUDE_TOOLS) != 1:
+            raise SystemExit(f"ERROR: copilot {agent}: its tools and model lines are not Claude's")
+        (out / ".github/agents" / f"{agent}.agent.md").write_text(text.replace(CLAUDE_TOOLS, COPILOT_TOOLS), encoding="utf-8")
+    for skill in SKILL_FILES:  # Copilot's limits: only these keys, no colon, 1024 characters
+        head = (claude / "skills" / skill / "SKILL.md").read_text(encoding="utf-8").split("---\n")[1].split("\n")
+        desc = " ".join(line.strip() for line in head if line[:1] == " ")
+        if [x for x in head if x[:1] not in ("", " ")] != [f"name: {skill}", "description: >"] or ":" in skill or len(desc) > 1024:
+            raise SystemExit(f"ERROR: copilot {skill}: frontmatter is not a name and a description under 1025 characters")
+    data = json.loads((claude / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    data.update(skills=".github/skills", agents=".github/agents")
+    (out / ".plugin").mkdir()
+    (out / ".plugin" / "plugin.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def render(root: Path, scratch: Path) -> None:
-    """Render every output into `scratch`: claude/, codex/ and the root marketplace file."""
+    """Render every output into `scratch`: one folder per host, and root/ for the root files."""
     found = {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
     if found != set(SKILL_FILES):
         raise SystemExit(f"ERROR: skills and map differ: {sorted(found ^ set(SKILL_FILES))}")
-    versions = {m: json.loads((root / m / "plugin.json").read_text(encoding="utf-8"))["version"]
-                for m in (".claude-plugin", ".codex-plugin")}
-    if len(set(versions.values())) != 1:
-        raise SystemExit(f"ERROR: plugin.json versions differ, bump them together: {versions}")
+    meta = {m: json.loads((root / m / "plugin.json").read_text(encoding="utf-8")) for m in (".claude-plugin", ".codex-plugin")}
+    if len({m["version"] for m in meta.values()}) != 1:
+        raise SystemExit(f"ERROR: plugin.json versions differ, bump them together: { {m: v['version'] for m, v in meta.items()} }")
     render_claude(root, scratch / "claude")
     render_codex(root, scratch / "codex")
-    (scratch / "market.json").write_text(marketplace("./hosts/codex/plugins/coaster"), encoding="utf-8")
+    render_copilot(scratch / "claude", scratch / "copilot")
+    claude = meta[".claude-plugin"]
+    copilot = {"name": "coaster", "owner": claude["author"], "plugins": [
+        {"name": "coaster", "source": "./hosts/copilot", "description": claude["description"]}]}
+    for rel, body in ((MARKET, marketplace("./hosts/codex/plugins/coaster")),
+                      (COPILOT_MARKET, json.dumps(copilot, indent=2, ensure_ascii=False) + "\n")):
+        (scratch / "root" / rel).parent.mkdir(parents=True)
+        (scratch / "root" / rel).write_text(body, encoding="utf-8")
 
 
 def build(root: Path) -> None:
@@ -209,14 +236,15 @@ def build(root: Path) -> None:
     tmp = Path(tempfile.mkdtemp(prefix="coaster-build-"))
     try:
         render(root, tmp)
-        for host in ("claude", "codex"):
+        for host in HOSTS:
             out = root / "hosts" / host
             if out.exists():
                 shutil.rmtree(out)
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(tmp / host), str(out))
-        (root / MARKET).parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(tmp / "market.json"), str(root / MARKET))
+        for rel in (MARKET, COPILOT_MARKET):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(tmp / "root" / rel), str(root / rel))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -225,7 +253,8 @@ def _files(root: Path) -> dict[str, bytes]:
     if not root.is_dir():
         return {}
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*"))
-            if p.is_file() and not _skipped(p.relative_to(root))}
+            if p.is_file() and not any(part in SKIP or part.endswith(".pyc")
+                                       for part in p.relative_to(root).parts)}
 
 
 def check(root: Path) -> int:
@@ -233,17 +262,16 @@ def check(root: Path) -> int:
     drift = []
     try:
         render(root, scratch)
-        for host in ("claude", "codex"):
+        for host in HOSTS:
             want, have = _files(scratch / host), _files(root / "hosts" / host)
             drift += [f"hosts/{host}/{r}" for r in sorted(set(want) | set(have))
                       if want.get(r) != have.get(r)]
-        market = root / MARKET
-        if not market.is_file() or market.read_bytes() != (scratch / "market.json").read_bytes():
-            drift.append(MARKET)
+        drift += [rel for rel, body in _files(scratch / "root").items()
+                  if not (root / rel).is_file() or (root / rel).read_bytes() != body]
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     if not drift:
-        print("OK: hosts/claude, hosts/codex and the root marketplace file are in sync with source.")
+        print("OK: the host packages and the root marketplace files are in sync with source.")
         return 0
     print("ERROR: the host packages are stale relative to source.")
     for rel in drift:
@@ -253,14 +281,14 @@ def check(root: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="build or check hosts/claude and hosts/codex")
+    parser = argparse.ArgumentParser(description="build or check the packages under hosts/")
     parser.add_argument("--check", action="store_true",
                         help="rebuild in a scratch folder and diff against the committed packages")
     ns = parser.parse_args(argv[1:])
     if ns.check:
         return check(ROOT)
     build(ROOT)
-    print(f"OK: built the Claude and Codex packages under {ROOT / 'hosts'}")
+    print(f"OK: built the Claude, Codex and Copilot packages under {ROOT / 'hosts'}")
     return 0
 
 

@@ -37,8 +37,19 @@ codex plugin add coaster@coaster
 Then ask Codex to use coaster's `capture` skill on your idea. Only `capture`
 has been run on Codex so far, and the Codex package has no `challenge` yet.
 
-**Status:** first release, for Claude Code. Codex CLI support is on `main`,
-not yet in a release. coaster has run twice on its own idea: the
+## Install in Copilot CLI
+
+```bash
+copilot plugin marketplace add ramboz/coaster
+copilot plugin install coaster@coaster
+```
+
+Then ask Copilot to use coaster's `capture` skill on your idea. Only `capture`
+has been run on Copilot so far, and `challenge` cannot start its hats there
+yet.
+
+**Status:** first release, for Claude Code. Codex CLI and Copilot CLI support
+are on `main`, not yet in a release. coaster has run twice on its own idea: the
 [field-research dossier](https://github.com/ramboz/coaster/blob/main/docs/prospects/field-research/dossier.md),
 now superseded, then the
 [coaster dossier](https://github.com/ramboz/coaster/blob/main/docs/prospects/coaster/dossier.md),
@@ -54,6 +65,9 @@ to jig and shaper is written, and the first release was built from it.
 - **Codex CLI:** installs as above, from `main`. Only `capture` has been run
   there. The Codex package holds five skills, without `challenge`, so the
   challenge round that `capture` and `frame` mention is not there yet.
+- **Copilot CLI:** installs as above, from `main`. Only `capture` has been run
+  there. The package holds all six skills and the three hats, but
+  `challenge`'s text has no way to start the hats on Copilot yet.
 - **claude.ai:** untested. Paid plans can install plugins from a GitHub
   marketplace under Customize > Plugins, but no part of the chat path has been
   run yet. That includes the paste-in challenge prompts and moving a dossier
@@ -62,11 +76,10 @@ to jig and shaper is written, and the first release was built from it.
 ## What's inside
 
 Markdown skills and templates, and no code: the plugin runs nothing on your
-machine. In Claude Code, each installed skill carries the templates and shared
-rules it needs, so it reads none of its own files at runtime. On Codex they
-sit in short files beside each skill, which Codex reads when it loads the
-skill. Two checks use your host's web
-tools. scout opens the sources behind the dossier's load-bearing entries and
+machine. In Claude Code and Copilot CLI, each installed skill carries the
+templates and shared rules it needs, so it reads none of its own files at
+runtime. On Codex they sit in short files beside each skill, which Codex reads
+when it loads the skill. Two checks use your host's web tools. scout opens the sources behind the dossier's load-bearing entries and
 checks that each says what its entry claims, and name looks candidate names up
 on npm, PyPI, crates.io and GitHub. coaster grants itself no permissions. In
 Claude Code's default permission mode, the first fetch from each site asks
@@ -102,9 +115,10 @@ skills/
   name/              naming brief, candidates, collisions, a shortlist of five or more
   handoff/           kickoff brief and vision seeds for jig and shaper
 templates/           dossier, research brief, challenge round, naming, handoff
-scripts/             builds the Claude Code and Codex packages from the folders above
+scripts/             builds the Claude Code, Codex and Copilot packages from the folders above
 hosts/claude/        the generated Claude Code package
 hosts/codex/         the generated Codex package and its marketplace
+hosts/copilot/       the generated Copilot CLI package
 docs/prospects/      one dossier folder per idea (a "prospect dossier")
 docs/dogfood/        what each run on its own idea taught
 evals/activation/    the activation test's cases and run tools, outside the package
@@ -124,5 +138,6 @@ When I describe a new project idea or ask whether something is worth building, u
 - The chat path, end to end.
 - The dossier's first tests: BMAD's toolbox with no setup, and the grilling
   hand-off with and without the hats' rules.
-- Copilot CLI.
 - On Codex, runs of scout, frame, name and handoff, and `challenge`.
+- On Copilot, runs of scout, frame, name and handoff, and `challenge` with its
+  hats.

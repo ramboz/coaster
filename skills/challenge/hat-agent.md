@@ -17,3 +17,5 @@ dossier path, the paths of any earlier round files, and today's date.
 - Follow the hats' rules and your own section below.
 - Reply with your section only, in the shape of your part of the round
   template below, from its `## {Hat}` heading to the next one.
+- Give your whole section in one final message: the skill that started you
+  receives only your last message.
