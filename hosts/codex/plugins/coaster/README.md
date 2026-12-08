@@ -44,9 +44,9 @@ copilot plugin marketplace add ramboz/coaster
 copilot plugin install coaster@coaster
 ```
 
-Then ask Copilot to use coaster's `capture` skill on your idea. Only `capture`
-has been run on Copilot so far, and `challenge` cannot start its hats there
-yet.
+Then start a dossier with `/coaster:capture`, or ask Copilot to use coaster's
+`capture` skill on your idea. Only `capture` has been run on Copilot so far,
+and `challenge` cannot start its hats there yet.
 
 **Status:** first release, for Claude Code. Codex CLI and Copilot CLI support
 are on `main`, not yet in a release. coaster has run twice on its own idea: the
@@ -102,8 +102,8 @@ checks what comes back.
 ## Repository layout
 
 This is the source repository on GitHub. The installed plugin holds only the
-built skills, and in Claude Code challenge's three hat agents. To change coaster, see
-[CONTRIBUTING.md](https://github.com/ramboz/coaster/blob/main/CONTRIBUTING.md).
+built skills and, in Claude Code and Copilot CLI, challenge's three hat agents.
+To change coaster, see [CONTRIBUTING.md](https://github.com/ramboz/coaster/blob/main/CONTRIBUTING.md).
 
 ```text
 skills/

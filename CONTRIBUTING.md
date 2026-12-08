@@ -122,7 +122,8 @@ Releases are run by release-please, in
 1. Merge PRs to `main` as usual.
 2. On each push to `main`, release-please opens or updates a **release PR**,
    `chore(main): release X.Y.Z`. It sets the version in every `plugin.json`
-   file, the Claude and Codex manifests and their package copies, writes
+   file, the Claude and Codex manifests, their package copies and the
+   Copilot manifest derived from the Claude one, writes
    `CHANGELOG.md`, and updates
    [`.github/.release-please-manifest.json`](.github/.release-please-manifest.json).
 3. **Merging the release PR is the release.** It tags `vX.Y.Z` and publishes a
@@ -150,5 +151,5 @@ version changes. Before `v0.1.0` that was `0.1.0-pre.N`. After it, from spec
 coaster's `main` while its entry is unpinned. release-please sets the release
 version in the same files when a release PR merges. The build fails when the
 versions in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`
-differ. The Copilot manifest is derived from the Claude one, so it follows. Leave `.github/.release-please-manifest.json` alone: release-please
-owns it.
+differ. The Copilot manifest is derived from the Claude one, so it follows.
+Leave `.github/.release-please-manifest.json` alone: release-please owns it.

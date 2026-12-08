@@ -96,7 +96,8 @@ before, `hosts/codex` and `hosts/copilot`:
   `./hosts/codex/plugins/coaster`, which `codex plugin marketplace add
   ramboz/coaster` reads.
 - `hosts/copilot/` holds `.plugin/plugin.json`, which the build derives from
-  the Claude manifest by adding the `skills` and `agents` folders, `README.md`,
+  the Claude manifest's `name`, `description`, `version` and `author`, adding
+  the `skills` and `agents` folders, `README.md`,
   `LICENSE`, the six rendered skills under `.github/skills/` as byte copies of
   the Claude ones, and the hats as `.github/agents/<hat>.agent.md`. A Copilot
   hat differs from Claude's only in its tools line: Copilot's names, and no
@@ -114,8 +115,8 @@ before, `hosts/codex` and `hosts/copilot`:
 conversation, and "write nothing" is enforced rather than asked for.
 
 **Mechanics:** the build renders `hosts/claude/agents/skeptic.md`, `rival.md`
-and `customer.md` from `skills/challenge/hat-agent.md`, a Claude-only brief,
-followed by the hats' rules, that hat's own section, the evidence rules and the
+and `customer.md` from `skills/challenge/hat-agent.md`, the hats' shared brief, which the
+Copilot hats use too, followed by the hats' rules, that hat's own section, the evidence rules and the
 round template, cut from the same rendered sections `challenge` carries. Each
 agent has `tools: Read, Grep, Glob, WebSearch, WebFetch` and `model: inherit`.
 `challenge` starts `coaster:skeptic`, `coaster:rival` and `coaster:customer`

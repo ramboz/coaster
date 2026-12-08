@@ -192,9 +192,10 @@ def render_codex(root: Path, out: Path) -> None:
 
 def render_copilot(claude: Path, out: Path) -> None:
     """Copilot: the rendered Claude skills under `.github/`, its hats with Copilot's tools."""
-    shutil.copytree(claude, out, ignore=shutil.ignore_patterns(".claude-plugin", "agents", "skills"))
     shutil.copytree(claude / "skills", out / ".github" / "skills")
     (out / ".github" / "agents").mkdir()
+    for name in {"README.md", "LICENSE"} & {p.name for p in claude.iterdir()}:  # by name, as Codex's
+        shutil.copy(claude / name, out / name)
     for agent in HATS:
         text = (claude / "agents" / f"{agent}.md").read_text(encoding="utf-8")
         if text.count(CLAUDE_TOOLS) != 1:
@@ -204,9 +205,9 @@ def render_copilot(claude: Path, out: Path) -> None:
         head = (claude / "skills" / skill / "SKILL.md").read_text(encoding="utf-8").split("---\n")[1].split("\n")
         desc = " ".join(line.strip() for line in head if line[:1] == " ")
         if [x for x in head if x[:1] not in ("", " ")] != [f"name: {skill}", "description: >"] or ":" in skill or len(desc) > 1024:
-            raise SystemExit(f"ERROR: copilot {skill}: frontmatter is not a name and a description under 1025 characters")
+            raise SystemExit(f"ERROR: copilot {skill}: frontmatter must be a colon-free name and a description of at most 1024 characters (its description has {len(desc)})")
     data = json.loads((claude / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    data.update(skills=".github/skills", agents=".github/agents")
+    data = {k: data[k] for k in ("name", "description", "version", "author")} | {"skills": ".github/skills", "agents": ".github/agents"}
     (out / ".plugin").mkdir()
     (out / ".plugin" / "plugin.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

@@ -1,10 +1,16 @@
 # Slice 006-03: install and capture on Copilot CLI
 
-Runs on 2026-12-08, on Copilot CLI `1.0.123-1` (Julien's interactive run:
-`1.0.123-2`, after an automatic update), against commit `04ab49a`
+Runs on 2026-12-08, against commit `04ab49a`
 (`feat(copilot): build coaster's Copilot CLI package from the same source`),
-pushed as the branch `006-03-copilot-install`. The package version is
-`0.2.0-pre.2`.
+pushed as the branch `006-03-copilot-install`, at package version
+`0.2.0-pre.2`. Copilot CLI updated itself during the slice: the installs, the
+fresh-home runs and the first run in Julien's home were on `1.0.123-1`, and the
+other five runs in that home, AC 6's run and Julien's run on `1.0.123-2`.
+
+The review fixes then changed `README.md`, which every package copies, so the
+packages moved to `0.2.0-pre.3`. Against the tested `0.2.0-pre.2`, they differ
+only in `README.md` and the version. The build changes from the reviews are
+under AC 1.
 
 The raw logs are kept outside the repository, under `<runs>/006-03/`. Other
 paths below are written `<home>` for the user's home and `<scratch>` for the
@@ -15,9 +21,9 @@ session's scratch folder.
 `python3 scripts/build_host_packages.py` writes `hosts/copilot/`:
 
 - `.plugin/plugin.json`, derived from `.claude-plugin/plugin.json`: its
-  `name`, `description`, `version` and `author`, then
+  `name`, `description`, `version` and `author`, and no other key, then
   `"skills": ".github/skills"` and `"agents": ".github/agents"`;
-- `README.md` and `LICENSE`;
+- `README.md` and `LICENSE`, copied by name;
 - the six rendered skills under `.github/skills/<skill>/SKILL.md`. `diff -r
   hosts/claude/skills hosts/copilot/.github/skills` is clean;
 - the hats as `.github/agents/skeptic.agent.md`, `rival.agent.md` and
@@ -55,10 +61,18 @@ them: the folded lines joined with spaces.
   - so does a hat brief whose tools line is not Claude's
     (`ERROR: copilot skeptic: its tools and model lines are not Claude's`);
   - the version guard still fails on a Codex manifest at another version.
-- **The build's size.** `scripts/build_host_packages.py` is 296 lines, standard
-  library only, and compiles on Python 3.9.6. That is under ADR-0005's bound
-  of 300 lines, with 3 to spare. To fit, a one-use helper was inlined and the
-  version guard reads each source manifest once.
+  - After the reviews, the frontmatter guard's message names the limits and
+    the description's length, and the guards were run again on the changed
+    build: an extra key and a 1038-character description in `name` fail it,
+    and so does the hat brief's tools line without `WebFetch`. The log's first
+    try at that last case edited a line the build does not have and changed
+    nothing; the retry below it edits the hat brief.
+- **The build's size.** `scripts/build_host_packages.py` is 296 lines at
+  `04ab49a`, standard library only, and compiles on Python 3.9.6. To fit, a
+  one-use helper was inlined and the version guard reads each source manifest
+  once. The review fixes, which copy `README.md` and `LICENSE` by name and keep
+  only the manifest's four keys, bring it to 297, under ADR-0005's bound of
+  300 lines with 2 to spare.
 
 ## AC 2: the drift guard
 
@@ -73,7 +87,8 @@ From `ac2-drift.log`:
 
 ## AC 3: one version across hosts
 
-All five manifests read `0.2.0-pre.2`: `.claude-plugin/plugin.json`,
+All five manifests read `0.2.0-pre.2` at `04ab49a`, and `0.2.0-pre.3` after the
+review fixes: `.claude-plugin/plugin.json`,
 `hosts/claude/.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
 `hosts/codex/plugins/coaster/.codex-plugin/plugin.json` and
 `hosts/copilot/.plugin/plugin.json`. The Copilot manifest is derived from the
@@ -148,8 +163,9 @@ It exited 0. The tool calls in its events log (`ac6-capture.events.jsonl`,
 
 - No read of a plugin file. The skill's text came only through the `skill`
   tool.
-- Call 2 comes from Julien's personal instructions, not from coaster. It is
-  recorded here, as AC 6's failed-read rule asks, and does not fail the AC.
+- Call 2 comes from Julien's personal instructions, not from coaster. AC 6
+  rules out only a read of a plugin file, so it does not fail the AC; it is
+  recorded as spec A5 asks for what a signed-in home adds.
 - The dossier has all 24 of the template's headings, with the title filled in
   (a copy is `ac6-dossier.md`).
 - The run folder also got an `mcp-server.log` from an MCP server in the home's
@@ -163,7 +179,13 @@ asked the model to load one coaster skill with the `skill` tool, follow
 nothing, call no other tool, and quote the skill's last line that is not a
 code fence or a table rule. Twelve runs: six in a fresh `COPILOT_HOME` with
 only coaster installed (`ac7-fresh-*`), six in Julien's home (`ac7-home-*`).
-Summaries are in `ac7-fresh-summary.json` and `ac7-home-summary.json`.
+Summaries are in `ac7-fresh-summary.json` and `ac7-home-summary.json`. Each
+run's skill list and budget warning come from its stdout log, `ac7-*.jsonl`,
+and the skills listed by name only from the system prompt in its events log.
+The compliance review found that the checker's first version looked for the
+warning in the `.err` file, where Copilot does not write it, so its summaries,
+kept as `ac7-*-summary.v1.json`, showed no warning; the checker was fixed and
+re-run on the same logs.
 
 | Skill | Content delivered, characters | Equals the installed body | Content id is its SHA-256 | Other tools | Tail quoted |
 |---|---|---|---|---|---|
@@ -184,15 +206,16 @@ Summaries are in `ac7-fresh-summary.json` and `ac7-home-summary.json`.
   `| Concern | Proposed | Becomes | Confirmed by user |`. `capture` and
   `scout` both end on the same evidence-rules line. The per-skill runs keep
   them apart.
-- **The skill budget.** The fresh home had nine skills and no budget warning.
-  Each run in Julien's home emitted a `session.warning` of type
-  `skill_budget`: "41 of 63 skills exceeded the 15,000-character skill prompt
+- **The skill budget.** Each fresh-home run loaded nine skills and had no
+  budget warning. Each run in Julien's home loaded 63 and emitted a
+  `session.warning` of type `skill_budget`, which names no skill: "41 of 63 skills exceeded the 15,000-character skill prompt
   budget and were partially or completely redacted. Set SKILL_CHAR_BUDGET to
   adjust". Julien's home has 63 skills, 53 of them from plugins, and their
   descriptions total 37,382 characters.
   - In that home's system prompt, 22 skills keep a description. coaster's
     `capture` and `challenge` are among them. `scout`, `frame`, `name` and
-    `handoff` appear only in a list of skills to "invoke by name".
+    `handoff` appear only in a list of skills to "invoke by name", in all six
+    runs.
   - The delivered bodies were whole in both homes. So the budget is shared
     across the home's skills and cuts the listing, not a loaded skill. A
     skill listed by name only may be less likely to fire on its own, which
@@ -232,7 +255,9 @@ What Julien typed and saw:
     `copilot-instructions.md` names, as in AC 6. Julien approved it. It comes
     from Julien's instructions, not coaster.
   - The dossier write did not ask: Copilot's assisted approval passed it. A
-    user in Copilot's default mode would be asked before that write.
+    user in Copilot's default mode is expected to be asked before that write,
+    as the headless runs needed an `--allow-tool` rule for it; that mode was
+    not tried.
   - No folder-trust prompt.
 - **The dossier** has all 24 of the template's headings, with the title filled
   in.
@@ -265,7 +290,8 @@ What Julien typed and saw:
 ## Preserved behavior
 
 - `claude plugin validate --strict hosts/claude` and
-  `.claude-plugin/marketplace.json` pass.
+  `.claude-plugin/marketplace.json` pass, at `0.2.0-pre.3` after the review
+  fixes (`preserved-claude-validate.log`), as CI runs them.
 - In a fresh `CODEX_HOME`, `codex plugin marketplace add ramboz/coaster --ref
   006-03-copilot-install` and `codex plugin add coaster@coaster` exit 0. The
   cache, `0.2.0-pre.2`, is byte-identical to `hosts/codex/plugins/coaster`

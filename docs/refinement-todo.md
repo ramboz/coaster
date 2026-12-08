@@ -68,6 +68,10 @@
 **Deferred:** 006-01's interactive run did not capture which answer Julien gave to Copilot's URL prompt, and no grant was found on disk afterwards. ADR-0005 carries it as assumption C7.
 **Resolution trigger:** Scope 2's first interactive `scout` run on Copilot, which fetches many sites.
 
+### Decision: The build's line bound
+**Deferred:** [ADR-0005](decisions/adr-0005-three-host-packages.md) bounds `scripts/build_host_packages.py` under 300 lines and makes outgrowing it a kill criterion. After 006-03's Copilot package it is 297 lines, fitted by folding one helper into another, so the next host feature, such as Copilot's hats being started or Codex's `challenge` returning, meets the bound first. Raising the bound, or splitting the build, is a new decision record that supersedes ADR-0005's line.
+**Resolution trigger:** The next spec that changes the build, before its implementation starts.
+
 ## Product
 
 ### Decision: Whether income matters
