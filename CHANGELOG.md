@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.2.0](https://github.com/ramboz/coaster/compare/v0.1.0...v0.2.0) (2026-12-08)
+
+
+### Features
+
+* **codex:** build coaster's Codex package from the same source ([419a1dd](https://github.com/ramboz/coaster/commit/419a1dd61bb2bcc228bcf7535ab44ad6794ab764))
+* **copilot:** build coaster's Copilot CLI package from the same source ([04ab49a](https://github.com/ramboz/coaster/commit/04ab49afd48a596d979a10a16a19f1dbbdcd7719))
+
+
+### Bug Fixes
+
+* **copilot:** apply 006-03's review fixes and mark it reviewed ([b8a471c](https://github.com/ramboz/coaster/commit/b8a471cd5d00866db4cc0c2971a1a1a557ba767f))
+
+
+### Documentation
+
+* **architecture:** put Codex and Copilot before the chat path ([9428287](https://github.com/ramboz/coaster/commit/9428287f29797609850cf880d7c860e254d0d6eb))
+* **decisions:** accept adr-0005 for three host packages ([d662764](https://github.com/ramboz/coaster/commit/d6627641c7693fe38ed15653b2c9d36277ebc3a8))
+* **decisions:** reserve adr-0005-three-host-packages ([3d7d980](https://github.com/ramboz/coaster/commit/3d7d9804acce03e18db7c6b9eaeb7aa0b478adca))
+* **releases:** shape the host-parity release ([bd67e4e](https://github.com/ramboz/coaster/commit/bd67e4eb5cb34732063664a401d90c9ae67d9f1e))
+* **specs:** close 006-01, the Codex and Copilot probe ([e18ebf2](https://github.com/ramboz/coaster/commit/e18ebf20a954d7b26725f847091cac6b02859029))
+* **specs:** close 006-02 after its reconciliation review ([0596d04](https://github.com/ramboz/coaster/commit/0596d04d2a314b5841ad025efb3c90b8ea82219a))
+* **specs:** close 006-03 and spec 006 after their reconciliation ([a4dbb2f](https://github.com/ramboz/coaster/commit/a4dbb2f89ce1c58ee10770cf3ae5344f12f09812))
+* **specs:** draft 006-codex-and-copilot-install for review ([3246a67](https://github.com/ramboz/coaster/commit/3246a67e39bed7d5ce008e81ffb7edf2f77a967c))
+* **specs:** reconcile 006-02 after its reviews ([54da2df](https://github.com/ramboz/coaster/commit/54da2df2979fc7bd02d23e82124731264d3930dd))
+* **specs:** record 006-02's Codex install and capture runs ([14ea2d8](https://github.com/ramboz/coaster/commit/14ea2d8a6c03e2ef936865a7d3b2381d2154f330))
+* **specs:** record 006-03's Copilot install and capture runs ([d4a34f8](https://github.com/ramboz/coaster/commit/d4a34f80248f99b108499e28ba33aeb8bcf1405b))
+* **specs:** reserve 006-codex-and-copilot-install ([3f03ea7](https://github.com/ramboz/coaster/commit/3f03ea791a2afc3cf4c2811962879f88cd3f418a))
+* **specs:** start 006-02 after its frame critique ([3111c4e](https://github.com/ramboz/coaster/commit/3111c4efe2b8b7294668880cde52e2a3c27f880a))
+* **specs:** start 006-03 after its frame critique ([e81fb73](https://github.com/ramboz/coaster/commit/e81fb73bb923f78e97109f6e219dbef86e15205a))
+
 ## 0.1.0 (2026-12-07)
 
 

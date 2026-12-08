@@ -1,6 +1,6 @@
 {
   "name": "coaster",
-  "version": "0.2.0-pre.3",
+  "version": "0.2.0",
   "description": "A light-weight front door for new project ideas: capture a hunch, scout the field, read the evidence through six lenses, decide, name it and hand it off.",
   "author": {
     "name": "ramboz"
