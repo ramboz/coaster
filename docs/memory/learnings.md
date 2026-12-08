@@ -105,3 +105,23 @@ In Claude Code 2.1.337 under `--permission-mode default`, with Bash offered but 
 ## npm's current description is in `/latest`
 
 The full record at `registry.npmjs.org/<name>` lists every version. For a package with many, the top-level description falls past the 40,000 characters a fetch reads in full, and the model reports an old version's text. Take the description from `registry.npmjs.org/<name>/latest`. Keep the full record for the existence check: `/latest` gives the same 404 for a free name as for an unpublished one (slice 005-01, round 1).
+
+## Codex reads only the start of a long skill
+
+Codex CLI lists a skill's path, and its system prompt tells the model to open the file and "Read only enough to follow the workflow". On `0.174.0`, with `gpt-5.6-luna` at low effort, the model opened coaster's rendered `capture` with `sed -n '1,260p'` and wrote the dossier, so the end of the 286-line file, part of the evidence rules, never reached it. A line under the title asking for a whole read changed nothing. The same text split into a short `SKILL.md` that names two packaged files was read whole, each file with the same 240- or 260-line read, inside which each one fitted (slice 006-01). So on Codex, keep each skill file under 200 lines, a margin under that read, and name the rest as files.
+
+## Copilot's default fetch doubles math-markup numbers too
+
+On Copilot CLI `1.0.123-1`, `web_fetch` converts a page the same way Claude Code's fetch does, and arXiv's "1 to 7 skills (median 2)" came back as "11 to 77 skills (median 22)". The model got the right numbers only by fetching again with `raw: true` and reading the MathML. Codex CLI's web tool returned them once, inside TeX `$…$` delimiters (slice 006-01).
+
+## A Copilot agent's tool names are not checked
+
+On Copilot CLI `1.0.123-1`, an agent whose `tools:` list names a tool Copilot does not offer starts without an error. A probe agent listing `fetch`, the name jig maps `WebSearch` to, had no web search tool, and Copilot offers no tool called `fetch`. Yet the session log's `subagent.selected` event listed `fetch` among the agent's tools: it echoes the file. So the proof that an agent has a tool is a call to it in the log (slice 006-01).
+
+## `codex exec` waits on stdin when it is not a terminal
+
+Run in the background or from a script, `codex exec "<prompt>"` printed "Reading additional input from stdin..." and waited for minutes. Close stdin with `< /dev/null` (slice 006-01).
+
+## Copilot's plugin uninstall only disables a local plugin
+
+On Copilot CLI `1.0.123-1`, `copilot plugin uninstall` on a plugin from a local marketplace left it in `settings.json`, disabled. Snapshot `settings.json` before a test install, and restore it after checking that the plugin's entry is the only difference (slice 006-01).

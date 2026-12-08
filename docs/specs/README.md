@@ -27,7 +27,7 @@
 | [004-activation-test](004-activation-test/spec.md) | 004-01 — the activation runs | **DONE** |  |
 | [004-activation-test](004-activation-test/spec.md) | 004-02 — the six-or-three call | **DONE** |  |
 | [005-no-python-helpers](005-no-python-helpers/spec.md) | 005-01 — coaster without Python | **DONE** |  |
-| [006-codex-and-copilot-install](006-codex-and-copilot-install/spec.md) | 🔬 006-01 — probe agents and web tools on both CLIs | READY_FOR_REVIEW (claude/trusting-blackburn-a…) |  |
+| [006-codex-and-copilot-install](006-codex-and-copilot-install/spec.md) | 🔬 006-01 — probe agents and web tools on both CLIs | **DONE** |  |
 | [006-codex-and-copilot-install](006-codex-and-copilot-install/spec.md) | 006-02 — install and capture on Codex CLI | DRAFT |  |
 | [006-codex-and-copilot-install](006-codex-and-copilot-install/spec.md) | 006-03 — install and capture on Copilot CLI | DRAFT |  |
 

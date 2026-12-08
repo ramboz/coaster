@@ -25,18 +25,20 @@ says what has been run on Codex.
 **DoR:**
 - 006-01 is DONE, and Julien has accepted the decision record it drafted on
   how the build makes three packages.
-- Julien agrees to the model runs on his Codex account, to installing coaster
-  into his Codex home for them, and to pushing a branch so the install can come
+- Julien agrees to the model runs on their Codex account, to installing coaster
+  into their Codex home for them, and to pushing a branch so the install can come
   from GitHub.
 
 **Acceptance Criteria:**
 
 1. **The build makes the Codex package.** `scripts/build_host_packages.py`
    writes coaster's Codex package and its marketplace file where the decision
-   record puts them: the six rendered skills, byte-identical to the Claude
-   ones unless the record says otherwise, and `.codex-plugin/plugin.json` with
+   record puts them. The package holds `.codex-plugin/plugin.json`, with
    `name`, `version`, `description`, `interface.displayName` and
-   `interface.category`. The hat agents are handled as the record says.
+   `interface.category`, and the skills as the record lays them out for
+   Codex: five, without `challenge`, each split into a short `SKILL.md` and
+   the packaged files it names, with the same text as the Claude ones. The
+   hat agents are handled as the record says.
 2. **The drift guard covers it.** `--check` compares the Codex package too.
    Changing one byte of a generated Codex file makes it exit non-zero, and
    rebuilding makes it exit 0 again.
@@ -48,16 +50,22 @@ says what has been run on Codex.
    add` with coaster's repository at the slice's pushed ref, then `codex
    plugin add`, succeed. `codex plugin list` shows coaster, and the installed
    skill files are byte-identical to the built ones.
-5. **The skills load.** From a separate empty folder, all six skills load, by
-   the method 006-01 found for Codex.
+5. **The skills load.** From a separate empty folder, `codex debug
+   prompt-input` lists the five skills as `coaster:<skill>`, with paths in the
+   plugin cache, as 006-01 found for Codex.
 6. **`capture` writes a dossier.** A headless run in Julien's signed-in Codex
    home, in an empty scratch folder, with a made-up idea, writes
    `docs/prospects/<slug>/dossier.md` with every heading of the dossier
-   template, and its log shows no read of a plugin file.
+   template. Its log shows reads only in `capture`'s own folder, which Codex's
+   model reads with shell commands to load the skill (006-01), and those reads
+   reach the last line of `SKILL.md` and of each packaged file it names. A
+   failed read elsewhere, such as the try at `<home>/.agents/skills` that
+   006-01 saw, is recorded in the evidence and does not fail this AC.
 7. **Julien's run.** Julien runs `capture` interactively on Codex, and the
-   evidence records what he saw, including any prompt (spec A3).
+   evidence records what Julien saw, including any prompt (spec A3).
 8. **The docs say what runs on Codex.** `README.md` gives the Codex install
-   commands and says that only `capture` has been run on Codex.
+   commands, says that only `capture` has been run on Codex, and says that
+   the Codex package has no `challenge` yet.
    `docs/architecture.md` adds the Codex package and its marketplace file to
    the module boundaries. `CONTRIBUTING.md` says the build writes more than one
    package.
@@ -84,8 +92,8 @@ package, with its version.
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
 | 1 | 1, 2, 3 | Package and manifest as the record says; `--check` catches a one-byte change; one version everywhere | _not run_ | _not-run_ | |
-| 2 | 4, 5 | Installs from GitHub in a fresh home; six skills load from a separate folder | _not run_ | _not-run_ | |
-| 3 | 6 | A dossier with every template heading; no plugin-file read | _not run_ | _not-run_ | |
+| 2 | 4, 5 | Installs from GitHub in a fresh home; five skills listed from a separate folder | _not run_ | _not-run_ | |
+| 3 | 6 | A dossier with every template heading; reads only in `capture`'s folder, each file to its end | _not run_ | _not-run_ | |
 | 4 | 7 | Julien's run recorded | _not run_ | _not-run_ | |
 | 5 | 8, 9 | Docs updated; searches clean | _not run_ | _not-run_ | |
 

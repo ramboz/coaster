@@ -24,8 +24,8 @@ been run on Copilot.
 
 **DoR:**
 - 006-02 is DONE, so the build already writes more than one package.
-- Julien agrees to the model runs on his Copilot account, to installing coaster
-  into his Copilot home for them, and to pushing a branch so the install can
+- Julien agrees to the model runs on their Copilot account, to installing coaster
+  into their Copilot home for them, and to pushing a branch so the install can
   come from GitHub.
 
 **Acceptance Criteria:**
@@ -51,9 +51,10 @@ been run on Copilot.
 6. **`capture` writes a dossier.** A headless run in Julien's signed-in
    Copilot home, in an empty scratch folder, with a made-up idea, writes
    `docs/prospects/<slug>/dossier.md` with every heading of the dossier
-   template, and its log shows no read of a plugin file.
+   template. Its log shows no read of a plugin file, and the `skill` tool
+   delivered `capture`'s whole `SKILL.md`, as in 006-01.
 7. **Julien's run.** Julien runs `capture` interactively on Copilot, and the
-   evidence records what he saw, including any prompt (spec A3).
+   evidence records what Julien saw, including any prompt (spec A3).
 8. **The docs say what runs on Copilot.** `README.md` gives the Copilot install
    commands and says that only `capture` has been run on Copilot.
    `docs/architecture.md` adds the Copilot package and its marketplace file to

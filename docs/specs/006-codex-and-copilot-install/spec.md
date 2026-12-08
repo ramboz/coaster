@@ -81,10 +81,13 @@ comes before the build changes.
     `workspace-write`; whether Codex also takes a tool list is for 006-01 to
     check. jig found that starting a named custom agent can be observed only
     interactively (jig `docs/codex-role-capability.md`, local checkout at
-    `35826fb0`).
+    `35826fb0`). *006-01, 2026-12-07:* on Codex `0.174.0` a headless
+    signed-in run started an agent from the home's own agents folder.
   - Copilot: jig's agents ship as `.github/agents/<name>.agent.md`, declared in
     the manifest, with a `tools:` list of mapped names: `WebSearch` becomes
-    `fetch`, which reads a known URL and does not search. jig could not prove
+    `fetch`, which reads a known URL and does not search. *006-01,
+    2026-12-07:* Copilot `1.0.123-1` offers no tool named `fetch`; its web
+    tools are `web_search` and `web_fetch`. jig could not prove
     without a live interactive session that the list blocks other tools (jig
     spec 113, slice 03), and headless `copilot -p` was unreliable for its
     hooks because of folder trust (slice 06). Its discovery test installs into
@@ -121,7 +124,7 @@ comes before the build changes.
   agent and web-tool questions on both CLIs, with a throwaway plugin outside
   the repository. Its outcome is a new decision record on how the build makes
   three packages, drafted for Julien before 006-02 starts.
-- **Versions before the next tag (proposed, for Julien).** As before `v0.1.0`,
+- **Versions before the next tag (Julien, 2026-12-07).** As before `v0.1.0`,
   every change to a package's bytes bumps a pre-release number, now
   `0.2.0-pre.N`, in every host's manifest at once. An installed plugin updates
   only when its version changes (jig ADR-0036), and the pegboard tracks
@@ -149,14 +152,25 @@ comes before the build changes.
 - **A2.** The rendered skills, with their `## Packaged:` sections, load and run
   on both hosts as they do in Claude Code, so `capture` reads no plugin file at
   runtime. Never run on either host. Each slice's `capture` run checks it.
+  *006-01, 2026-12-07:* it holds on Copilot, whose `skill` tool delivered the
+  whole rendered `capture`. On Codex the model read only the first 260 of its
+  286 lines, so [ADR-0005](../../decisions/adr-0005-three-host-packages.md)
+  splits Codex's skills into a short `SKILL.md` and the packaged
+  files it names, which the model read whole.
 - **A3.** A headless run in Julien's signed-in home shows what an interactive
   user gets, apart from permission prompts and agent starts, which jig found
   observable only interactively on these CLIs. 006-01 has Julien run one short
   interactive session per CLI for those, and each later slice ends with
-  Julien's own interactive `capture` run on that host.
+  Julien's own interactive `capture` run on that host. *006-01, 2026-12-07:*
+  agent starts were seen headless on both CLIs, with Codex's control agent
+  and Copilot's hat. Permission prompts still needed the interactive runs.
 - **A4.** Installing coaster into Julien's real Codex and Copilot homes for the
   model runs can be undone with each CLI's `remove` or `uninstall`. 006-01
-  records the commands and checks the config afterwards.
+  records the commands and checks the config afterwards. *006-01,
+  2026-12-07:* it holds on Codex. On Copilot `1.0.123-1`, `copilot plugin
+  uninstall` only disabled the local plugin, and `settings.json` was restored
+  from a snapshot. A later install into Julien's Copilot home needs a
+  snapshot first if it is to be undone.
 - **A5.** Julien's homes are not a new user's. They may hold jig's agents,
   earlier URL grants, trusted folders and other settings. Discovery runs in an
   isolated home, and every signed-in finding records the settings it ran

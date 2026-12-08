@@ -54,6 +54,19 @@
 **Deferred:** In Claude Code 2.1.337 the main session has no fetch tool of its own, so `scout`'s step 1 opens sources through the `web-fetch` agent, on Haiku, as the source check does. A `grounded` entry then rests on that agent's report, not on the page itself. Step 1 was not changed ([spec 005](specs/005-no-python-helpers/spec.md), Non-goals).
 **Resolution trigger:** The host gives the session a fetch tool of its own, or a check run shows a quote that is not on its page.
 **Trigger met, 2026-12-07:** in spec 005's second round of check runs, Opus confirmed coaster's own `S-06` on "11 to 77 skills (median 22)". The paper says "1 to 7 skills (median 2)". Claude Code's fetch tool reads each math-markup number on arXiv's HTML pages twice, and the agent quoted the tool's text faithfully. `S-06` was grounded through the same tool on 2026-10-21 and was wrong from the start; it is now corrected. In the first round, the agent also cut one quote before its qualifier (`ENB-10`) and picked the wrong passage for another (`LND-14`), which the check now guards against with one quote per part of a claim ([slice 005-01](specs/005-no-python-helpers/slice-01-no-python.md)). Julien kept the check as it stands ("Accept and record"): no wording in a skill can see past the tool. So the entry stays open, as a known limit: a figure in math markup may be misread. The first trigger stands, and so does the second for any quote this limit does not explain.
+**On Codex and Copilot CLI, 2026-12-07:** slice 006-01 found that both hosts give the session model a fetch tool of its own, with no relaying agent. Codex quoted the `S-06` sentence's numbers correctly, as `$1$ to $7$ skills (median $2$ …`, in TeX delimiters. Copilot's default fetch doubled them, as `11 to 77 skills (median 22, mean 2.72.7)`, and the model got them right only by fetching again with `raw: true` ([evidence](specs/006-codex-and-copilot-install/evidence/slice-01-probe-hosts.md#ac-5-a-page-with-math-markup)). The limit stays for Claude Code and for Copilot's default fetch. Scope 2 of the host-parity release decides how `scout` treats quotes on each host.
+
+### Decision: Codex's `challenge` route
+**Deferred:** Codex loads no agent from a plugin, and an agent the user installs is restricted only by `sandbox_mode`, which let 006-01's probe agent run shell commands. So [ADR-0005](decisions/adr-0005-three-host-packages.md) leaves `challenge` out of the Codex package. It can return with the paste-in prompts as its route there, under the host-parity release's variable-scope rule, or wait for a later release.
+**Resolution trigger:** Scope 3 of the host-parity release is specified, or Codex gains a tool list for agents or loads plugins' agents.
+
+### Decision: Copilot hats in parallel
+**Deferred:** 006-01 started one Copilot plugin agent, synchronously, with `task`. Whether `challenge` can start the three hats at once on Copilot, as on Claude Code, is untested (ADR-0005's open questions).
+**Resolution trigger:** Scope 3's first `challenge` run on Copilot.
+
+### Decision: What Copilot's "always" URL answer saves
+**Deferred:** 006-01's interactive run did not capture which answer Julien gave to Copilot's URL prompt, and no grant was found on disk afterwards. ADR-0005 carries it as assumption C7.
+**Resolution trigger:** Scope 2's first interactive `scout` run on Copilot, which fetches many sites.
 
 ## Product
 
