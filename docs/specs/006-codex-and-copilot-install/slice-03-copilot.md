@@ -1,9 +1,10 @@
 ---
-status: DRAFT
+status: IN_PROGRESS
 dependencies: [006-02]
 last_verified:
 frame_review: true
 arch_review: true
+claimed_by: claude/trusting-blackburn-a5b423
 ---
 
 <!-- jig self-defining vocabulary (soft, forward-only): expand each acronym on
@@ -31,62 +32,114 @@ been run on Copilot.
 **Acceptance Criteria:**
 
 1. **The build makes the Copilot package.** `scripts/build_host_packages.py`
-   writes `hosts/copilot/` with `.plugin/plugin.json` declaring its skills
-   folder, the six rendered skills in that folder, and a repository-root
-   `.github/plugin/marketplace.json` whose source is a plain path, not
-   `git-subdir`. Each skill's frontmatter holds only fields Copilot accepts,
-   its name has no colon, and its description is at most 1024 characters. The
-   hat agents are handled as the decision record says.
-2. **The drift guard covers it.** `--check` compares the Copilot package too,
-   and a one-byte change to a generated Copilot file makes it exit non-zero.
-3. **One version across hosts.** The package is a new pre-release, every
-   host's manifest reads the same version, release-please's config bumps the
-   Copilot manifest, and the release workflow's version check includes it.
+   writes `hosts/copilot/` as ADR-0005 and the siblings lay it out:
+   - `.plugin/plugin.json`, with the Claude manifest's `name`, `description`,
+     `version` and `author`, plus `"skills": ".github/skills"` and
+     `"agents": ".github/agents"`;
+   - `README.md` and `LICENSE`;
+   - the six rendered skills under `.github/skills/`, byte copies of the
+     Claude ones;
+   - the three hats as `.github/agents/<hat>.agent.md`, rendered from the same
+     source as Claude's, with `tools: view, glob, grep, web_search,
+     web_fetch` and no model line.
+
+   The shared hat brief gains ADR-0005's line: reply in one final message
+   that holds the whole section. The build also writes the repository-root
+   `.github/plugin/marketplace.json` that jig, servo and shaper commit, whose
+   plugin source is the plain path `./hosts/copilot`, not `git-subdir`. Each
+   skill's frontmatter holds only `name` and `description`, its name has no
+   colon, and its description is at most 1024 characters.
+2. **The drift guard covers it.** `--check` compares the Copilot package and
+   the root `.github/plugin/marketplace.json` too. Changing one byte of a
+   generated Copilot file makes it exit non-zero, and rebuilding makes it exit
+   0 again.
+3. **One version across hosts.** The package is a new pre-release under the
+   spec's version rule, and every host's manifest reads the same version.
+   release-please's config bumps the Copilot manifest, and the release
+   workflow's version check includes it.
 4. **Install from GitHub.** In a fresh Copilot home, `copilot plugin
-   marketplace add` with coaster's repository at the slice's pushed ref, then
-   `copilot plugin install coaster@coaster`, succeed, and the installed skill
-   files are byte-identical to the built ones.
-5. **The skills load.** From a separate empty folder, `copilot skill list`
-   shows all six skills with plugin paths. `plugin list` alone does not count.
+   marketplace add ramboz/coaster#<ref>` with the slice's pushed branch, then
+   `copilot plugin install coaster@coaster`, succeed. The plugin Copilot
+   installed is the Copilot package, not the Claude one, which the root
+   `.claude-plugin/marketplace.json` also names `coaster`: its files are
+   byte-identical to `hosts/copilot` at the pushed ref. Copilot clones the
+   marketplace into a cache in the user's home, outside `COPILOT_HOME`, so the
+   fresh home is not isolated from it; the evidence records the clone's path
+   and the commit it holds. If Copilot installs the Claude package instead,
+   the layout reopens (spec A1), and a repository-subdirectory install,
+   `copilot plugin install ramboz/coaster:hosts/copilot`, which Copilot marks
+   deprecated, is only a stopgap.
+5. **The skills load.** From a separate empty folder, `copilot skill list
+   --json` shows all six skills with paths in the installed Copilot package.
+   `plugin list` alone does not count.
 6. **`capture` writes a dossier.** A headless run in Julien's signed-in
    Copilot home, in an empty scratch folder, with a made-up idea, writes
    `docs/prospects/<slug>/dossier.md` with every heading of the dossier
-   template. Its log shows no read of a plugin file, and the `skill` tool
-   delivered `capture`'s whole `SKILL.md`, as in 006-01.
-7. **Julien's run.** Julien runs `capture` interactively on Copilot, and the
-   evidence records what Julien saw, including any prompt (spec A3).
-8. **The docs say what runs on Copilot.** `README.md` gives the Copilot install
-   commands and says that only `capture` has been run on Copilot.
-   `docs/architecture.md` adds the Copilot package and its marketplace file to
-   the module boundaries.
-9. **Nothing private ships.** The term and path searches pass on the new
-   package and everything else this slice commits, and no dossier for another
-   idea is committed.
+   template. Its events log meets AC 7's first two conditions for `capture`,
+   and shows no read of a plugin file. AC 7's own `capture` run covers the
+   tail quote.
+7. **Every skill arrives whole.** A short headless run per skill has the model
+   load it with the `skill` tool, then quote the skill's last line that is
+   not a code fence or a table rule, without another tool call. A skill counts as delivered whole when its run's events
+   log shows all of these:
+   - `skill.invoked` carries content equal to the installed `SKILL.md` after
+     its frontmatter, and `skill.context_delivered_ref` carries that
+     content's SHA-256 as its content id, as in 006-01's `capture` run;
+   - no large-output or saved-file notice, and no later read of a saved tool
+     output;
+   - the line the model quotes is that line of the file.
+
+   The six runs are made twice: in Julien's signed-in home, and in a fresh
+   `COPILOT_HOME` with only coaster installed, as 006-01's fresh-home runs
+   were. Each run records its skill count, its skill-budget warning or the
+   lack of one, and whether Copilot names any coaster skill as redacted. The
+   fresh home may still see skills from `<home>/.agents/skills`, outside
+   `COPILOT_HOME`, which 006-01 did not test for Copilot. Copilot warns of a 15,000-character skill
+   prompt budget; whether it is per skill or shared, and whether it cuts the
+   listing or the delivered bodies, is unknown. `scout`, at 15,766
+   characters, is over it either way (ADR-0005's C6).
+8. **Julien's run.** Julien runs `capture` interactively on Copilot, and the
+   evidence records what Julien saw, including any prompt, the settings it
+   ran under, and the commit the marketplace clone held (spec A3 and A5).
+9. **The docs say what runs on Copilot.** `README.md` gives the Copilot install
+   commands, says that only `capture` has been run on Copilot, and says that
+   `challenge`'s hats do not run there yet. `docs/architecture.md` adds the
+   Copilot package and its marketplace file to the module boundaries.
+   `CONTRIBUTING.md` names the three packages.
+10. **Nothing private ships.** The term and path searches pass on the new
+    package and everything else this slice commits, and no dossier for another
+    idea is committed.
 
 ### Verification scenario
 
 **Preconditions:** 006-02 DONE. Copilot CLI 1.0.122 or later, the version
-recorded. A scratch folder outside the repository for each run.
+recorded. A scratch folder outside the repository for each run. A snapshot of
+Julien's Copilot `settings.json` and `config.json` before coaster is installed
+there, since `copilot plugin uninstall` only disables a plugin (spec A4). The
+undo also removes coaster's clone from Copilot's marketplace cache. Each
+signed-in run records the clone's commit and the plugin version it loaded.
 
 **Invocation:** `--check`; `copilot plugin marketplace add` and `copilot plugin
 install` in a fresh Copilot home, then `copilot skill list --json` from a
-separate folder; a headless `capture` run in Julien's home, by the command
-006-01 recorded. AC 7 is Julien's interactive run.
+separate folder; headless runs in Julien's home, by the command 006-01
+recorded, for `capture` and for each skill's delivery. AC 8 is Julien's
+interactive run.
 
 **Preserved behavior:** The Claude and Codex packages change only where the
-README or the version changes. The Claude package still passes `claude plugin
-validate --strict`, and 006-02's Codex install still works.
+README, the hat brief or the version changes. The Claude package still passes
+`claude plugin validate --strict`, and 006-02's Codex install from GitHub still
+works.
 
 **Code revision / dirty-change identity:** the commit holding the rebuilt
 package, with its version.
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
-| 1 | 1, 2, 3 | Package, manifest and marketplace file as specified; `--check` catches a one-byte change; one version everywhere | _not run_ | _not-run_ | |
-| 2 | 4, 5 | Installs from GitHub in a fresh home; `skill list` shows six skills with plugin paths | _not run_ | _not-run_ | |
-| 3 | 6 | A dossier with every template heading; no plugin-file read | _not run_ | _not-run_ | |
-| 4 | 7 | Julien's run recorded | _not run_ | _not-run_ | |
-| 5 | 8, 9 | Docs updated; searches clean | _not run_ | _not-run_ | |
+| 1 | 1, 2, 3 | Package, manifest, hats and marketplace file as specified; `--check` catches a one-byte change; one version everywhere | _not run_ | _not-run_ | |
+| 2 | 4, 5 | Installs from GitHub in a fresh home; the installed plugin is the Copilot package, byte-identical; the clone's path and commit recorded; `skill list` shows six skills with its paths | _not run_ | _not-run_ | |
+| 3 | 6, 7 | A dossier with every template heading; no plugin-file read; every skill delivered whole, as AC 7 defines it, in Julien's home and in a fresh one | _not run_ | _not-run_ | |
+| 4 | 8 | Julien's run recorded | _not run_ | _not-run_ | |
+| 5 | 9, 10 | Docs updated; searches clean | _not run_ | _not-run_ | |
 
 **DoD:**
 - [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.

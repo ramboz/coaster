@@ -165,6 +165,12 @@ comes before the build changes.
   --ref 006-02-codex-install` read the root `.agents/plugins/marketplace.json`,
   not the `.claude-plugin` one, and cached the Codex package byte for byte
   (ADR-0005's C1). An install from `main` without a ref waits on the merge.
+  *006-03's frame, 2026-12-08:* Copilot `1.0.123-1` takes a branch as
+  `copilot plugin marketplace add owner/repo#<ref>`, and clones a GitHub
+  marketplace into a cache in the user's home, outside `COPILOT_HOME`.
+  coaster's root will then hold both `.github/plugin/marketplace.json` and
+  `.claude-plugin/marketplace.json`, naming the same plugin, so 006-03's AC 4
+  checks which package Copilot installed.
 - **A2.** The rendered skills, with their `## Packaged:` sections, load and run
   on both hosts as they do in Claude Code, so `capture` reads no plugin file at
   runtime. Never run on either host. Each slice's `capture` run checks it.
@@ -177,6 +183,12 @@ comes before the build changes.
   from the plugin cache, headless and in Julien's interactive run, and both
   dossiers had every template heading (ADR-0005's C5, for `capture` on that
   model only). The build that makes the split is 268 lines, under C3's 300.
+  *006-03's frame, 2026-12-08:* on Copilot, the `skill` tool's own result is a
+  one-line notice. The skill arrives as context, and the events log gives its
+  content in `skill.invoked` and the content's SHA-256 in
+  `skill.context_delivered_ref`, which 006-03 compares with the packaged
+  file. What Copilot's 15,000-character skill prompt budget covers is not
+  known.
 - **A3.** A headless run in Julien's signed-in home shows what an interactive
   user gets, apart from permission prompts and agent starts, which jig found
   observable only interactively on these CLIs. 006-01 has Julien run one short
