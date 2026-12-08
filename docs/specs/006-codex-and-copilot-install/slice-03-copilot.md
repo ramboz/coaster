@@ -131,21 +131,23 @@ README, the hat brief or the version changes. The Claude package still passes
 works.
 
 **Code revision / dirty-change identity:** the commit holding the rebuilt
-package, with its version.
+package, with its version. *Observed:* `04ab49a`, pushed as the branch
+`006-03-copilot-install`, package `0.2.0-pre.2`, run on Copilot CLI
+`1.0.123-1` (Julien's run: `1.0.123-2`).
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
-| 1 | 1, 2, 3 | Package, manifest, hats and marketplace file as specified; `--check` catches a one-byte change; one version everywhere | _not run_ | _not-run_ | |
-| 2 | 4, 5 | Installs from GitHub in a fresh home; the installed plugin is the Copilot package, byte-identical; the clone's path and commit recorded; `skill list` shows six skills with its paths | _not run_ | _not-run_ | |
-| 3 | 6, 7 | A dossier with every template heading; no plugin-file read; every skill delivered whole, as AC 7 defines it, in Julien's home and in a fresh one | _not run_ | _not-run_ | |
-| 4 | 8 | Julien's run recorded | _not run_ | _not-run_ | |
-| 5 | 9, 10 | Docs updated; searches clean | _not run_ | _not-run_ | |
+| 1 | 1, 2, 3 | Package, manifest, hats and marketplace file as specified; `--check` catches a one-byte change; one version everywhere | Six skills as byte copies, three `.agent.md` hats differing only in the tools line, the derived manifest, the root `.github/plugin/marketplace.json` with `./hosts/copilot`; descriptions 517 to 858 characters; the frontmatter and tools guards fail when broken; `--check` exit 1 naming a changed skill, hat and marketplace file, exit 0 after a rebuild; `0.2.0-pre.2` in all five manifests, release-please and the release check cover the Copilot one | pass | [evidence](evidence/slice-03-copilot.md) |
+| 2 | 4, 5 | Installs from GitHub in a fresh home; the installed plugin is the Copilot package, byte-identical; the clone's path and commit recorded; `skill list` shows six skills with its paths | `copilot plugin marketplace add ramboz/coaster#006-03-copilot-install` and `copilot plugin install coaster@coaster` exit 0; the installed copy is the Copilot package, `diff -r` clean; the clone in Copilot's cache at `04ab49a`; `skill list` shows the six with paths in the installed package | pass | [evidence](evidence/slice-03-copilot.md) |
+| 3 | 6, 7 | A dossier with every template heading; no plugin-file read; every skill delivered whole, as AC 7 defines it, in Julien's home and in a fresh one | Headless run in Julien's home: `capture` delivered whole, no plugin-file read, one denied read of a personal file the home's instructions name, dossier with all 24 headings; twelve delivery runs, all six skills whole in both homes; the budget warning in Julien's home cuts the listing, not the bodies | pass | [evidence](evidence/slice-03-copilot.md) |
+| 4 | 8 | Julien's run recorded | `/coaster:capture`, five questions through `ask_user`, dossier with all 24 headings; one read prompt from Julien's own instructions; the write passed by assisted approval; settings recorded | pass | [evidence](evidence/slice-03-copilot.md) |
+| 5 | 9, 10 | Docs updated; searches clean | README, architecture and CONTRIBUTING updated; path, term and idea searches clean on what the slice commits | pass | [evidence](evidence/slice-03-copilot.md) |
 
 **DoD:**
-- [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
-- [ ] The package change is a new pre-release, and the Claude package still
+- [x] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
+- [x] The package change is a new pre-release, and the Claude package still
       passes `claude plugin validate --strict`.
-- [ ] The term and path searches pass on everything this slice commits.
+- [x] The term and path searches pass on everything this slice commits.
 - [ ] Reviewed by `reviewer` subagent. Reviewer prompt built by
       `review.py`.
 - [ ] Implementation review passed.
