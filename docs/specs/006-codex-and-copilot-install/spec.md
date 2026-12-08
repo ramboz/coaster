@@ -62,7 +62,12 @@ comes before the build changes.
   `version`, `description`, `interface.displayName` and `interface.category`.
   A marketplace file, `hosts/codex/.agents/plugins/marketplace.json`, points at
   it with a local source. shaper's Codex skills are byte copies of its Claude
-  skills.
+  skills. *006-02's frame critique, 2026-12-07:* jig and servo also commit a
+  root `.agents/plugins/marketplace.json` whose local source is
+  `./hosts/codex/plugins/<name>`, which jig's README calls the Codex
+  remote-install pointer. Both document `codex plugin marketplace add
+  ramboz/<name>`. shaper has no root pointer and documents no install of its
+  Codex package from GitHub.
 - Copilot: `hosts/copilot/` holds `.plugin/plugin.json` with
   `"skills": ".github/skills"`, and the skills under `.github/skills/`. The
   repository root carries `.github/plugin/marketplace.json` with a plain path
@@ -149,6 +154,13 @@ comes before the build changes.
   finds the siblings': Codex from a `.agents/plugins/marketplace.json`, Copilot
   from `.github/plugin/marketplace.json`. Neither has been run against coaster.
   006-02 and 006-03 install from GitHub, and a failure reopens the layout.
+  *006-02's frame critique, 2026-12-07:* for Codex that means a root
+  `.agents/plugins/marketplace.json`, as jig and servo commit. Codex's docs
+  also name `.claude-plugin/marketplace.json` as a legacy path
+  ([ENB-16](../../prospects/field-research/scout/enablers.md)). coaster's
+  root has that file, for Claude Code, with a marketplace and plugin of the
+  same name, `coaster`. So an install that finds coaster does not show which
+  file Codex read; 006-02's AC 4 checks what it cached.
 - **A2.** The rendered skills, with their `## Packaged:` sections, load and run
   on both hosts as they do in Claude Code, so `capture` reads no plugin file at
   runtime. Never run on either host. Each slice's `capture` run checks it.

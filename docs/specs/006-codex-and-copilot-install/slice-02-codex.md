@@ -1,9 +1,10 @@
 ---
-status: DRAFT
+status: IN_PROGRESS
 dependencies: [006-01]
 last_verified:
 frame_review: true
 arch_review: true
+claimed_by: claude/trusting-blackburn-a5b423
 ---
 
 <!-- jig self-defining vocabulary (soft, forward-only): expand each acronym on
@@ -32,14 +33,19 @@ says what has been run on Codex.
 **Acceptance Criteria:**
 
 1. **The build makes the Codex package.** `scripts/build_host_packages.py`
-   writes coaster's Codex package and its marketplace file where the decision
-   record puts them. The package holds `.codex-plugin/plugin.json`, with
+   writes coaster's Codex package to `hosts/codex/plugins/coaster/` and its
+   marketplace file to `hosts/codex/.agents/plugins/marketplace.json`, as the
+   decision record lays them out. It also writes the root
+   `.agents/plugins/marketplace.json`, the remote-install pointer jig and servo
+   commit, whose local source is `./hosts/codex/plugins/coaster`. The package
+   holds `.codex-plugin/plugin.json`, with
    `name`, `version`, `description`, `interface.displayName` and
    `interface.category`, and the skills as the record lays them out for
    Codex: five, without `challenge`, each split into a short `SKILL.md` and
    the packaged files it names, with the same text as the Claude ones. The
    hat agents are handled as the record says.
-2. **The drift guard covers it.** `--check` compares the Codex package too.
+2. **The drift guard covers it.** `--check` compares the Codex package and
+   both Codex marketplace files too.
    Changing one byte of a generated Codex file makes it exit non-zero, and
    rebuilding makes it exit 0 again.
 3. **One version across hosts.** The package is a new pre-release under the
@@ -48,8 +54,12 @@ says what has been run on Codex.
    version check includes it.
 4. **Install from GitHub.** In a fresh Codex home, `codex plugin marketplace
    add` with coaster's repository at the slice's pushed ref, then `codex
-   plugin add`, succeed. `codex plugin list` shows coaster, and the installed
-   skill files are byte-identical to the built ones.
+   plugin add`, succeed, and `codex plugin list` shows coaster. The copy Codex
+   cached is the Codex package, not the Claude one, which the root
+   `.claude-plugin/marketplace.json` also names `coaster`. It holds
+   `.codex-plugin/plugin.json` at the slice's pre-release version and the
+   five split skills, has no `challenge`, and every file in it is
+   byte-identical to the built package.
 5. **The skills load.** From a separate empty folder, `codex debug
    prompt-input` lists the five skills as `coaster:<skill>`, with paths in the
    plugin cache, as 006-01 found for Codex.
@@ -66,8 +76,8 @@ says what has been run on Codex.
 8. **The docs say what runs on Codex.** `README.md` gives the Codex install
    commands, says that only `capture` has been run on Codex, and says that
    the Codex package has no `challenge` yet.
-   `docs/architecture.md` adds the Codex package and its marketplace file to
-   the module boundaries. `CONTRIBUTING.md` says the build writes more than one
+   `docs/architecture.md` adds the Codex package and its two marketplace
+   files to the module boundaries. `CONTRIBUTING.md` says the build writes more than one
    package.
 9. **Nothing private ships.** The term and path searches pass on the new
    package and everything else this slice commits, and no dossier for another
@@ -92,7 +102,7 @@ package, with its version.
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
 | 1 | 1, 2, 3 | Package and manifest as the record says; `--check` catches a one-byte change; one version everywhere | _not run_ | _not-run_ | |
-| 2 | 4, 5 | Installs from GitHub in a fresh home; five skills listed from a separate folder | _not run_ | _not-run_ | |
+| 2 | 4, 5 | Installs from GitHub in a fresh home; the cache holds the Codex package, byte-identical; five skills listed from a separate folder | _not run_ | _not-run_ | |
 | 3 | 6 | A dossier with every template heading; reads only in `capture`'s folder, each file to its end | _not run_ | _not-run_ | |
 | 4 | 7 | Julien's run recorded | _not run_ | _not-run_ | |
 | 5 | 8, 9 | Docs updated; searches clean | _not run_ | _not-run_ | |
