@@ -146,5 +146,7 @@ Every change to a package's bytes bumps a pre-release number by hand, in every
 version changes. Before `v0.1.0` that was `0.1.0-pre.N`. After it, from spec
 006, it is `0.2.0-pre.N` (Julien, 2026-12-07), since the pegboard tracks
 coaster's `main` while its entry is unpinned. release-please sets the release
-version in the same files when a release PR merges. Leave
-`.github/.release-please-manifest.json` alone: release-please owns it.
+version in the same files when a release PR merges. The build fails when the
+versions in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`
+differ. Leave `.github/.release-please-manifest.json` alone: release-please
+owns it.

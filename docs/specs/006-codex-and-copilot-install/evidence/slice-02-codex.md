@@ -3,7 +3,9 @@
 Runs on 2026-12-07 and 2026-12-08, on Codex CLI `0.174.0`, against commit
 `419a1dd` (`feat(codex): build coaster's Codex package from the same
 source`), pushed as the branch `006-02-codex-install`. The package version is
-`0.2.0-pre.1`.
+`0.2.0-pre.1`. After the reviews, the build gained three guards (AC 1 and
+AC 3). They changed no package byte, so the runs below hold for the final
+package.
 
 The raw logs are kept outside the repository, under `<runs>/006-02/`. Other
 paths below are written `<home>` for the user's home and `<scratch>` for the
@@ -41,14 +43,19 @@ Lines per file. None is over 200.
 
 - **Same text as the Claude skills.** For each of the five, `SKILL.md` with the
   replaced sentence put back, followed by its files joined as the Claude render
-  joins them, equals `hosts/claude/skills/<skill>/SKILL.md` byte for byte (a
-  throwaway check outside the repository).
+  joins them, equals the rendered Claude `SKILL.md` byte for byte. The build
+  checks this on every run, so `--check` in CI does too. In a scratch copy, a
+  build changed to drop each section's last line fails with `ERROR: codex
+  capture: the split files do not rejoin to the Claude text`
+  (`ac1-guards.log`). A skill with no `## Packaged:` section fails with an
+  `ERROR:` line, not a traceback.
 - **The line limit.** In a scratch copy of the repository, 100 lines appended
   to `templates/dossier.md` make both `--check` and the build exit 1 with
   `ERROR: codex capture/dossier-template.md: 213 lines, over 200`
   (`ac1-line-limit.log`).
-- **The build's size.** `scripts/build_host_packages.py` is 261 lines,
-  standard library only, and compiles on Python 3.9.
+- **The build's size.** `scripts/build_host_packages.py` is 268 lines,
+  standard library only, and compiles on Python 3.9. That leaves 32 lines
+  under ADR-0005's bound for 006-03's Copilot package.
 - **Hats.** None in the Codex package, as ADR-0005 says.
 
 ## AC 2: the drift guard
@@ -57,7 +64,7 @@ From `ac2-drift.log`:
 
 | Change | `--check` |
 |---|---|
-| none | exit 0, `OK: hosts/claude, hosts/codex and the root marketplace file are in sync with source.` |
+| none, the baseline | exit 0, `OK: hosts/claude, hosts/codex and the root marketplace file are in sync with source.` |
 | one byte appended to `hosts/codex/plugins/coaster/skills/capture/dossier-template.md` | exit 1, names that file |
 | after rebuilding | exit 0 |
 | one byte appended to the root `.agents/plugins/marketplace.json` | exit 1, names that file |
@@ -74,6 +81,11 @@ From `ac2-drift.log`:
   release-please's own record.
 - `.github/workflows/release.yml` checks all four files against the release
   version.
+- The build fails when the two source manifests' versions differ, so a missed
+  bump fails CI before a release. In a scratch copy, `.codex-plugin/plugin.json`
+  at `0.2.0-pre.2` with the Claude manifest at `0.2.0-pre.1` fails with
+  `ERROR: plugin.json versions differ, bump them together` and both versions
+  (`ac1-guards.log`).
 - `claude plugin validate --strict hosts/claude` and
   `claude plugin validate --strict .claude-plugin/marketplace.json` pass.
 - Codex took the pre-release version as given and cached the install under

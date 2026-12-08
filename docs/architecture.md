@@ -67,8 +67,9 @@ permission to read its own text.
 `skills/` and `templates/`, appending each skill's packaged files under
 `## Packaged:` headings from an explicit map, and renders challenge's three hat
 agents (ADR-0003). After any change to `skills/`, `templates/`, `README.md` or
-the manifest, run the script and commit the result. `--check` fails when the
-committed package is stale.
+either source manifest, run the script and commit the result. `--check` fails
+when a committed package is stale, and the build fails when the two source
+manifests' versions differ.
 
 ### Three host packages ([ADR-0005](decisions/adr-0005-three-host-packages.md))
 
@@ -85,7 +86,8 @@ before, and `hosts/codex`:
   Each section, heading kept, becomes a file beside `SKILL.md`, and `SKILL.md`
   names those files and says to read each whole before acting. Codex's model
   reads a skill with shell commands and was seen to stop at line 240 or 260,
-  so the build fails on a Codex skill file longer than 200 lines.
+  so the build fails on a Codex skill file longer than 200 lines. It also fails
+  when a skill's files do not rejoin to the Claude text.
 - The build writes two Codex marketplace files from one definition:
   `hosts/codex/.agents/plugins/marketplace.json`, with the local source
   `./plugins/coaster`, and the root `.agents/plugins/marketplace.json`, with
@@ -152,8 +154,10 @@ reads a page's first 40,000 characters word for word.
   root `.agents/plugins/marketplace.json`, both written by the build
 
 Coupling: in source, skills couple only through the dossier and by relative
-paths to `_shared/` and `templates/`. In the package those paths are replaced by
-text built into each skill, and into each of challenge's hat agents.
+paths to `_shared/` and `templates/`. In the Claude package those paths are
+replaced by text built into each skill, and into each of challenge's hat
+agents. In the Codex package the same text sits in files beside each skill's
+`SKILL.md`, which names them.
 
 ## Data model
 

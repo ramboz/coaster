@@ -134,18 +134,21 @@ def split_skill(skill: str, text: str) -> dict[str, str]:
     if lines.count(INTRO) != 1:
         raise SystemExit(f"ERROR: {skill}/SKILL.md: intro line found {lines.count(INTRO)} times, not once")
     starts = [n for n, line in enumerate(lines) if line.startswith("## Packaged: ")]
+    if not starts:
+        raise SystemExit(f"ERROR: codex {skill}: no `## Packaged:` section to split")
     ends = starts[1:] + [len(lines)]
     files = {}
     for a, b in zip(starts, ends):
         name = lines[a][len("## Packaged: "):].strip().lower().replace(" ", "-") + ".md"
         files[name] = "\n".join(lines[a:b]).rstrip("\n") + "\n"
     names = [f"`{n}`" for n in files]
-    listed = " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
     if len(names) > 1:
-        note = f"This skill's `## Packaged:` sections are in files beside this one: {listed}. Read each of them, whole, before you act."
+        note = f"This skill's `## Packaged:` sections are in files beside this one: {', '.join(names[:-1])} and {names[-1]}. Read each of them, whole, before you act."
     else:
-        note = f"This skill's `## Packaged:` section is in a file beside this one: {listed}. Read it, whole, before you act."
+        note = f"This skill's `## Packaged:` section is in a file beside this one: {names[0]}. Read it, whole, before you act."
     head = "\n".join(lines[:starts[0]]).replace(INTRO, note).rstrip("\n") + "\n"
+    if head.replace(note, INTRO) + "\n" + "\n".join(files.values()) != text:
+        raise SystemExit(f"ERROR: codex {skill}: the split files do not rejoin to the Claude text")
     files = {"SKILL.md": head, **files}
     for name, body in files.items():
         if body.count("\n") > MAX_LINES:
@@ -192,6 +195,10 @@ def render(root: Path, scratch: Path) -> None:
     found = {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
     if found != set(SKILL_FILES):
         raise SystemExit(f"ERROR: skills and map differ: {sorted(found ^ set(SKILL_FILES))}")
+    versions = {m: json.loads((root / m / "plugin.json").read_text(encoding="utf-8"))["version"]
+                for m in (".claude-plugin", ".codex-plugin")}
+    if len(set(versions.values())) != 1:
+        raise SystemExit(f"ERROR: plugin.json versions differ, bump them together: {versions}")
     render_claude(root, scratch / "claude")
     render_codex(root, scratch / "codex")
     (scratch / "market.json").write_text(marketplace("./hosts/codex/plugins/coaster"), encoding="utf-8")
