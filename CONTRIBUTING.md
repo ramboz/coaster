@@ -69,10 +69,14 @@ The `git grep` line should print nothing. `/usr/bin/python3` is macOS's
 Python 3.9, the floor CI checks; any newer `python3` misses syntax that needs
 3.10 or later.
 
-- `--check` rebuilds `hosts/claude` and fails if the committed package is
-  stale. `hosts/` is generated: edit the source, run
+- The build writes more than one package: `hosts/claude` for Claude Code and
+  `hosts/codex` for Codex CLI, plus the root `.agents/plugins/marketplace.json`
+  that Codex installs from. `--check` rebuilds them all and fails if any
+  committed file is stale, or if a Codex skill file is longer than 200 lines
+  ([ADR-0005](docs/decisions/adr-0005-three-host-packages.md)). `hosts/` and
+  that marketplace file are generated: edit the source, run
   `python3 scripts/build_host_packages.py`, and commit the result. Never edit
-  `hosts/` by hand.
+  them by hand.
 - The build stops on any skill's `scripts/` folder, since the package ships no
   code (ADR-0004). A checkout that ran the old Python helpers may still hold an
   ignored `skills/<skill>/scripts/__pycache__/`; delete that folder.
@@ -115,8 +119,9 @@ Releases are run by release-please, in
 
 1. Merge PRs to `main` as usual.
 2. On each push to `main`, release-please opens or updates a **release PR**,
-   `chore(main): release X.Y.Z`. It sets the version in both `plugin.json`
-   files, writes `CHANGELOG.md`, and updates
+   `chore(main): release X.Y.Z`. It sets the version in every `plugin.json`
+   file, the Claude and Codex manifests and their package copies, writes
+   `CHANGELOG.md`, and updates
    [`.github/.release-please-manifest.json`](.github/.release-please-manifest.json).
 3. **Merging the release PR is the release.** It tags `vX.Y.Z` and publishes a
    GitHub release. Merge it only when the release is ready: for `v0.1.0`,
@@ -136,8 +141,10 @@ version.
 
 ## Versions
 
-Until `v0.1.0`, every change to the package's bytes bumps the pre-release
-number (`0.1.0-pre.N`) in both `plugin.json` files by hand, because an
-installed plugin updates only when its version changes. From `v0.1.0` on,
-release-please owns the version: nobody edits it by hand, and installed users
-see changes when a release lands.
+Every change to a package's bytes bumps a pre-release number by hand, in every
+`plugin.json` file at once, because an installed plugin updates only when its
+version changes. Before `v0.1.0` that was `0.1.0-pre.N`. After it, from spec
+006, it is `0.2.0-pre.N` (Julien, 2026-12-07), since the pegboard tracks
+coaster's `main` while its entry is unpinned. release-please sets the release
+version in the same files when a release PR merges. Leave
+`.github/.release-please-manifest.json` alone: release-please owns it.

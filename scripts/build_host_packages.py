@@ -1,18 +1,26 @@
-"""Build coaster's committed Claude Code package, `hosts/claude`.
+"""Build coaster's committed host packages: `hosts/claude` and `hosts/codex`.
 
 Source is host-neutral Markdown: skills name packaged files by relative path.
 The installed plugin cannot read those paths without a permission grant, so
 each rendered SKILL.md carries the full text of its files under `## Packaged:`
 headings. challenge's three hats are rendered as plugin agents (ADR-0003), each
 carrying the same parts its skill does. The package ships no scripts
-(ADR-0004), so a skill with a `scripts/` folder fails the build. `--check`
-rebuilds into a scratch folder and compares it with the committed tree,
-naming each file that drifted.
+(ADR-0004), so a skill with a `scripts/` folder fails the build.
+
+The Codex package (ADR-0005) carries five skills, without challenge and its
+agents. Each is the same rendered text, split: `SKILL.md` keeps the part
+above the first `## Packaged:` heading, and each packaged section becomes a
+file beside it that the skill tells the model to read whole. The build also
+writes the Codex marketplace files, one under `hosts/codex` and the
+remote-install pointer at the repository root. `--check` rebuilds all of it
+into a scratch folder and compares it with the committed files, naming each
+file that drifted.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sys
 import tempfile
@@ -44,6 +52,9 @@ SKILL_FILES = {
     "name": ["templates/naming.md"],
     "handoff": ["templates/handoff.md"],
 }
+CODEX_SKILLS = ["capture", "scout", "frame", "name", "handoff"]  # no challenge yet
+MAX_LINES = 200
+MARKET = ".agents/plugins/marketplace.json"
 HATS = {"skeptic": "Skeptic", "rival": "Rival", "customer": "Customer"}  # agent -> heading
 FORBIDDEN = ("`templates/", "`../_shared/", "`evidence.md`", "`scripts/",
              "python3 scripts/", "allowed-tools")
@@ -108,33 +119,97 @@ def render_agent(agent: str, root: Path) -> str:
     return text
 
 
-def build(root: Path, out: Path) -> None:
-    """Render into a scratch folder, and replace `out` only on success."""
-    found = {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
-    if found != set(SKILL_FILES):
-        raise SystemExit(f"ERROR: skills and map differ: {sorted(found ^ set(SKILL_FILES))}")
+def marketplace(path: str) -> str:
+    """The Codex marketplace file; the root and hosts/codex copies differ only in `path`."""
+    data = {"name": "coaster", "interface": {"displayName": "coaster"},
+            "plugins": [{"name": "coaster", "source": {"source": "local", "path": path},
+                         "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+                         "category": "Productivity"}]}
+    return json.dumps(data, indent=2) + "\n"
+
+
+def split_skill(skill: str, text: str) -> dict[str, str]:
+    """Codex files for a rendered skill: SKILL.md plus one file per packaged section."""
+    lines = text.split("\n")
+    if lines.count(INTRO) != 1:
+        raise SystemExit(f"ERROR: {skill}/SKILL.md: intro line found {lines.count(INTRO)} times, not once")
+    starts = [n for n, line in enumerate(lines) if line.startswith("## Packaged: ")]
+    ends = starts[1:] + [len(lines)]
+    files = {}
+    for a, b in zip(starts, ends):
+        name = lines[a][len("## Packaged: "):].strip().lower().replace(" ", "-") + ".md"
+        files[name] = "\n".join(lines[a:b]).rstrip("\n") + "\n"
+    names = [f"`{n}`" for n in files]
+    listed = " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+    if len(names) > 1:
+        note = f"This skill's `## Packaged:` sections are in files beside this one: {listed}. Read each of them, whole, before you act."
+    else:
+        note = f"This skill's `## Packaged:` section is in a file beside this one: {listed}. Read it, whole, before you act."
+    head = "\n".join(lines[:starts[0]]).replace(INTRO, note).rstrip("\n") + "\n"
+    files = {"SKILL.md": head, **files}
+    for name, body in files.items():
+        if body.count("\n") > MAX_LINES:
+            raise SystemExit(f"ERROR: codex {skill}/{name}: {body.count(chr(10))} lines, over {MAX_LINES}")
+    return files
+
+
+def render_claude(root: Path, out: Path) -> None:
     for skill in SKILL_FILES:
         if (root / "skills" / skill / "scripts").exists():
             raise SystemExit(f"ERROR: {skill}: has a scripts/ folder; the package ships no code (ADR-0004)")
+    (out / ".claude-plugin").mkdir(parents=True)
+    shutil.copy(root / ".claude-plugin" / "plugin.json", out / ".claude-plugin")
+    for name in ("README.md", "LICENSE"):
+        if (root / name).is_file():
+            shutil.copy(root / name, out / name)
+    (out / "agents").mkdir()
+    for agent in HATS:
+        (out / "agents" / f"{agent}.md").write_text(render_agent(agent, root), encoding="utf-8")
+    for skill in SKILL_FILES:
+        dst = out / "skills" / skill
+        dst.mkdir(parents=True)
+        (dst / "SKILL.md").write_text(render_skill(skill, root), encoding="utf-8")
+
+
+def render_codex(root: Path, out: Path) -> None:
+    pkg = out / "plugins" / "coaster"
+    (out / ".agents" / "plugins").mkdir(parents=True)
+    (out / MARKET).write_text(marketplace("./plugins/coaster"), encoding="utf-8")
+    (pkg / ".codex-plugin").mkdir(parents=True)
+    shutil.copy(root / ".codex-plugin" / "plugin.json", pkg / ".codex-plugin")
+    for name in ("README.md", "LICENSE"):
+        if (root / name).is_file():
+            shutil.copy(root / name, pkg / name)
+    for skill in CODEX_SKILLS:
+        dst = pkg / "skills" / skill
+        dst.mkdir(parents=True)
+        for name, body in split_skill(skill, render_skill(skill, root)).items():
+            (dst / name).write_text(body, encoding="utf-8")
+
+
+def render(root: Path, scratch: Path) -> None:
+    """Render every output into `scratch`: claude/, codex/ and the root marketplace file."""
+    found = {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
+    if found != set(SKILL_FILES):
+        raise SystemExit(f"ERROR: skills and map differ: {sorted(found ^ set(SKILL_FILES))}")
+    render_claude(root, scratch / "claude")
+    render_codex(root, scratch / "codex")
+    (scratch / "market.json").write_text(marketplace("./hosts/codex/plugins/coaster"), encoding="utf-8")
+
+
+def build(root: Path) -> None:
+    """Render into a scratch folder, and replace the outputs only when all succeeded."""
     tmp = Path(tempfile.mkdtemp(prefix="coaster-build-"))
     try:
-        tmp.chmod(0o755)
-        (tmp / ".claude-plugin").mkdir()
-        shutil.copy(root / ".claude-plugin" / "plugin.json", tmp / ".claude-plugin")
-        for name in ("README.md", "LICENSE"):
-            if (root / name).is_file():
-                shutil.copy(root / name, tmp / name)
-        (tmp / "agents").mkdir()
-        for agent in HATS:
-            (tmp / "agents" / f"{agent}.md").write_text(render_agent(agent, root), encoding="utf-8")
-        for skill in SKILL_FILES:
-            dst = tmp / "skills" / skill
-            dst.mkdir(parents=True)
-            (dst / "SKILL.md").write_text(render_skill(skill, root), encoding="utf-8")
-        if out.exists():
-            shutil.rmtree(out)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(tmp), str(out))
+        render(root, tmp)
+        for host in ("claude", "codex"):
+            out = root / "hosts" / host
+            if out.exists():
+                shutil.rmtree(out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(tmp / host), str(out))
+        (root / MARKET).parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(tmp / "market.json"), str(root / MARKET))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -146,34 +221,39 @@ def _files(root: Path) -> dict[str, bytes]:
             if p.is_file() and not _skipped(p.relative_to(root))}
 
 
-def check(root: Path, out: Path) -> int:
+def check(root: Path) -> int:
     scratch = Path(tempfile.mkdtemp(prefix="coaster-drift-"))
+    drift = []
     try:
-        build(root, scratch / "claude")
-        want, have = _files(scratch / "claude"), _files(out)
-        drift = sorted(r for r in set(want) | set(have) if want.get(r) != have.get(r))
+        render(root, scratch)
+        for host in ("claude", "codex"):
+            want, have = _files(scratch / host), _files(root / "hosts" / host)
+            drift += [f"hosts/{host}/{r}" for r in sorted(set(want) | set(have))
+                      if want.get(r) != have.get(r)]
+        market = root / MARKET
+        if not market.is_file() or market.read_bytes() != (scratch / "market.json").read_bytes():
+            drift.append(MARKET)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     if not drift:
-        print("OK: hosts/claude is in sync with source.")
+        print("OK: hosts/claude, hosts/codex and the root marketplace file are in sync with source.")
         return 0
-    print("ERROR: hosts/claude is stale relative to source.")
+    print("ERROR: the host packages are stale relative to source.")
     for rel in drift:
-        print(f"  - hosts/claude/{rel}")
+        print(f"  - {rel}")
     print(f"Regenerate and commit:\n    {REGEN}")
     return 1
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="build or check hosts/claude")
+    parser = argparse.ArgumentParser(description="build or check hosts/claude and hosts/codex")
     parser.add_argument("--check", action="store_true",
-                        help="rebuild in a scratch folder and diff against hosts/claude")
+                        help="rebuild in a scratch folder and diff against the committed packages")
     ns = parser.parse_args(argv[1:])
-    out = ROOT / "hosts" / "claude"
     if ns.check:
-        return check(ROOT, out)
-    build(ROOT, out)
-    print(f"OK: built Claude package at {out}")
+        return check(ROOT)
+    build(ROOT)
+    print(f"OK: built the Claude and Codex packages under {ROOT / 'hosts'}")
     return 0
 
 

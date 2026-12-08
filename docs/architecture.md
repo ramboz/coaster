@@ -16,11 +16,14 @@
 
 ```
 coaster/
-├── .claude-plugin/    # the source manifest; the root is not a supported plugin target
+├── .claude-plugin/    # the Claude source manifest and marketplace; the root is not a supported plugin target
+├── .codex-plugin/     # the Codex source manifest
+├── .agents/plugins/   # Codex's remote-install pointer to hosts/codex, written by the build
 ├── skills/            # the six skills and _shared/ (evidence rules, lenses, hats); no code
 ├── templates/         # dossier, research brief, challenge round, naming, handoff
-├── scripts/           # build_host_packages.py renders hosts/claude from source
+├── scripts/           # build_host_packages.py renders hosts/claude and hosts/codex from source
 ├── hosts/claude/      # the generated, committed Claude Code package, with challenge's hat agents; never edit by hand
+├── hosts/codex/       # the generated, committed Codex package and its marketplace; five split skills, no challenge; never edit by hand
 ├── evals/activation/  # R-04's activation test: cases for claude plugin eval and the scripts that run them, outside the package
 ├── docs/prospects/    # one dossier folder per idea
 ├── docs/dogfood/      # what each run on its own idea taught
@@ -38,9 +41,10 @@ coaster/
   ([host parity](releases/host-parity.md)), then the claude.ai chat path.
   Locked. Julien changed the order on 2026-12-07; it was Claude chat and
   Claude Code first, then Codex and Copilot.
-- **Package manager:** none. The Claude Code package is a generated
-  `hosts/claude`, rendered by a standard-library script
-  ([ADR-0001](decisions/adr-0001-rendered-claude-package.md)).
+- **Package manager:** none. The Claude Code and Codex packages are the
+  generated `hosts/claude` and `hosts/codex`, rendered by one standard-library
+  script ([ADR-0001](decisions/adr-0001-rendered-claude-package.md),
+  [ADR-0005](decisions/adr-0005-three-host-packages.md)).
 - **Database / state:** none.
 - **Key external services:** GitHub for marketplace install; claude.ai Projects
   and Research; npm, PyPI, crates.io and GitHub for name checks, fetched with
@@ -65,6 +69,30 @@ permission to read its own text.
 agents (ADR-0003). After any change to `skills/`, `templates/`, `README.md` or
 the manifest, run the script and commit the result. `--check` fails when the
 committed package is stale.
+
+### Three host packages ([ADR-0005](decisions/adr-0005-three-host-packages.md))
+
+**Principle:** one source and one build for every host, with a change per host
+only where the host needs it.
+
+**Mechanics:** the build renders each skill once. It writes `hosts/claude` as
+before, and `hosts/codex`:
+
+- `hosts/codex/plugins/coaster/` holds a byte copy of `.codex-plugin/plugin.json`,
+  `README.md`, `LICENSE`, and five skills: `challenge` is left out, since no
+  way to run a hat inside Codex met ADR-0003's kill criteria.
+- Each Codex skill is the rendered skill split at its `## Packaged:` headings.
+  Each section, heading kept, becomes a file beside `SKILL.md`, and `SKILL.md`
+  names those files and says to read each whole before acting. Codex's model
+  reads a skill with shell commands and was seen to stop at line 240 or 260,
+  so the build fails on a Codex skill file longer than 200 lines.
+- The build writes two Codex marketplace files from one definition:
+  `hosts/codex/.agents/plugins/marketplace.json`, with the local source
+  `./plugins/coaster`, and the root `.agents/plugins/marketplace.json`, with
+  `./hosts/codex/plugins/coaster`, which `codex plugin marketplace add
+  ramboz/coaster` reads.
+- `--check` compares both packages and the root Codex marketplace file.
+- Copilot's package follows in spec 006's slice 006-03.
 
 ### The hats are plugin agents ([ADR-0003](decisions/adr-0003-hats-as-plugin-agents.md))
 
@@ -118,7 +146,10 @@ reads a page's first 40,000 characters word for word.
 - **skills:** one step of the loop each, reading and updating the dossier
 - **_shared:** the rules every skill follows
 - **templates:** the file shapes the skills write
-- **package:** the generated `hosts/claude`, built only from the source above
+- **package:** the generated `hosts/claude` and `hosts/codex`, built only from
+  the source above
+- **Codex marketplace:** `hosts/codex/.agents/plugins/marketplace.json` and the
+  root `.agents/plugins/marketplace.json`, both written by the build
 
 Coupling: in source, skills couple only through the dossier and by relative
 paths to `_shared/` and `templates/`. In the package those paths are replaced by
@@ -145,6 +176,11 @@ Claude Project.
   the version installers update on, and the `/coaster:<skill>` commands. From
   `v0.1.0`, release-please sets the version in it and in the package's copy
   ([spec 003](specs/003-commits-and-releases/spec.md))
+- **Codex plugin manifest** (artifact: `.codex-plugin/plugin.json`) — the
+  plugin name, the version Codex caches the install under, and
+  `interface.displayName` and `interface.category`. release-please sets the
+  version in it and in the package's copy, with the Claude manifests
+  ([ADR-0005](decisions/adr-0005-three-host-packages.md))
 - **Plugin agents** (artifact: `hosts/claude/agents/*.md`, rendered from
   `skills/challenge/hat-agent.md`) — `coaster:skeptic`, `coaster:rival` and
   `coaster:customer`, listed in every session that has coaster installed and
@@ -152,6 +188,9 @@ Claude Project.
 - **Marketplace manifest** (artifact: `.claude-plugin/marketplace.json`) — the
   marketplace name and the `coaster@coaster` install id, with its `git-subdir`
   source
+- **Codex marketplace manifest** (artifact: `.agents/plugins/marketplace.json`,
+  written by the build) — the same `coaster@coaster` install id on Codex, with
+  a local source in the repository
 - **Release asset** (artifact: `.github/workflows/release.yml`) —
   `coaster-claude-vX.Y.Z.zip` on each GitHub release from `v0.1.0`, the
   package as a plugin folder for `claude --plugin-dir`

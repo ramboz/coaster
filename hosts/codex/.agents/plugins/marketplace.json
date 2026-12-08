@@ -1,0 +1,20 @@
+{
+  "name": "coaster",
+  "interface": {
+    "displayName": "coaster"
+  },
+  "plugins": [
+    {
+      "name": "coaster",
+      "source": {
+        "source": "local",
+        "path": "./plugins/coaster"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
