@@ -1,5 +1,5 @@
 ---
-status: IN_PROGRESS
+status: DONE
 skill:
 use_cases: [UC-5]
 ---
@@ -170,7 +170,12 @@ comes before the build changes.
   marketplace into a cache in the user's home, outside `COPILOT_HOME`.
   coaster's root will then hold both `.github/plugin/marketplace.json` and
   `.claude-plugin/marketplace.json`, naming the same plugin, so 006-03's AC 4
-  checks which package Copilot installed.
+  checks which package Copilot installed. *006-03, 2026-12-08:* it holds on
+  Copilot `1.0.123-1`. `copilot plugin marketplace add
+  ramboz/coaster#006-03-copilot-install` read the root
+  `.github/plugin/marketplace.json`, not the `.claude-plugin` one, and
+  installed the Copilot package byte for byte (ADR-0005's C1 for Copilot). An
+  install from `main` without a ref waits on the merge.
 - **A2.** The rendered skills, with their `## Packaged:` sections, load and run
   on both hosts as they do in Claude Code, so `capture` reads no plugin file at
   runtime. Never run on either host. Each slice's `capture` run checks it.
@@ -188,7 +193,11 @@ comes before the build changes.
   content in `skill.invoked` and the content's SHA-256 in
   `skill.context_delivered_ref`, which 006-03 compares with the packaged
   file. What Copilot's 15,000-character skill prompt budget covers is not
-  known.
+  known. *006-03, 2026-12-08:* all six skills arrived whole, in Julien's home
+  and in a fresh one, on `gpt-6.1-sol` (ADR-0005's C6). The budget is shared
+  across a home's skills and cuts their descriptions in the system prompt,
+  not a skill it delivers: in Julien's home of 63 skills, four of coaster's
+  were listed by name only.
 - **A3.** A headless run in Julien's signed-in home shows what an interactive
   user gets, apart from permission prompts and agent starts, which jig found
   observable only interactively on these CLIs. 006-01 has Julien run one short
@@ -200,14 +209,21 @@ comes before the build changes.
   trust, command or write prompt, and made the same reads as the headless run.
   That held with the home's sandbox, rule and skill approvals off (A5), so it
   may not be what a new user sees. Each turn showed jig's hook-approval messages,
-  not coaster's.
+  not coaster's. *006-03, 2026-12-08:* Julien's interactive `capture` run on
+  Copilot asked once, for a personal file Julien's own instructions name, and
+  passed the dossier write without asking under Copilot's "Assisted
+  Permissions" mode. A user in the default mode is expected to be asked
+  before that write; that mode was not tried.
 - **A4.** Installing coaster into Julien's real Codex and Copilot homes for the
   model runs can be undone with each CLI's `remove` or `uninstall`. 006-01
   records the commands and checks the config afterwards. *006-01,
   2026-12-07:* it holds on Codex. On Copilot `1.0.123-1`, `copilot plugin
   uninstall` only disabled the local plugin, and `settings.json` was restored
   from a snapshot. A later install into Julien's Copilot home needs a
-  snapshot first if it is to be undone.
+  snapshot first if it is to be undone. *006-03, 2026-12-08:* the install into
+  Julien's Copilot home followed a snapshot of `settings.json` and
+  `config.json`. Copilot's clone of the marketplace sits in a cache outside
+  `COPILOT_HOME`, which an undo also clears.
 - **A5.** Julien's homes are not a new user's. They may hold jig's agents,
   earlier URL grants, trusted folders and other settings. Discovery runs in an
   isolated home, and every signed-in finding records the settings it ran
@@ -217,7 +233,11 @@ comes before the build changes.
   sandbox, rule and skill approvals off and permission requests and MCP
   elicitations on. A3's no-prompt result depends on those. jig's hooks and an
   MCP server from Julien's config were active; neither changed what `capture`
-  read or wrote.
+  read or wrote. *006-03, 2026-12-08:* the Copilot runs record theirs:
+  `gpt-6.1-sol`, which a managed setting imposes, and, interactively,
+  "Assisted Permissions". jig's hooks, an MCP server and Julien's own
+  `copilot-instructions.md` were active; only the last changed what the model
+  read, a personal file it names.
 
 ## Decomposition
 

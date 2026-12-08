@@ -124,7 +124,8 @@ The evidence for each row is in the
   then the claude.ai chat path (Julien's order, 2026-12-07; it was Claude
   chat and Claude Code first, then Codex and Copilot).
   - Deployment shape: open; the family convention is one generated package
-    per host, `hosts/claude` and, from spec 006, `hosts/codex`.
+    per host, `hosts/claude` and, from spec 006, `hosts/codex` and
+    `hosts/copilot`.
   - Package manager: none.
   - Database: none.
   - Key external services: GitHub for marketplace install; claude.ai Projects

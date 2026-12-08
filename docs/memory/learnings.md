@@ -133,3 +133,15 @@ On Codex CLI `0.174.0`, `codex plugin marketplace add owner/repo --ref <ref>` re
 ## Codex lists skill paths through a roots table
 
 On Codex CLI `0.174.0`, `codex debug prompt-input` writes each skill's path as `r<N>/<skill>/SKILL.md`, and a "Skill roots" table sets each `r<N>` to a folder. `0.133.0` wrote full paths. A check that looks for a cache path in the prompt must read the table first (slice 006-02).
+
+## Copilot pins a marketplace branch with `#`
+
+On Copilot CLI `1.0.123-1`, `copilot plugin marketplace add owner/repo#<ref>` installs from a branch: Copilot passes the ref to `git clone --branch`. Copilot clones a GitHub marketplace into `<home>/Library/Caches/copilot/marketplaces/_pinned/`, outside `COPILOT_HOME`, so a fresh `COPILOT_HOME` shares that cache, and undoing a test install means clearing the clone too (slice 006-03).
+
+## Check a Copilot skill's delivery in the session's events
+
+On Copilot CLI `1.0.123`, the `skill` tool's result is a one-line notice, so the run's output does not show what the model received. The session's `events.jsonl`, under `$COPILOT_HOME/session-state/<sessionId>/`, with the id on the last line of `--output-format json` output, does: `skill.invoked` carries the content sent, the `SKILL.md` after its frontmatter, and `skill.context_delivered_ref` carries its SHA-256 as `contentId`. The 15,000-character skill budget is shared across a home's skills and cuts descriptions in the system prompt's listing, leaving some skills to "invoke by name", not the bodies it delivers (slice 006-03).
+
+## Copilot skips a skill whose description is over 1024 characters
+
+On Copilot CLI `1.0.123-2`, a session in a home with such a skill starts with "Failed to load 1 skill", and `copilot skill list` names it. coaster's build now fails on a description over that length (slice 006-03).
