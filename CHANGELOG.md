@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.0](https://github.com/ramboz/coaster/compare/v0.2.0...v0.3.0) (2026-12-09)
+
+
+### Features
+
+* **challenge:** keep the hats on the session's model ([14604db](https://github.com/ramboz/coaster/commit/14604dbd9f091cf1d484354f969159f23224568a))
+* **challenge:** name Copilot CLI's task tool for starting the hats ([069a481](https://github.com/ramboz/coaster/commit/069a4814f7f3c2abab624032ac2d438b72c85581))
+
+
+### Documentation
+
+* **hosts:** describe coaster on Claude Code, Codex CLI and Copilot CLI ([78a81fd](https://github.com/ramboz/coaster/commit/78a81fd1489cdb54298861751ee09ca50b939a78))
+* **hosts:** say what v0.2.0 ships on each host ([ff327f3](https://github.com/ramboz/coaster/commit/ff327f38a399504288255c6e9d5b4a29b89a8c3b))
+* **specs:** apply 007-01's compliance and craft review fixes ([6e4c76b](https://github.com/ramboz/coaster/commit/6e4c76be6613cd9361ae23390e5dcf05a1be3e33))
+* **specs:** close 007-01 and spec 007 ([b20466d](https://github.com/ramboz/coaster/commit/b20466d2485119cba9270e96c4680763ea4c10e4))
+* **specs:** draft 007-01 for challenge on Copilot and the three-host docs ([0cb13a5](https://github.com/ramboz/coaster/commit/0cb13a566001623ba5298685b224c74981b2cc2d))
+* **specs:** reconcile 007-01 and record its reviews ([53e20da](https://github.com/ramboz/coaster/commit/53e20da59ad86df287389db5312b3b4fc18e390b))
+* **specs:** record 007-01's challenge rounds on Copilot and Claude Code ([d3cf9f9](https://github.com/ramboz/coaster/commit/d3cf9f9b3d934b797264176909d225e210723844))
+* **specs:** record 007-01's rebase, Julien's run and the last round ([3158693](https://github.com/ramboz/coaster/commit/315869323a252bba23ec29fa9f73674246027824))
+* **specs:** reserve 007-challenge-on-copilot ([828d8ec](https://github.com/ramboz/coaster/commit/828d8ec480763d5aaec47b1e7d8dab84fc95f7b6))
+
 ## [0.2.0](https://github.com/ramboz/coaster/compare/v0.1.0...v0.2.0) (2026-12-08)
 
 
