@@ -49,7 +49,9 @@ Then start a dossier with `/coaster:capture`, or ask Copilot to use coaster's
 its three hats as Copilot agents.
 
 **Status:** released for Claude Code since `v0.1.0`, and for Codex CLI and
-Copilot CLI since `v0.2.0`. coaster has run twice on its own idea: the
+Copilot CLI since `v0.2.0`. On Codex, `challenge` waits for a later release,
+and `scout`, `frame`, `name` and `handoff` have not been run on Codex or
+Copilot yet. coaster has run twice on its own idea: the
 [field-research dossier](https://github.com/ramboz/coaster/blob/main/docs/prospects/field-research/dossier.md),
 now superseded, then the
 [coaster dossier](https://github.com/ramboz/coaster/blob/main/docs/prospects/coaster/dossier.md),
@@ -60,7 +62,7 @@ to jig and shaper is written, and the first release was built from it.
 
 ## Where it works
 
-- **Claude Code:** the supported path. Install it as above. An installed
+- **Claude Code:** where the whole loop has been run. Install it as above. An installed
   research or grilling skill is used when scout or challenge needs depth.
 - **Codex CLI:** installs as above. The Codex package holds five skills,
   without `challenge`: Codex cannot yet run a plugin's agent with only the

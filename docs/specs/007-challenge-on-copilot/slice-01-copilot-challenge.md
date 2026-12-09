@@ -26,7 +26,7 @@ every live doc says what runs on Claude Code, Codex CLI and Copilot CLI.
 - Julien agrees to the model runs on their Copilot account and one headless
   Claude Code run, and to installing the changed package in their Copilot
   home from a local marketplace, moved back to `main` afterwards. *Agreed
-  2026-12-09: Julien chose the local marketplace over pushing a branch,
+  2026-12-08: Julien chose the local marketplace over pushing a branch,
   since 006 already ran the install from GitHub.*
 
 **Acceptance Criteria:**
@@ -177,7 +177,7 @@ The original spec is preserved above. Implementation notes:
    probe agent from its calls and system prompt, and records the `--agent`
    set; A4 and A5 cover the models tried and the `--agent` extras. The
    shared text ships to Claude Code too, so AC 4 runs a Claude Code round.
-2. **A local marketplace, not a pushed branch** (Julien, 2026-12-09): 006
+2. **A local marketplace, not a pushed branch** (Julien, 2026-12-08): 006
    already ran the install from GitHub, so every Copilot run in this slice
    loads the package from the worktree.
 3. **"Round number" joined the prompt's leave-out list.** The Sonnet
@@ -194,9 +194,13 @@ The original spec is preserved above. Implementation notes:
    what `v0.2.0` shipped.
 5. **"Pass no model of your own" joined the hats route** (Julien,
    2026-12-08). In AC 5's run the model passed `model: claude-opus-5.5` to
-   each hat. A headless round never passes one, so the fix is shown only not
-   to break anything (`ff327f3`'s round); an interactive run would show it
-   works.
+   each hat. This fired ADR-0005's kill criterion "a Copilot hat … runs on
+   another model"; the spec's "ADR-0005's checks" gives the disposition. A
+   headless round never passes a model, so the fix is shown only not to
+   break anything (`ff327f3`'s round), and an inbox item asks the next
+   interactive Copilot run to check it. AC 4's Claude Code round ran on
+   `cb171e8`, before this sentence, so the final route's last sentence has
+   not been run on Claude Code; DoR consent covered one Claude Code run.
 6. **AC 5's run was in the worktree, not outside the repository.** Its
    placeholder dossier and round were moved to the scratch folder and are not
    committed. The unasked git commands are why
@@ -215,6 +219,15 @@ The original spec is preserved above. Implementation notes:
    Code's commands, since the workflow fix came after the release, and its
    README says `challenge` cannot start its hats on Copilot. The next release
    carries both fixes; editing `v0.2.0`'s note by hand is Julien's call.
+9. **The run tools outside the repository are weaker than the evidence.**
+   `analyze.py` flags a hat path only under `installed-plugins` or
+   `.copilot`, which no hat path in this slice's setup could reach, and
+   `round_check.py` checks that each reply line is in the round, not that the
+   section is in one piece. The evidence's claims rest on separate checks of
+   every hat path against its run folder, and the craft review confirmed
+   them against the events. Fix both before reusing them.
+10. **Dates** in this slice and spec are Julien's local dates; the evidence's
+    clock times are UTC.
 
 ### Reconciliation sweep
 

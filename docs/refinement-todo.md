@@ -59,9 +59,9 @@
 ### Decision: Codex's `challenge` route
 **Deferred:** Codex loads no agent from a plugin, and an agent the user installs is restricted only by `sandbox_mode`, which let 006-01's probe agent run shell commands. So [ADR-0005](decisions/adr-0005-three-host-packages.md) leaves `challenge` out of the Codex package. It can return with the paste-in prompts as its route there, under the host-parity release's variable-scope rule, or wait for a later release.
 **Resolution trigger:** Codex gains a tool list for agents or loads plugins' agents, or Julien picks the paste-in prompts as Codex's route.
-**Scope 3, 2026-12-09:** [spec 007](specs/007-challenge-on-copilot/spec.md) took the variable-scope cut for Codex: its `challenge` waits for a later release, and the README says so. The first trigger, scope 3 being specified, is spent.
+**Scope 3, 2026-12-08:** [spec 007](specs/007-challenge-on-copilot/spec.md) took the variable-scope cut for Codex: its `challenge` waits for a later release, and the README says so. That met the entry's earlier trigger, "Scope 3 of the host-parity release is specified", which the trigger above replaces. When `challenge` returns on Codex, the release workflow's install note, which says Codex has no `challenge` yet, changes with it.
 
-### ~~Decision: Copilot hats in parallel~~ — RESOLVED 2026-12-09
+### ~~Decision: Copilot hats in parallel~~ — RESOLVED 2026-12-08
 ~~**Deferred:** 006-01 started one Copilot plugin agent, synchronously, with `task`. Whether `challenge` can start the three hats at once on Copilot, as on Claude Code, is untested (ADR-0005's open questions).~~
 **Resolution trigger:** Scope 3's first `challenge` run on Copilot.
 **Resolved by:** [spec 007](specs/007-challenge-on-copilot/spec.md). In every `challenge` run on Copilot, on `gpt-6.1-sol` and on `claude-sonnet-5.5`, the model started the three hats with `task` in one turn, and they ran at the same time.

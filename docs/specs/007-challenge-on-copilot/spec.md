@@ -27,7 +27,10 @@ installed package, names Copilot in `challenge`'s own text, and brings every
 live doc and Markdown file in line with three hosts. The release and the
 pegboard listing follow it.
 
-### Current state (verified 2026-12-09)
+### Current state (verified 2026-12-08)
+
+Dates in this spec are Julien's local dates. The evidence gives clock times
+in UTC, which put the evening runs on 2026-12-09.
 
 - `main` is at `a4dbb2f`, with every package at `0.2.0-pre.3`. The Codex
   package has five skills and no `challenge`
@@ -38,7 +41,7 @@ pegboard listing follow it.
   Claude Code, and paste-in prompts in a chat project. ADR-0005 expected that
   Copilot's model would start the hats with `task` only after scope 3 reworded
   that text.
-- An exploration on 2026-12-09, on Copilot `1.0.124-1` and `1.0.124-2`, in a
+- An exploration on 2026-12-08, on Copilot `1.0.124-1` and `1.0.124-2`, in a
   fresh `COPILOT_HOME` with coaster installed from `main`
   (`<runs>/copilot-challenge/`). A managed setting on Julien's account makes
   `gpt-6.1-sol` the default model; `--model` overrides it.
@@ -133,6 +136,39 @@ result the run confirms.
 | Entry in `docs/refinement-todo.md` | What happens |
 |---|---|
 | Copilot hats in parallel | Resolved by the exploration: the model started all three in one turn, and they ran at the same time. |
-| Codex's `challenge` route | Stays deferred, under the release plan's variable-scope rule, with a later release as its trigger. |
+| Codex's `challenge` route | Stays deferred, under the release plan's variable-scope rule. Its trigger becomes Codex gaining a tool list for agents or loading plugins' agents, or Julien picking the paste-in prompts. |
 | What Copilot's "always" URL answer saves | Stays open: scope 2 is assumed, so no interactive `scout` run on Copilot is planned. |
 | The build's line bound | Not reached: this spec does not change the build. |
+
+## ADR-0005's checks
+
+[ADR-0005](../../decisions/adr-0005-three-host-packages.md) is accepted and
+append-only, so its Copilot checks from this spec are recorded here, as spec
+006 recorded its own.
+
+- **C2** (a Copilot hat is listed as `coaster:<hat>`, has the tools on its
+  `tools:` list and runs on the session's model): the listing and the tools
+  hold for the hats `challenge` starts with `task`. The model held in every
+  headless run, and failed in Julien's interactive run (slice AC 5), where
+  the parent passed `model: claude-opus-5.5` to each `task` call. Started
+  with `copilot --agent`, which coaster never does, a hat gets two more
+  tools (A5).
+- **Kill criterion: a Copilot hat makes a shell or write call, reads the
+  plugin's folder, or runs on another model.** No hat made a shell or write
+  call or read the plugin's folder in any run. "Runs on another model" fired
+  in AC 5. Disposition (Julien, 2026-12-08): `challenge` now says to pass no
+  model (`14604db`), and the hats stay Copilot plugin agents, since the cause
+  was the parent's argument, not the agent files or the package. The fix is
+  shown only on a headless round, where no model was passed before it
+  either, so `docs/inbox.md` asks the next interactive Copilot run to check
+  `modelSelectionSource`.
+- **Kill criterion: a hat calls a tool outside its list, or a check run shows
+  no call to `web_search` or `web_fetch`.** No hat called a tool outside its
+  list (`rg` is `grep`'s name on `gpt-6.1-sol`). The check run, AC 3's probe
+  agent, called both web tools. The rounds' hats searched when they chose to
+  (A2).
+- **Kill criterion: Copilot does not load the agents.** It loaded them in
+  every run.
+- **Open questions.** The three hats start in parallel on Copilot. Codex's
+  `challenge` waits for a later release.
+

@@ -47,9 +47,10 @@ instead of shipping its own. Its value is the breadth of the workflow, not the
 depth of any one step, the same way jig provides the floor and lets you bring
 your own depth.
 
-It ships as six reusable instruction files for Claude (skills), usable in a
-chat Project or in Claude Code, plus one plain-Markdown dossier per idea.
-Nothing to host.
+It ships as six reusable instruction files (skills), packaged for Claude Code
+and Copilot CLI, five of them for Codex CLI so far, and written to work in a
+Claude chat Project too, plus one plain-Markdown dossier per idea. Nothing to
+host.
 
 The loop:
 

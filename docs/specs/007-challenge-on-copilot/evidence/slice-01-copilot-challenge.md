@@ -11,8 +11,9 @@ the install from GitHub.
 `616348b` at 01:32 UTC, before the slice's package change. So the slice's
 commits were rebased onto `616348b` after Julien's run, and the package
 version became `0.3.0-pre.1` in place of `0.2.0-pre.4` (Julien, 2026-12-08).
-The tested `cb171e8` became `069a481`, which differs from it only in the five
-versions. Julien's run then added one line to `challenge` (AC 5), in
+The tested `cb171e8` became `069a481`, whose package differs from it only in
+the five versions (the tree also carries `v0.2.0`'s changelog and
+release-please manifest). Julien's run then added one line to `challenge` (AC 5), in
 `14604db`, and the rebuilt `README.md` copies came in `ff327f3`. One more
 headless round ran on `ff327f3` (AC 2).
 
@@ -43,7 +44,11 @@ exploration run added "This is round 2." to each prompt.
   `SKILL.md` (Claude and Copilot), `README.md` and the five versions. `diff -r hosts/claude/skills
   hosts/copilot/.github/skills` is clean.
 - `python3 scripts/build_host_packages.py --check` exits 0, and `claude plugin
-  validate --strict hosts/claude` passes. The build is still 297 lines.
+  validate --strict hosts/claude` passes, on `cb171e8` and again on the
+  slice's final commit. The build is still 297 lines. After the `ff327f3`
+  round, the reviews' fixes changed `README.md`, which every package copies;
+  `0.3.0-pre.1` was never published, so it carries them without a new
+  version.
 
 ## AC 2: a round on Copilot, headless
 
@@ -70,11 +75,14 @@ three hats. Today is 2026-12-09." Flags: `--allow-all-urls`, plus `run.sh`'s
 | Hat sections whole | every line of each reply, from its `## ` heading on, is in the round file (16, 18, 20 lines) | the rival's and the customer's whole (26, 21 lines). In the skeptic's 22, the parent moved one word: "I read the first part of the v7.0.0 notes only" became "I read only the first part of the v7.0.0 notes". Nothing was cut |
 
 Neither run asked a URL or tool question that reached the user. Each parent
-tried one shell command later, after the round was written: the default
-run's a `python3 -` heredoc that read the round and the dossier, Sonnet's a
-`sed` loop over dossier lines. Both were denied, since `--no-ask-user` leaves
-no one to ask, and both runs went on with the file tools. Neither came from a
-hat.
+also used the shell. Listing commands ran: `git --no-pager status --short`
+in the default run, and in Sonnet's an `ls -R` and `head` on the dossier
+folder and a `grep` for its headings. After the round was written, each
+parent tried one command that needed an approval: the default run's
+`python3 -` heredoc, which read the round and the dossier, and Sonnet's `sed`
+loop over dossier lines. Both were denied, since `--no-ask-user` leaves no
+one to ask, and both runs went on with the file tools. None of these came
+from a hat.
 
 **On `ff327f3`, `0.3.0-pre.1`** (`pre1.*`, `pre1-install.log`), after the
 rebase and AC 5's fix, one more round on the default model, in a fresh home
@@ -85,8 +93,8 @@ prompts, its body whole in its system message, and no `sql` or skills
 section there. The hats made 41 `view` calls, all in the run folder, and the
 rival made 2 `web_search` calls. `round-2.md`'s headings match the
 template's, and every line of each hat's section (18, 21 and 20 lines) is in
-it. The parent's one shell command, a `python3 -` heredoc after the round was
-written, was denied as before.
+it. The parent ran `git --no-pager status --short`, and its `python3 -`
+heredoc after the round was written was denied as before.
 
 In the `pre.4` round on `gpt-6.1-sol`, as in the exploration, the hats
 called no web tool; the hats' rules allow web search and do not require it
@@ -166,7 +174,10 @@ Claude profile's `projects/` folder, in the run's session folder, at
 Julien ran coaster interactively in Copilot CLI `1.0.124-2`, in their own
 signed-in home, at 02:13 to 02:18 UTC. Their home loaded coaster
 `0.2.0-pre.4` live from this worktree (`julien-switch-to-local.log`), and
-they ran it from the worktree itself. The session's events are kept as
+they ran it from the worktree itself. The package files were those of
+`cb171e8`: the worktree's one later commit, `9029fb0`, changed only the
+evidence, and its uncommitted `README.md` edit was not yet copied into the
+packages. During the run, the merge below left that live tree mid-merge. The session's events are kept as
 `julien-run.events.jsonl`; `julien-run.round-check.txt` is `round_check.py`'s
 report on it.
 
@@ -210,9 +221,39 @@ report on it.
   no headless run passed a model; AC 2's round on `ff327f3` shows the line
   breaks nothing.
 
-## AC 6 and AC 7
+## AC 6: the docs say what runs where
 
-_Filled at the slice's end._
+- `README.md`: the Codex and Copilot sections, the status line, "Where it
+  works", "What's inside" and "Not done yet" say that Copilot runs
+  `challenge` with its hats, that Codex has five skills and no `challenge`
+  in this release, and that `scout`, `frame`, `name` and `handoff` have not
+  been run on Codex or Copilot. Claude Code is "where the whole loop has
+  been run", not "the supported path".
+- `PITCH.md`, `CLAUDE.md`'s project line and `docs/product-vision.md` name
+  the three hosts, and Codex's five skills where they count skills.
+- `docs/architecture.md`: Copilot's `task` route for the hats, the
+  `--agent` extras, and the `model` argument.
+- `docs/releases/host-parity.md`: dated notes for scope 1, Julien's scope 2
+  call, `v0.2.0` and scope 3. The plan's status is left for Julien.
+- `docs/refinement-todo.md`: "Copilot hats in parallel" resolved; "Codex's
+  `challenge` route" has its new trigger and notes the release note.
+- `.github/workflows/release.yml`: the install note gives each host's
+  commands; its `docs/inbox.md` item is closed. A bash syntax check of the
+  step's script passes, and the rendered note reads as intended. `v0.2.0`'s
+  own note, published before this change, keeps Claude Code's commands only
+  (deviation 8).
+- Spec 007's evidence names the model of every run.
+- A search of the live docs for "Claude Code plugin", "for Claude Code",
+  "only `capture` has been run" and "cannot start its hats" finds none of
+  those claims left.
+
+## AC 7: nothing private ships
+
+The path, name and term searches run on `git diff origin/main..HEAD` and
+on the slice's files before each commit; the slice's close-out records the
+final run. No dossier from the runs is committed: AC 5's placeholder dossier
+was moved to `<scratch>/r21/julien-placeholder/`, and the rounds' copies of
+coaster's dossier stayed in their scratch run folders.
 
 ## What stays in Julien's Copilot home
 
@@ -232,4 +273,7 @@ to `<scratch>/r21/julien-before-main/` first: `plugin uninstall
 coaster@coaster`, then `marketplace remove coaster`, which hung and was
 interrupted, then, retried, `marketplace remove coaster`, `marketplace add
 ramboz/coaster` and `plugin install coaster@coaster`. It reports coaster
-`v0.2.0`, with the marketplace clone at `616348b`, `main`'s tip.
+`v0.2.0`, enabled, with the marketplace clone at `616348b`, `main`'s tip.
+Against the snapshot taken before the local install, `settings.json` is
+unchanged, and `config.json` differs only in coaster's own entry: its
+version (`0.2.0-pre.3` to `0.2.0`), its `source_sha` and its install time.
