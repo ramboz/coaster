@@ -165,10 +165,10 @@ Claude profile's `projects/` folder, in the run's session folder, at
   after it; those lines are the harness's, not the hat's.
 - The result: success in 21 turns, $2.80. The parent's listing commands ran:
   `find docs -type f | sort` before the hats, and a `grep` over the dossier
-  after. Claude Code refused four of its shell commands after the round was
-  written: a `find` with an
-  unquoted glob, a `find` in the Claude profile's `projects/` folder for the
-  hats' transcripts, a `cd` before a `git` command, and a `python3 -I -`
+  folder's `handoff.md` after. Claude Code refused four of its shell
+  commands after the round was written: a `find` with an unquoted glob, a
+  `find` in the Claude profile's `projects/` folder for the hats'
+  transcripts, a `cd` before a `git` command, and a `python3 -I -`
   heredoc. The parent finished with the file tools.
 
 ## AC 5: Julien's run
