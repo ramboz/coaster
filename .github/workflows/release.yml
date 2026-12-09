@@ -108,11 +108,26 @@ jobs:
 
           ## Install
 
-          coaster's marketplace installs the current coaster from \`main\`:
+          coaster's marketplace installs the current coaster from \`main\`.
+          In Claude Code:
 
           \`\`\`
           claude plugin marketplace add ramboz/coaster
           claude plugin install coaster@coaster
+          \`\`\`
+
+          In Codex CLI, where coaster has five skills and no \`challenge\` yet:
+
+          \`\`\`
+          codex plugin marketplace add ramboz/coaster
+          codex plugin add coaster@coaster
+          \`\`\`
+
+          In Copilot CLI:
+
+          \`\`\`
+          copilot plugin marketplace add ramboz/coaster
+          copilot plugin install coaster@coaster
           \`\`\`
 
           \`coaster-claude-v${VERSION}.zip\` is this release's package as a
