@@ -163,8 +163,10 @@ Claude profile's `projects/` folder, in the run's session folder, at
   each hat's section, from its `## ` heading on, is in it. Claude Code now
   wraps each reply in a hand-back note and adds the agent's id and usage
   after it; those lines are the harness's, not the hat's.
-- The result: success in 21 turns, $2.80. Claude Code refused four of the
-  parent's shell commands after the round was written: a `find` with an
+- The result: success in 21 turns, $2.80. The parent's listing commands ran:
+  `find docs -type f | sort` before the hats, and a `grep` over the dossier
+  after. Claude Code refused four of its shell commands after the round was
+  written: a `find` with an
   unquoted glob, a `find` in the Claude profile's `projects/` folder for the
   hats' transcripts, a `cd` before a `git` command, and a `python3 -I -`
   heredoc. The parent finished with the file tools.
@@ -249,9 +251,12 @@ report on it.
 
 ## AC 7: nothing private ships
 
-The path, name and term searches run on `git diff origin/main..HEAD` and
-on the slice's files before each commit; the slice's close-out records the
-final run. No dossier from the runs is committed: AC 5's placeholder dossier
+The path, name and term searches ran on the slice's changes before each
+commit. The final run, at reconciliation, covered `git diff origin/main`
+(committed and uncommitted), `git log -p origin/main..HEAD` and `git grep`
+over the tree: no home or scratch path, no use of the owner's name outside
+the allowed repository, author and manifest lines, none of the private
+names or terms the searches list, and not the placeholder idea's name. No dossier from the runs is committed: AC 5's placeholder dossier
 was moved to `<scratch>/r21/julien-placeholder/`, and the rounds' copies of
 coaster's dossier stayed in their scratch run folders.
 

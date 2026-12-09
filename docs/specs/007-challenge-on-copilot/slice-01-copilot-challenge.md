@@ -1,5 +1,5 @@
 ---
-status: IN_PROGRESS
+status: REVIEWED
 dependencies: [006-03]
 last_verified:
 frame_review: true
@@ -133,8 +133,8 @@ round ran.
 | 2 | 2 | A Copilot round from three parallel `task` calls, minimal prompts, whole system prompts, read-only hats, template headings, sections whole | Default model `gpt-6.1-sol`: three `task` calls in one turn, four-line prompts, bodies whole, 45 `view` calls in the run folder and nothing else, headings match, every reply line in the round; no web call. Sonnet: the same with background `task`s, four-item prompts, 21 web calls, one word moved in one skeptic line | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-2-a-round-on-copilot-headless) |
 | 3 | 3 | A `task`-started agent with the hats' tools line calls both web tools and has no `sql`, `skill`, shell or write tool; the `--agent` tool set recorded | The probe agent: five tools, both web calls succeed, no other call, no `sql`, skills or shell section in its system prompt. `--agent`: seven tools, with `skill` and `sql` | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-3-the-hats-tools-on-the-path-challenge-uses) |
 | 4 | 4 | A Claude Code round from three subagents in one message | Three `Agent` calls in one message, four-line prompts, bodies whole, read and web calls only, inside the run folder; headings match; every reply line in the round | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-4-a-round-in-claude-code-headless) |
-| 5 | 5 | Julien's run recorded | Copilot `1.0.124-2`, signed-in home, `gpt-6.1-sol`, `pre.4` live from the worktree: three `task` calls in one turn, four-line prompts, bodies whole, `view` and `glob` only, headings match, sections whole. The model passed `model: claude-opus-5.5` to each hat (now forbidden by the route), and ran an unasked `git fetch` and `git merge origin/main`, both approved | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-5-juliens-run) |
-| 6 | 6, 7 | Docs updated; searches clean | _not-run_ | _not-run_ | |
+| 5 | 5 | Julien's run recorded | ADR-0005's model kill criterion fired here; the spec's "ADR-0005's checks" gives Julien's disposition. Copilot `1.0.124-2`, signed-in home, `gpt-6.1-sol`, `pre.4` live from the worktree: three `task` calls in one turn, four-line prompts, bodies whole, `view` and `glob` only, headings match, sections whole. The model passed `model: claude-opus-5.5` to each hat (now forbidden by the route), and ran an unasked `git fetch` and `git merge origin/main`, both approved | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-5-juliens-run) |
+| 6 | 6, 7 | Docs updated; searches clean | README, PITCH, `CLAUDE.md`, vision, architecture, release plan, refinement-todo, inbox, learnings and the release note updated; the path, name and term searches find nothing on `git diff origin/main`, `git log -p origin/main..HEAD` or the tree; no run dossier committed | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-6-the-docs-say-what-runs-where), [evidence](evidence/slice-01-copilot-challenge.md#ac-7-nothing-private-ships) |
 
 **DoD:**
 - [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
@@ -143,7 +143,7 @@ round ran.
 - [ ] The term and path searches pass on everything this slice commits.
 - [ ] Reviewed by `reviewer` subagent. Reviewer prompt built by
       `review.py`.
-- [ ] Implementation review passed.
+- [x] Implementation review passed.
 - [ ] Deviation log produced under this slice heading.
 - [ ] Reconciliation sweep produced under this slice heading.
 - [ ] Reconciliation review passed.
@@ -228,17 +228,30 @@ The original spec is preserved above. Implementation notes:
    them against the events. Fix both before reusing them.
 10. **Dates** in this slice and spec are Julien's local dates; the evidence's
     clock times are UTC.
+11. **`0.3.0-pre.1` absorbed later package bytes without a new version.**
+    The review fixes changed `README.md` after the `ff327f3` round, and every
+    package copies it. `CONTRIBUTING.md` bumps the pre-release on every
+    package-byte change so that installs update, but `0.3.0-pre.1` was never
+    published: every install of it was a scratch home or Julien's, loading
+    live from the worktree, and Julien's is back on `v0.2.0`. The first push
+    publishes it with these bytes.
+12. **ADR-0005's open questions** are struck with a dated pointer to the
+    spec's "ADR-0005's checks", as `docs/conventions.md` allows for an
+    accepted record.
 
 ### Reconciliation sweep
 
 | Artifact | Disposition | Rationale |
 |----------|-------------|-----------|
-| `README.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/specs/README.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/product-vision.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/architecture.md` | _TBD_ | _Filled at reconciliation._ |
-| Primer surfaces: `CLAUDE.md` / `AGENTS.md` / scaffold templates | _TBD_ | _Filled at reconciliation._ |
-| `docs/inbox.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/refinement-todo.md` | _TBD_ | _Filled at reconciliation._ |
-| `docs/memory/**` | _TBD_ | _Filled at reconciliation._ |
-| `docs/decisions/README.md` / ADR index | _TBD_ | _Filled at reconciliation._ |
+| `README.md` | `updated` | Per-host install notes, status line, "Where it works", "What's inside" and "Not done yet" say what runs on each host and what `v0.2.0` shipped; rebuilt into the three packages. |
+| `docs/specs/README.md` | `updated` | Regenerated by `workflow.py status-board`; regenerated again at close-out. |
+| `docs/product-vision.md` | `updated` | The "Later: Codex and Copilot" phase gained a dated note: both shipped in `v0.2.0`, Codex with five skills. |
+| `docs/architecture.md` | `updated` | The hats section: Copilot's `task` route, the `--agent` extras (`skill`, `sql`) and the `model` argument; the leftover "Copilot hats use too" wording moved out of the Claude mechanics. |
+| Primer surfaces: `CLAUDE.md` / `AGENTS.md` / scaffold templates | `updated` | `CLAUDE.md`'s project line names the hosts and Codex's five skills. No `AGENTS.md`. No Active-specs entry for 007 to compress. |
+| `docs/inbox.md` | `updated` | The release-note item closed; a new item asks the next interactive Copilot run to check "Pass no model of your own". |
+| `docs/refinement-todo.md` | `updated` | "Copilot hats in parallel" resolved; "Codex's `challenge` route" given its new triggers and the release note's line; "What Copilot's always URL answer saves" notes scope 2 was assumed; "The build's line bound" untouched in substance, since the build did not change. |
+| `docs/memory/**` | `updated` | Three learnings: how a Copilot agent is started decides its tools; `task`'s `model` argument; run interactive checks outside a working checkout. |
+| `docs/decisions/README.md` / ADR index | `updated` | ADR-0005's two open questions struck with a dated pointer to the spec's "ADR-0005's checks", which records C2 and the Copilot kill criteria; `adr.py check-index` is clean, since the Context summaries did not change. |
+| `PITCH.md`, `CONTRIBUTING.md`, `docs/releases/host-parity.md`, `.github/workflows/release.yml` | `updated` | PITCH names the hosts; CONTRIBUTING records `0.3.0-pre.N`; the release plan gets dated notes for scopes 1 to 3 and `v0.2.0`, its status left for Julien; the release note's install commands cover all three hosts. |
+| `skills/challenge/SKILL.md` and the packages | `updated` | The hats route names Copilot's `task`, and leaves out a round number and a model; the Claude and Copilot packages carry it; all five manifests at `0.3.0-pre.1`. |
+| `v0.2.0`'s published release note and README | `deferred` | Published before this slice's fixes; the next release carries them. Editing `v0.2.0`'s note by hand is Julien's call (deviation 8). |

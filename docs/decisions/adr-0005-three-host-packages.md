@@ -150,5 +150,5 @@ Option A.
 
 ## Open questions
 
-- Whether `challenge` can start the three Copilot hats in parallel, as it does on Claude Code. The probe started one, synchronously.
-- Whether Codex's `challenge` returns in this release with the paste-in prompts as its route there, or waits. This is scope 3's call, under the release plan's variable-scope rule.
+- ~~Whether `challenge` can start the three Copilot hats in parallel, as it does on Claude Code. The probe started one, synchronously.~~ *Answered 2026-12-08 by [spec 007](../specs/007-challenge-on-copilot/spec.md#adr-0005s-checks): it can, and every run did. Spec 007 also records C2 and the kill criteria for Copilot's hats, including the model criterion that fired once.*
+- ~~Whether Codex's `challenge` returns in this release with the paste-in prompts as its route there, or waits. This is scope 3's call, under the release plan's variable-scope rule.~~ *Answered 2026-12-08 by [spec 007](../specs/007-challenge-on-copilot/spec.md#adr-0005s-checks): it waits for a later release.*
