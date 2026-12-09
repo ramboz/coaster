@@ -30,6 +30,7 @@
 | [006-codex-and-copilot-install](006-codex-and-copilot-install/spec.md) | 🔬 006-01 — probe agents and web tools on both CLIs | **DONE** |  |
 | [006-codex-and-copilot-install](006-codex-and-copilot-install/spec.md) | 006-02 — install and capture on Codex CLI | **DONE** |  |
 | [006-codex-and-copilot-install](006-codex-and-copilot-install/spec.md) | 006-03 — install and capture on Copilot CLI | **DONE** |  |
+| [007-challenge-on-copilot](007-challenge-on-copilot/spec.md) | 007-01 — `challenge` on Copilot CLI, and the docs for three hosts | DRAFT |  |
 
 ## Richer-skill selection audit (spec 096-05)
 

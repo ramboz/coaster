@@ -1,0 +1,181 @@
+---
+status: IN_PROGRESS
+dependencies: [006-03]
+last_verified:
+frame_review: true
+claimed_by: claude/trusting-blackburn-a5b423
+---
+
+<!-- jig self-defining vocabulary (soft, forward-only): expand each acronym on
+     first use and link the term to docs/memory/glossary.md (or jig's lexicon).
+     See docs/workflow.md "Self-defining vocabulary". -->
+
+<!-- jig grounding (spec 064-02 / ADR-0020): ground factual claims about
+     runnable surfaces by probe first (run it / read source) or a citation,
+     else mark them as assumptions in the spec's `## Assumptions` section —
+     never assert an unverified claim as fact. -->
+
+## Slice 007-01 — `challenge` on Copilot CLI, and the docs for three hosts
+
+**Goal:** A Copilot CLI user asks coaster for a challenge round and gets one
+from the three hats, run as Copilot agents from the installed package, and
+every live doc says what runs on Claude Code, Codex CLI and Copilot CLI.
+
+**DoR:**
+- 006-03 is DONE, so the Copilot package ships `challenge` and its hats.
+- Julien agrees to the model runs on their Copilot account and one headless
+  Claude Code run, and to installing the changed package in their Copilot
+  home from a local marketplace, moved back to `main` afterwards. *Agreed
+  2026-12-09: Julien chose the local marketplace over pushing a branch,
+  since 006 already ran the install from GitHub.*
+
+**Acceptance Criteria:**
+
+1. **`challenge` names Copilot.** The hats route in `skills/challenge/SKILL.md`
+   covers Copilot CLI: the model starts the three hats with Copilot's `task`
+   tool, as `coaster:skeptic`, `coaster:rival` and `coaster:customer`, all in
+   one turn, each with the same four-item prompt as in Claude Code. The Claude
+   Code route keeps its meaning. Every host's manifest reads the same new
+   pre-release, `--check` passes, and the Claude package passes `claude plugin
+   validate --strict`.
+2. **A round on Copilot, headless.** In a fresh `COPILOT_HOME` with the changed
+   package installed from the worktree as a local marketplace, on the
+   default model,
+   `challenge` on a copy of coaster's own dossier writes the next
+   `challenge/round-N.md`. Its events log shows:
+   - three `task` calls in one turn, naming the three agents, each prompt
+     holding only the hat's name, the dossier path, the earlier rounds' paths
+     and the date;
+   - each hat on the session's model, with its agent file's body whole in its
+     system prompt;
+   - each hat calling only tools on its list, none in the plugin's folder or
+     the Copilot home, and no shell or write call;
+   - a round file whose headings match `templates/challenge-round.md`, and
+     whose section for each hat holds every line of that hat's reply section.
+
+   The run records the model, and whether any hat searched the web, without
+   requiring it. The same round runs once more with `--model
+   claude-sonnet-5.5`, recording the same points; an extra item in a prompt
+   is recorded, not failed, since the exploration saw one there.
+3. **The hats' tools, on the path `challenge` uses.** An agent with the hats'
+   exact `tools:` line, started with `task` from a skill, calls `web_search`
+   and `web_fetch` with success, makes no other call, and has no `sql`,
+   `skill`, shell or write tool by its own list and by its system prompt
+   (ADR-0005's check run). The coaster hats cannot be started for a check
+   outside a round, so a throwaway probe plugin carries the agent; the
+   exploration's probe counts, since this slice does not change the agent
+   files. The tools a hat gets when started with `copilot --agent` are
+   recorded from `session.tool_baseline`.
+4. **A round in Claude Code, headless.** With the changed Claude package
+   loaded by `--plugin-dir`, as spec 002's slice 04 ran it, `/coaster:challenge`
+   on a copy of coaster's own dossier starts the three subagents
+   `coaster:skeptic`, `coaster:rival` and `coaster:customer` in one message,
+   each prompt holding only the four items, and writes the round file.
+5. **Julien's run.** Julien runs `challenge` interactively on Copilot in their
+   signed-in home, with the changed package, on a dossier of their choice that
+   stays outside the repository. The evidence records the round's engine, the
+   hats' agents and tools, any prompt Julien saw, the settings, and the
+   package version and commit (spec A1).
+6. **The docs say what runs where.** No live doc says `challenge` cannot run
+   on Copilot, or that coaster is only a Claude Code plugin:
+   - `README.md`: the Copilot section and "Where it works" say `challenge`
+     runs its hats there; the status line and "Not done yet" say that `scout`,
+     `frame`, `name` and `handoff` have not been run on Codex or Copilot and
+     that Codex has no `challenge` in this release;
+   - `PITCH.md`, `CLAUDE.md`'s project line and `docs/product-vision.md` name
+     the three hosts;
+   - `docs/architecture.md` says how Copilot starts the hats, and that a hat
+     started directly with `--agent` also gets Copilot's `skill` and `sql`;
+   - a claim that `challenge` ran on Copilot names the models it ran on, in
+     the evidence;
+   - the release plan gets dated notes for Julien's scope 2 call and scope 3's
+     outcome on each host;
+   - `docs/refinement-todo.md` resolves "Copilot hats in parallel" and gives
+     "Codex's `challenge` route" its new trigger;
+   - the release workflow's install note gives the Codex and Copilot commands
+     too, closing its `docs/inbox.md` item.
+7. **Nothing private ships.** The term and path searches pass on everything
+   this slice commits, and no dossier from the runs is committed.
+
+### Verification scenario
+
+**Preconditions:** 006-03 DONE. Copilot CLI `1.0.124-1` or later, the version
+recorded. A scratch folder outside the repository for each run, holding a copy
+of the dossier. A snapshot of Julien's Copilot `settings.json` and
+`config.json` before the local install. Julien's install is moved back to
+`main` from GitHub afterwards, with the version it loads recorded.
+
+**Invocation:** `--check` and `claude plugin validate --strict`; `copilot plugin
+marketplace add <worktree>` and `copilot plugin install` in a fresh home; `<runs>/copilot-challenge/tools/run.sh` for the round, and
+`tools/analyze.py` on its events log; the exploration's `taskprobe` and
+`agentcheck-*` runs for AC 3; `claude -p '/coaster:challenge challenge this'
+--model sonnet --permission-mode acceptEdits --allowedTools
+"WebSearch,WebFetch" --output-format stream-json --verbose --plugin-dir
+hosts/claude --settings '{"enabledPlugins":{"coaster@coaster":false}}'` for
+AC 4; Julien's interactive run.
+
+**Preserved behavior:** The Codex package changes only in `README.md` and the
+version. The Claude package also changes in `challenge`'s hats route, which
+AC 4 runs; its Claude Code meaning stays.
+
+**Code revision / dirty-change identity:** the commit holding the changed
+package, with its version. *Observed:* _filled at implementation._
+
+| Step | AC | Expected | Observed | Outcome | Evidence |
+|------|----|----------|----------|---------|----------|
+| 1 | 1 | The hats route names Copilot's `task`; one new version; `--check` and validation pass | _not-run_ | _not-run_ | |
+| 2 | 2 | A Copilot round from three parallel `task` calls, minimal prompts, whole system prompts, read-only hats, template headings, sections whole | _not-run_ | _not-run_ | |
+| 3 | 3 | A `task`-started agent with the hats' tools line calls both web tools and has no `sql`, `skill`, shell or write tool; the `--agent` tool set recorded | _not-run_ | _not-run_ | |
+| 4 | 4 | A Claude Code round from three subagents in one message | _not-run_ | _not-run_ | |
+| 5 | 5 | Julien's run recorded | _not-run_ | _not-run_ | |
+| 6 | 6, 7 | Docs updated; searches clean | _not-run_ | _not-run_ | |
+
+**DoD:**
+- [ ] All ACs pass, and `scripts/build_host_packages.py --check` exits 0.
+- [ ] The package change is a new pre-release, and the Claude package still
+      passes `claude plugin validate --strict`.
+- [ ] The term and path searches pass on everything this slice commits.
+- [ ] Reviewed by `reviewer` subagent. Reviewer prompt built by
+      `review.py`.
+- [ ] Implementation review passed.
+- [ ] Deviation log produced under this slice heading.
+- [ ] Reconciliation sweep produced under this slice heading.
+- [ ] Reconciliation review passed.
+- [ ] `docs/refinement-todo.md` updated if any decisions were
+      deferred during the slice.
+
+### Close-out (post-DONE)
+
+These items can only be ticked AFTER the final `RECONCILED → DONE`
+transition. Slice-land's `check_dod` (slice 009-01) excludes them
+from the count.
+
+- [ ] `docs/specs/README.md` regenerated by `workflow.py status-board`.
+      Notes column receives any load-bearing per-slice invariant
+      (it's preserved across regen).
+- [ ] Primer hygiene per spec 025-01 rule: this slice closes the spec, so
+      check `CLAUDE.md` and compress or drop the spec's Active-specs entry.
+
+**Anti-horizontal-phasing check:** after this slice, a Copilot CLI user can run
+a challenge round with the three hats, as Claude Code users can, and the docs
+tell users of each host what they get.
+
+### Deviation log (after reconciliation)
+
+The original spec is preserved above. Implementation notes:
+
+_Filled at reconciliation._
+
+### Reconciliation sweep
+
+| Artifact | Disposition | Rationale |
+|----------|-------------|-----------|
+| `README.md` | _TBD_ | _Filled at reconciliation._ |
+| `docs/specs/README.md` | _TBD_ | _Filled at reconciliation._ |
+| `docs/product-vision.md` | _TBD_ | _Filled at reconciliation._ |
+| `docs/architecture.md` | _TBD_ | _Filled at reconciliation._ |
+| Primer surfaces: `CLAUDE.md` / `AGENTS.md` / scaffold templates | _TBD_ | _Filled at reconciliation._ |
+| `docs/inbox.md` | _TBD_ | _Filled at reconciliation._ |
+| `docs/refinement-todo.md` | _TBD_ | _Filled at reconciliation._ |
+| `docs/memory/**` | _TBD_ | _Filled at reconciliation._ |
+| `docs/decisions/README.md` / ADR index | _TBD_ | _Filled at reconciliation._ |
