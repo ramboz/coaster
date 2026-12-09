@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/ramboz/coaster/compare/v0.3.0...v0.3.1) (2026-12-09)
+
+
+### Documentation
+
+* **releases:** mark host parity shipped ([83df297](https://github.com/ramboz/coaster/commit/83df29710593756a12b5790532ab75eff82dbf7a))
+
 ## [0.3.0](https://github.com/ramboz/coaster/compare/v0.2.0...v0.3.0) (2026-12-09)
 
 
