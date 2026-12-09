@@ -55,13 +55,15 @@ pressure-tests a plan or idea. If there is one, offer it first:
 only the dossier and earlier rounds, never the conversation. That
 independence is what they add.
 
-- **In Claude Code:** start the three hats in parallel, in one message, as the
-  subagents `coaster:skeptic`, `coaster:rival` and `coaster:customer`. Each one
-  already carries the hats' rules, its own section, the evidence rules and the
-  round template, and has no tool that writes or runs commands. Its prompt
-  holds its hat's name, the dossier path, the paths of earlier round files,
-  and today's date, and nothing else: no notes, rules, limits, lens
-  instructions or reply shape of your own.
+- **In Claude Code or Copilot CLI:** start the three hats in parallel, in one
+  message, as the agents `coaster:skeptic`, `coaster:rival` and
+  `coaster:customer`: Claude Code's subagents, or Copilot's `task` tool with
+  each name as the agent type. Each one already carries the hats' rules, its
+  own section, the evidence rules and the round template, and has no tool
+  that writes or runs commands. Its prompt holds its hat's name, the dossier
+  path, the paths of earlier round files, and today's date, and nothing else:
+  no notes, rules, limits, lens instructions, round number or reply shape of
+  your own.
 - `challenge` does not run the source check. That belongs to `scout`'s next
   pass, and every change to the dossier belongs to you.
 - **In a chat project:** write one paste-in prompt per hat, holding the full
