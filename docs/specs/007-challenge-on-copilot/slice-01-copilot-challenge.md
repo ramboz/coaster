@@ -119,14 +119,16 @@ version. The Claude package also changes in `challenge`'s hats route, which
 AC 4 runs; its Claude Code meaning stays.
 
 **Code revision / dirty-change identity:** the commit holding the changed
-package, with its version. *Observed:* _filled at implementation._
+package, with its version. *Observed:* `cb171e8`, package `0.2.0-pre.4`,
+Copilot CLI `1.0.124-2`, Claude Code `2.1.339`, installed from the worktree as
+a local marketplace (Copilot) and by `--plugin-dir` (Claude Code).
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
-| 1 | 1 | The hats route names Copilot's `task`; one new version; `--check` and validation pass | _not-run_ | _not-run_ | |
-| 2 | 2 | A Copilot round from three parallel `task` calls, minimal prompts, whole system prompts, read-only hats, template headings, sections whole | _not-run_ | _not-run_ | |
-| 3 | 3 | A `task`-started agent with the hats' tools line calls both web tools and has no `sql`, `skill`, shell or write tool; the `--agent` tool set recorded | _not-run_ | _not-run_ | |
-| 4 | 4 | A Claude Code round from three subagents in one message | _not-run_ | _not-run_ | |
+| 1 | 1 | The hats route names Copilot's `task`; one new version; `--check` and validation pass | The route names both hosts and Copilot's `task`, and leaves out a round number; `0.2.0-pre.4` in all five manifests; `--check` exit 0; strict validation passes; build 297 lines | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-1-challenge-names-copilot) |
+| 2 | 2 | A Copilot round from three parallel `task` calls, minimal prompts, whole system prompts, read-only hats, template headings, sections whole | Default model `gpt-6.1-sol`: three `task` calls in one turn, four-line prompts, bodies whole, 45 `view` calls in the run folder and nothing else, headings match, every reply line in the round; no web call. Sonnet: the same with background `task`s, four-item prompts, 21 web calls, one word moved in one skeptic line | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-2-a-round-on-copilot-headless) |
+| 3 | 3 | A `task`-started agent with the hats' tools line calls both web tools and has no `sql`, `skill`, shell or write tool; the `--agent` tool set recorded | The probe agent: five tools, both web calls succeed, no other call, no `sql`, skills or shell section in its system prompt. `--agent`: seven tools, with `skill` and `sql` | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-3-the-hats-tools-on-the-path-challenge-uses) |
+| 4 | 4 | A Claude Code round from three subagents in one message | Three `Agent` calls in one message, four-line prompts, bodies whole, read and web calls only, inside the run folder; headings match; every reply line in the round | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-4-a-round-in-claude-code-headless) |
 | 5 | 5 | Julien's run recorded | _not-run_ | _not-run_ | |
 | 6 | 6, 7 | Docs updated; searches clean | _not-run_ | _not-run_ | |
 
