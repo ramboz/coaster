@@ -145,3 +145,15 @@ On Copilot CLI `1.0.123`, the `skill` tool's result is a one-line notice, so the
 ## Copilot skips a skill whose description is over 1024 characters
 
 On Copilot CLI `1.0.123-2`, a session in a home with such a skill starts with "Failed to load 1 skill", and `copilot skill list` names it. coaster's build now fails on a description over that length (slice 006-03).
+
+## On Copilot, how an agent is started decides its tools
+
+On Copilot CLI `1.0.124`, a plugin agent started with `task` gets only the tools on its `tools:` line. The same agent started with `copilot --agent <plugin>:<agent>` also gets Copilot's `skill` and `sql` tools, and `sql` writes to a session database in the Copilot home. Read an agent's tools from `session.tool_baseline` or from its system prompt, not from its own account: an `--agent` hat said it had no write tool while it had `sql` (spec 007).
+
+## Copilot's `task` takes a model, and the parent may fill it in
+
+On Copilot CLI `1.0.124-2`, `task` accepts `model` and `context_tier` beside the prompt. In one interactive session, `gpt-6.1-sol` passed `model: claude-opus-5.5` to coaster's hats unasked, and `subagent.started` read `explicit_override`; with no model passed it reads `session_inheritance`. A managed setting can choose the session's default model, and `--model` overrides it (spec 007).
+
+## Run interactive Copilot checks outside a working checkout
+
+In an interactive session started in this repository's worktree, `gpt-6.1-sol` ran `git fetch` and `git merge origin/main` during `capture`, unasked, and the user approved both prompts. The merge stopped on version conflicts and had to be aborted. Start interactive checks in a scratch folder holding a copy of the dossier (spec 007).

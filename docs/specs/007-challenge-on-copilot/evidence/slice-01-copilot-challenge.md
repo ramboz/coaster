@@ -7,6 +7,15 @@ from this worktree as a local marketplace, which Copilot loads live rather
 than copying (Julien's choice, recorded in the slice's DoR): 006 already ran
 the install from GitHub.
 
+`v0.2.0` was released while the slice ran: release PR #5 merged as
+`616348b` at 01:32 UTC, before the slice's package change. So the slice's
+commits were rebased onto `616348b` after Julien's run, and the package
+version became `0.3.0-pre.1` in place of `0.2.0-pre.4` (Julien, 2026-12-08).
+The tested `cb171e8` became `069a481`, which differs from it only in the five
+versions. Julien's run then added one line to `challenge` (AC 5), in
+`14604db`, and the rebuilt `README.md` copies came in `ff327f3`. One more
+headless round ran on `ff327f3` (AC 2).
+
 The raw logs are kept outside the repository, under
 `<runs>/copilot-challenge/`, with the tools that read them:
 `tools/run.sh` runs a headless session and keeps its events log,
@@ -26,9 +35,12 @@ exploration run added "This is round 2." to each prompt.
 
 - The bump: `0.2.0-pre.3` to `0.2.0-pre.4` in `.claude-plugin/plugin.json`
   and `.codex-plugin/plugin.json`, then the build. All five manifests read
-  `0.2.0-pre.4`.
-- Against `a4dbb2f`, the packages change only in `challenge`'s `SKILL.md`
-  (Claude and Copilot) and the five versions. `diff -r hosts/claude/skills
+  `0.2.0-pre.4`. After the rebase onto `v0.2.0`, all five read
+  `0.3.0-pre.1`, and `CONTRIBUTING.md` records the next-minor rule.
+- After AC 5, the route also says: "Pass no model of your own either: each
+  hat runs on the session's model."
+- Against `616348b` (`v0.2.0`), the packages change only in `challenge`'s
+  `SKILL.md` (Claude and Copilot), `README.md` and the five versions. `diff -r hosts/claude/skills
   hosts/copilot/.github/skills` is clean.
 - `python3 scripts/build_host_packages.py --check` exits 0, and `claude plugin
   validate --strict hosts/claude` passes. The build is still 297 lines.
@@ -64,10 +76,22 @@ run's a `python3 -` heredoc that read the round and the dossier, Sonnet's a
 no one to ask, and both runs went on with the file tools. Neither came from a
 hat.
 
-As in the exploration, the hats on `gpt-6.1-sol` called no web tool; the hats'
-rules allow web search and do not require it (spec A2). On
-`claude-sonnet-5.5` they searched and fetched, and the round carries new
-evidence entries from it.
+**On `ff327f3`, `0.3.0-pre.1`** (`pre1.*`, `pre1-install.log`), after the
+rebase and AC 5's fix, one more round on the default model, in a fresh home
+with the same prompt and flags, 02:23:23 to 02:26:57. The model started the
+three hats with `task` in one turn, at 02:23:56, with no `model` argument;
+each ran on `gpt-6.1-sol` by `session_inheritance`, with the same four-line
+prompts, its body whole in its system message, and no `sql` or skills
+section there. The hats made 41 `view` calls, all in the run folder, and the
+rival made 2 `web_search` calls. `round-2.md`'s headings match the
+template's, and every line of each hat's section (18, 21 and 20 lines) is in
+it. The parent's one shell command, a `python3 -` heredoc after the round was
+written, was denied as before.
+
+In the `pre.4` round on `gpt-6.1-sol`, as in the exploration, the hats
+called no web tool; the hats' rules allow web search and do not require it
+(spec A2). On `claude-sonnet-5.5` they searched and fetched, and the round
+carries new evidence entries from it.
 
 ## AC 3: the hats' tools, on the path `challenge` uses
 
@@ -139,7 +163,52 @@ Claude profile's `projects/` folder, in the run's session folder, at
 
 ## AC 5: Julien's run
 
-_Pending._
+Julien ran coaster interactively in Copilot CLI `1.0.124-2`, in their own
+signed-in home, at 02:13 to 02:18 UTC. Their home loaded coaster
+`0.2.0-pre.4` live from this worktree (`julien-switch-to-local.log`), and
+they ran it from the worktree itself. The session's events are kept as
+`julien-run.events.jsonl`; `julien-run.round-check.txt` is `round_check.py`'s
+report on it.
+
+- **Settings.** The session's model was `gpt-6.1-sol`, the default a managed
+  setting gives Julien's account, with no flags. The shell commands and the
+  outside read below asked Julien; Copilot approved the three file writes
+  itself (`assisted_approval`).
+- **The dossier.** Julien first ran `/coaster:capture` with a placeholder
+  idea and answers, which wrote a hunch dossier into the worktree. The
+  dossier and its round were moved out of the repository afterwards, to
+  `<scratch>/r21/julien-placeholder/`, and are not committed.
+- **Two git commands nobody asked for.** Between `capture`'s questions and
+  writing the dossier, the model ran `git --no-pager log HEAD..origin/main
+  --oneline && git status --short && git fetch`, then `git merge
+  origin/main`, and Julien approved each when Copilot asked. The merge
+  stopped on version conflicts in the five manifests, against the just
+  released `v0.2.0`, and the model left them unresolved. No coaster text
+  mentions git, and no hook output or instruction in the session mentions
+  `origin/main`, a fetch or a merge before the model ran them. The merge was
+  aborted after the run and the slice rebased instead (see the top of this
+  file). It also asked to read a file from Julien's own configuration,
+  outside the repository, which no coaster skill names; Julien allowed it.
+- **The round.** `/coaster:challenge` delivered the `pre.4` route (the
+  `skill.invoked` event carries it). The merge had put conflict markers in
+  `hosts/copilot/.plugin/plugin.json` by then; the skill and agent files were
+  untouched. The model started the three hats with `task` in one turn, at
+  02:16:29, and they finished at 02:16:52 to 02:16:56. Each prompt had four
+  lines: the hat, the dossier's path, `Earlier round files: none`, and
+  `Today's date: 2026-12-08`. Each hat's system message holds its agent
+  file's body whole, `subagent.selected` lists its five tools, and each made
+  one `view` and one `glob` call, inside the dossier's folder. On a dossier
+  with no evidence yet, no hat searched the web, so no URL prompt came up.
+  `round-1.md`'s headings match the template, and every line of each hat's
+  section is in it. The model wrote the round and updated the dossier with
+  its own file tools.
+- **The hats' model.** The model passed `model: claude-opus-5.5` and a
+  `context_tier` to each `task` call, so the hats ran on Opus
+  (`modelSelectionSource: explicit_override`), not on the session's model.
+  None of the headless runs did this. Julien chose to have `challenge` say
+  to pass no model (`14604db`). A headless round cannot show the fix, since
+  no headless run passed a model; AC 2's round on `ff327f3` shows the line
+  breaks nothing.
 
 ## AC 6 and AC 7
 
@@ -155,4 +224,12 @@ coaster@coaster`, which reports `v0.2.0-pre.4`, loaded live from
 `<worktree>/hosts/copilot`. A first attempt passed each command to `copilot`
 as one word and was refused four times, changing nothing. `settings.json`
 and `config.json` were copied to `<scratch>/r20/julien-snap/` before the
-switch. _Moving it back to `main` is recorded at the slice's end._
+switch.
+
+After AC 5, Julien's home went back to coaster from GitHub
+(`julien-switch-to-main.log`), with `settings.json` and `config.json` copied
+to `<scratch>/r21/julien-before-main/` first: `plugin uninstall
+coaster@coaster`, then `marketplace remove coaster`, which hung and was
+interrupted, then, retried, `marketplace remove coaster`, `marketplace add
+ramboz/coaster` and `plugin install coaster@coaster`. It reports coaster
+`v0.2.0`, with the marketplace clone at `616348b`, `main`'s tip.

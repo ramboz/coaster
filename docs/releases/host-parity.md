@@ -105,6 +105,7 @@ demoable value on its own (not "just the data model" / "just the parser").
   - The pegboard's `bump_catalog.py` never adds a host, so coaster's Codex and Copilot lines are added to its `catalog.json` by hand in scope 4.
   - *2026-12-08, scope 1:* [spec 006](../specs/006-codex-and-copilot-install/spec.md) installed coaster from GitHub on Codex and Copilot CLI and ran `capture` on each.
   - *2026-12-08, scope 2:* Julien's call: "let's assume they will work fine since the 1st skill worked as well". `scout`, `frame`, `name` and `handoff` ship on Codex and Copilot without runs there, and the README says so per host. This relaxes the release-check bar of a `capture`-to-`handoff` run on each host.
+  - *2026-12-09, `v0.2.0`:* release PR #5 merged on 2026-12-08 as `616348b`, while spec 007 ran, so `v0.2.0` ships the Codex and Copilot packages with the scope 1 README and the release note's Claude-only install commands. Spec 007's docs and `challenge` wording come in the next release. This plan's status is left for Julien to move.
   - *2026-12-09, scope 3:* [spec 007](../specs/007-challenge-on-copilot/spec.md). On Copilot CLI, `challenge` starts the three hats as plugin agents with Copilot's `task` tool, each restricted to its read and web tools. On Codex the variable-scope cut applies: Codex cannot restrict an agent's tools, so its `challenge` waits for a later release, and the README says so.
 
 ### Architecture appetite

@@ -121,7 +121,11 @@ AC 4 runs; its Claude Code meaning stays.
 **Code revision / dirty-change identity:** the commit holding the changed
 package, with its version. *Observed:* `cb171e8`, package `0.2.0-pre.4`,
 Copilot CLI `1.0.124-2`, Claude Code `2.1.339`, installed from the worktree as
-a local marketplace (Copilot) and by `--plugin-dir` (Claude Code).
+a local marketplace (Copilot) and by `--plugin-dir` (Claude Code). After
+`v0.2.0` was released mid-slice, the commits were rebased onto it
+(`cb171e8` became `069a481`, at `0.3.0-pre.1`), and AC 5's fix and the
+README rebuild landed in `14604db` and `ff327f3`, where one more Copilot
+round ran.
 
 | Step | AC | Expected | Observed | Outcome | Evidence |
 |------|----|----------|----------|---------|----------|
@@ -129,7 +133,7 @@ a local marketplace (Copilot) and by `--plugin-dir` (Claude Code).
 | 2 | 2 | A Copilot round from three parallel `task` calls, minimal prompts, whole system prompts, read-only hats, template headings, sections whole | Default model `gpt-6.1-sol`: three `task` calls in one turn, four-line prompts, bodies whole, 45 `view` calls in the run folder and nothing else, headings match, every reply line in the round; no web call. Sonnet: the same with background `task`s, four-item prompts, 21 web calls, one word moved in one skeptic line | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-2-a-round-on-copilot-headless) |
 | 3 | 3 | A `task`-started agent with the hats' tools line calls both web tools and has no `sql`, `skill`, shell or write tool; the `--agent` tool set recorded | The probe agent: five tools, both web calls succeed, no other call, no `sql`, skills or shell section in its system prompt. `--agent`: seven tools, with `skill` and `sql` | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-3-the-hats-tools-on-the-path-challenge-uses) |
 | 4 | 4 | A Claude Code round from three subagents in one message | Three `Agent` calls in one message, four-line prompts, bodies whole, read and web calls only, inside the run folder; headings match; every reply line in the round | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-4-a-round-in-claude-code-headless) |
-| 5 | 5 | Julien's run recorded | _not-run_ | _not-run_ | |
+| 5 | 5 | Julien's run recorded | Copilot `1.0.124-2`, signed-in home, `gpt-6.1-sol`, `pre.4` live from the worktree: three `task` calls in one turn, four-line prompts, bodies whole, `view` and `glob` only, headings match, sections whole. The model passed `model: claude-opus-5.5` to each hat (now forbidden by the route), and ran an unasked `git fetch` and `git merge origin/main`, both approved | pass | [evidence](evidence/slice-01-copilot-challenge.md#ac-5-juliens-run) |
 | 6 | 6, 7 | Docs updated; searches clean | _not-run_ | _not-run_ | |
 
 **DoD:**
@@ -166,7 +170,51 @@ tell users of each host what they get.
 
 The original spec is preserved above. Implementation notes:
 
-_Filled at reconciliation._
+1. **The frame critique reshaped AC 3 and added AC 4.** Its first round
+   found that a hat started with `copilot --agent` also gets Copilot's
+   `skill` and `sql`, so the draft's AC 3 checked a path `challenge` never
+   uses, on the hat's own word. AC 3 now reads the tools of a `task`-started
+   probe agent from its calls and system prompt, and records the `--agent`
+   set; A4 and A5 cover the models tried and the `--agent` extras. The
+   shared text ships to Claude Code too, so AC 4 runs a Claude Code round.
+2. **A local marketplace, not a pushed branch** (Julien, 2026-12-09): 006
+   already ran the install from GitHub, so every Copilot run in this slice
+   loads the package from the worktree.
+3. **"Round number" joined the prompt's leave-out list.** The Sonnet
+   exploration round added "This is round 2." to each prompt; on the new
+   text, Sonnet's prompts had four items.
+4. **`v0.2.0` shipped mid-slice.** Julien merged release PR #5 at 01:32 UTC,
+   before the slice's package change. In Julien's interactive session, the
+   model then ran `git fetch` and `git merge origin/main` in the worktree,
+   unasked, and the merge stopped on the five manifests' versions. The merge
+   was aborted and the slice's commits rebased onto `616348b` (Julien's
+   choice), and the version became `0.3.0-pre.1` in place of `0.2.0-pre.4`
+   (Julien, 2026-12-08), with `CONTRIBUTING.md`'s Versions paragraph saying
+   so. The README's status line, `PITCH.md` and the vision's note now say
+   what `v0.2.0` shipped.
+5. **"Pass no model of your own" joined the hats route** (Julien,
+   2026-12-08). In AC 5's run the model passed `model: claude-opus-5.5` to
+   each hat. A headless round never passes one, so the fix is shown only not
+   to break anything (`ff327f3`'s round); an interactive run would show it
+   works.
+6. **AC 5's run was in the worktree, not outside the repository.** Its
+   placeholder dossier and round were moved to the scratch folder and are not
+   committed. The unasked git commands are why
+   `docs/memory/learnings.md` now says to run interactive checks in a scratch
+   folder.
+7. **Recorded, not changed:** on `gpt-6.1-sol` the hats searched the web in
+   one round of three (spec A2); the Sonnet parent moved one word in one
+   copied line, where `challenge` says to copy each section as the hat
+   replied it; every parent also used the shell. Listing commands ran
+   (`git status`, `ls`, `find docs`, a `grep`), and the rest needed an
+   approval the headless runs could not give: Copilot's `python3` heredocs
+   and a `sed` loop, and in Claude Code a `find` with a bare glob, a `find`
+   in the profile's folder, a `cd` before `git` and a `python3` heredoc. None
+   came from a hat.
+8. **Left for after the slice:** `v0.2.0`'s release note gives only Claude
+   Code's commands, since the workflow fix came after the release, and its
+   README says `challenge` cannot start its hats on Copilot. The next release
+   carries both fixes; editing `v0.2.0`'s note by hand is Julien's call.
 
 ### Reconciliation sweep
 
