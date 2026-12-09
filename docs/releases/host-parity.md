@@ -2,7 +2,15 @@
 
 ## Status
 
-`candidate`
+`shipped`
+
+`v0.2.0` first shipped the Codex and Copilot packages, and `v0.3.0` (`215170d`), released on 2026-12-08, added `challenge` on Copilot and the docs for three hosts. The pegboard lists coaster on Claude Code, Codex and Copilot CLI at `v0.3.0` ([ramboz/ai-pegboard#6](https://github.com/ramboz/ai-pegboard/pull/6)), and its smoke test installed coaster from GitHub through the pegboard on all three hosts. Julien marked the plan shipped that day. Against the release-check criteria:
+
+- The checks and each host's validation pass, and all five manifests read `0.3.0`.
+- `capture` ran from a GitHub install on Codex and on Copilot. `scout`, `frame`, `name` and `handoff` ship there without runs, by Julien's scope 2 call, and the README says so.
+- The hats run as agents on Claude Code and Copilot. Codex has no `challenge` yet, and the README and the pegboard say so.
+- The README says, per host, what has been run.
+- The pegboard pins coaster's three hosts to `v0.3.0`'s tag and SHA, and the install through it works on each host.
 
 Allowed statuses: `candidate`, `committed`, `shipping`, `shipped`, `dropped`.
 Do not move a plan from `candidate` to `committed` without an explicit user
@@ -107,6 +115,7 @@ demoable value on its own (not "just the data model" / "just the parser").
   - *2026-12-08, scope 2:* Julien's call: "let's assume they will work fine since the 1st skill worked as well". `scout`, `frame`, `name` and `handoff` ship on Codex and Copilot without runs there, and the README says so per host. This relaxes the release-check bar of a `capture`-to-`handoff` run on each host.
   - *2026-12-08, `v0.2.0`:* release PR #5 merged as `616348b`, while spec 007 ran, so `v0.2.0` ships the Codex and Copilot packages with the scope 1 README and the release note's Claude-only install commands. Spec 007's docs and `challenge` wording come in the next release. This plan's status is left for Julien to move.
   - *2026-12-08, scope 3:* [spec 007](../specs/007-challenge-on-copilot/spec.md). On Copilot CLI, `challenge` starts the three hats as plugin agents with Copilot's `task` tool, each restricted to its read and web tools. On Codex the variable-scope cut applies: Codex cannot restrict an agent's tools, so its `challenge` waits for a later release, and the README says so.
+  - *2026-12-08, scope 4:* `v0.3.0` released as `215170d`. [ramboz/ai-pegboard#6](https://github.com/ramboz/ai-pegboard/pull/6) added coaster's Codex and Copilot lines to the pegboard's `catalog.json` by hand and pinned all three hosts to `v0.3.0`, with a README line saying Codex has five of the six skills. After the merge, the pegboard's `smoke_hosts.py --install coaster --source ramboz/ai-pegboard` installed coaster on Claude Code, Codex and Copilot CLI.
 
 ### Architecture appetite
 
