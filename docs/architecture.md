@@ -115,8 +115,8 @@ before, `hosts/codex` and `hosts/copilot`:
 conversation, and "write nothing" is enforced rather than asked for.
 
 **Mechanics:** the build renders `hosts/claude/agents/skeptic.md`, `rival.md`
-and `customer.md` from `skills/challenge/hat-agent.md`, the hats' shared brief, which the
-Copilot hats use too, followed by the hats' rules, that hat's own section, the evidence rules and the
+and `customer.md` from `skills/challenge/hat-agent.md`, the hats' shared brief,
+followed by the hats' rules, that hat's own section, the evidence rules and the
 round template, cut from the same rendered sections `challenge` carries. Each
 agent has `tools: Read, Grep, Glob, WebSearch, WebFetch` and `model: inherit`.
 `challenge` starts `coaster:skeptic`, `coaster:rival` and `coaster:customer`
@@ -128,6 +128,15 @@ dossier's own files are counts as part of the dossier path (Julien's ruling,
 2026-11-12, in [lightweight decisions](decisions/lightweight-decisions.md)). The chat path still pastes the full
 text into one prompt per hat. A later chat or Codex build must skip
 `hat-agent.md`.
+
+On Copilot CLI the same hats ship as `.github/agents/<hat>.agent.md`, with
+`tools: view, glob, grep, web_search, web_fetch` and no model line, and
+`challenge` starts them with Copilot's `task` tool, each name as the agent type
+(spec 007). Started that way, a hat has those five tools and no other; some
+models see `grep` as `rg`. Started directly with `copilot --agent
+coaster:<hat>`, which coaster never does, a hat also gets Copilot's `skill`
+and `sql` tools, and `sql` writes to a session database in the Copilot home.
+Each hat's description says that only `challenge` starts it.
 
 ### Checks use web tools ([ADR-0004](decisions/adr-0004-checks-use-web-tools.md))
 

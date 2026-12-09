@@ -58,18 +58,21 @@
 
 ### Decision: Codex's `challenge` route
 **Deferred:** Codex loads no agent from a plugin, and an agent the user installs is restricted only by `sandbox_mode`, which let 006-01's probe agent run shell commands. So [ADR-0005](decisions/adr-0005-three-host-packages.md) leaves `challenge` out of the Codex package. It can return with the paste-in prompts as its route there, under the host-parity release's variable-scope rule, or wait for a later release.
-**Resolution trigger:** Scope 3 of the host-parity release is specified, or Codex gains a tool list for agents or loads plugins' agents.
+**Resolution trigger:** Codex gains a tool list for agents or loads plugins' agents, or Julien picks the paste-in prompts as Codex's route.
+**Scope 3, 2026-12-09:** [spec 007](specs/007-challenge-on-copilot/spec.md) took the variable-scope cut for Codex: its `challenge` waits for a later release, and the README says so. The first trigger, scope 3 being specified, is spent.
 
-### Decision: Copilot hats in parallel
-**Deferred:** 006-01 started one Copilot plugin agent, synchronously, with `task`. Whether `challenge` can start the three hats at once on Copilot, as on Claude Code, is untested (ADR-0005's open questions).
+### ~~Decision: Copilot hats in parallel~~ — RESOLVED 2026-12-09
+~~**Deferred:** 006-01 started one Copilot plugin agent, synchronously, with `task`. Whether `challenge` can start the three hats at once on Copilot, as on Claude Code, is untested (ADR-0005's open questions).~~
 **Resolution trigger:** Scope 3's first `challenge` run on Copilot.
+**Resolved by:** [spec 007](specs/007-challenge-on-copilot/spec.md). In every `challenge` run on Copilot, on `gpt-6.1-sol` and on `claude-sonnet-5.5`, the model started the three hats with `task` in one turn, and they ran at the same time.
 
 ### Decision: What Copilot's "always" URL answer saves
 **Deferred:** 006-01's interactive run did not capture which answer Julien gave to Copilot's URL prompt, and no grant was found on disk afterwards. ADR-0005 carries it as assumption C7.
 **Resolution trigger:** Scope 2's first interactive `scout` run on Copilot, which fetches many sites.
+**Scope 2, 2026-12-08:** Julien assumed scope 2 rather than run it on Copilot, so this trigger may not come in this release. An interactive `challenge` run whose hats fetch a page can show the prompt too.
 
 ### Decision: The build's line bound
-**Deferred:** [ADR-0005](decisions/adr-0005-three-host-packages.md) bounds `scripts/build_host_packages.py` under 300 lines and makes outgrowing it a kill criterion. After 006-03's Copilot package it is 297 lines, fitted by folding one helper into another, so the next host feature, such as Copilot's hats being started or Codex's `challenge` returning, meets the bound first. Raising the bound, or splitting the build, is a new decision record that supersedes ADR-0005's line.
+**Deferred:** [ADR-0005](decisions/adr-0005-three-host-packages.md) bounds `scripts/build_host_packages.py` under 300 lines and makes outgrowing it a kill criterion. After 006-03's Copilot package it is 297 lines, fitted by folding one helper into another, so the next host feature, such as Codex's `challenge` returning, meets the bound first. Copilot's hats needed no build change (spec 007). Raising the bound, or splitting the build, is a new decision record that supersedes ADR-0005's line.
 **Resolution trigger:** The next spec that changes the build, before its implementation starts.
 
 ## Product
