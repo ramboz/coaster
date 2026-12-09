@@ -124,11 +124,10 @@ changed it. The first found the space more crowded than expected, so the pack
 was slimmed to a thin layer that defers to the research and grilling tools
 people already have. The second, with its opt-in challenge, sharpened the
 positioning and caught a few design flaws. It is now a plugin, built from the
-handoff into the family's build tools. It is released for Claude Code, and
-installs in Codex CLI and Copilot CLI too, though Codex does not have the
-opt-in challenge yet. The next steps are to run the whole loop on a new idea,
-test it in a real claude.ai Project, and hear whether it resonates with other
-builders.
+handoff into the family's build tools, and released for Claude Code, Codex
+CLI and Copilot CLI, though Codex does not have the opt-in challenge yet. The
+next steps are to run the whole loop on a new idea, test it in a real
+claude.ai Project, and hear whether it resonates with other builders.
 
 ## What I would like from you
 

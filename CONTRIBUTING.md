@@ -147,8 +147,10 @@ version.
 Every change to a package's bytes bumps a pre-release number by hand, in every
 `plugin.json` file at once, because an installed plugin updates only when its
 version changes. Before `v0.1.0` that was `0.1.0-pre.N`. After it, from spec
-006, it is `0.2.0-pre.N` (Julien, 2026-12-07), since the pegboard tracks
-coaster's `main` while its entry is unpinned. release-please sets the release
+006, it was `0.2.0-pre.N` (Julien, 2026-12-07), since the pegboard tracks
+coaster's `main` while its entry is unpinned. After `v0.2.0`, from spec 007,
+it is `0.3.0-pre.N` (Julien, 2026-12-08): each release moves the pre-releases
+to the next minor version. release-please sets the release
 version in the same files when a release PR merges. The build fails when the
 versions in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`
 differ. The Copilot manifest is derived from the Claude one, so it follows.

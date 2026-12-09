@@ -84,9 +84,9 @@ The evidence for each row is in the
 
 - First release: Claude alone, as the initial proof of concept.
 - Later: Codex and Copilot, as v1.
-  - *2026-12-08:* both install from `main` ahead of v1, and come in the
-    release after `v0.1.0`. Copilot has all six skills; Codex has five, and
-    its `challenge` waits for a later release (spec 007).
+  - *2026-12-08:* both shipped ahead of v1, in `v0.2.0`. Copilot has all
+    six skills; Codex has five, and its `challenge` waits for a later release
+    (spec 007).
 
 ### MVP scope
 

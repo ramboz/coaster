@@ -133,7 +133,9 @@ On Copilot CLI the same hats ship as `.github/agents/<hat>.agent.md`, with
 `tools: view, glob, grep, web_search, web_fetch` and no model line, and
 `challenge` starts them with Copilot's `task` tool, each name as the agent type
 (spec 007). Started that way, a hat has those five tools and no other; some
-models see `grep` as `rg`. Started directly with `copilot --agent
+models see `grep` as `rg`. Copilot's `task` also takes a `model`, which one
+interactive run filled in on its own, so `challenge` says to pass none and
+the hats run on the session's model. Started directly with `copilot --agent
 coaster:<hat>`, which coaster never does, a hat also gets Copilot's `skill`
 and `sql` tools, and `sql` writes to a session database in the Copilot home.
 Each hat's description says that only `challenge` starts it.

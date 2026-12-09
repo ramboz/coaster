@@ -34,8 +34,8 @@ codex plugin marketplace add ramboz/coaster
 codex plugin add coaster@coaster
 ```
 
-Then ask Codex to use coaster's `capture` skill on your idea. Only `capture`
-has been run on Codex so far, and the Codex package has no `challenge` yet.
+Then ask Codex to use coaster's `capture` skill on your idea. The Codex
+package has five skills: `challenge` waits for a later release.
 
 ## Install in Copilot CLI
 
@@ -45,11 +45,11 @@ copilot plugin install coaster@coaster
 ```
 
 Then start a dossier with `/coaster:capture`, or ask Copilot to use coaster's
-`capture` skill on your idea. Only `capture` has been run on Copilot so far,
-and `challenge` cannot start its hats there yet.
+`capture` skill on your idea. All six skills are there, and `challenge` runs
+its three hats as Copilot agents.
 
-**Status:** first release, for Claude Code. Codex CLI and Copilot CLI support
-are on `main`, not yet in a release. coaster has run twice on its own idea: the
+**Status:** released for Claude Code since `v0.1.0`, and for Codex CLI and
+Copilot CLI since `v0.2.0`. coaster has run twice on its own idea: the
 [field-research dossier](https://github.com/ramboz/coaster/blob/main/docs/prospects/field-research/dossier.md),
 now superseded, then the
 [coaster dossier](https://github.com/ramboz/coaster/blob/main/docs/prospects/coaster/dossier.md),
@@ -62,12 +62,15 @@ to jig and shaper is written, and the first release was built from it.
 
 - **Claude Code:** the supported path. Install it as above. An installed
   research or grilling skill is used when scout or challenge needs depth.
-- **Codex CLI:** installs as above, from `main`. Only `capture` has been run
-  there. The Codex package holds five skills, without `challenge`, so the
-  challenge round that `capture` and `frame` mention is not there yet.
-- **Copilot CLI:** installs as above, from `main`. Only `capture` has been run
-  there. The package holds all six skills and the three hats, but
-  `challenge`'s text has no way to start the hats on Copilot yet.
+- **Codex CLI:** installs as above. The Codex package holds five skills,
+  without `challenge`: Codex cannot yet run a plugin's agent with only the
+  hats' tools, so the challenge round that `capture` and `frame` mention waits
+  for a later release. `capture` has been run there; the other four are the
+  same text as on the other hosts, and have not been run on Codex yet.
+- **Copilot CLI:** installs as above, with all six skills and the three hats.
+  `capture` and `challenge` have been run there; `scout`, `frame`, `name` and
+  `handoff` are the same text as on the other hosts, and have not been run on
+  Copilot yet.
 - **claude.ai:** untested. Paid plans can install plugins from a GitHub
   marketplace under Customize > Plugins, but no part of the chat path has been
   run yet. That includes the paste-in challenge prompts and moving a dossier
@@ -90,10 +93,10 @@ that column up by web search when it can, and otherwise marks it not checked;
 scout marks that site's sources refused, and records its check as not run if
 it can fetch nothing.
 
-In Claude Code, challenge's three hats run as coaster's own agents,
-`coaster:skeptic`, `coaster:rival` and `coaster:customer`. Each carries the
-hats' rules and can read and search the web, but cannot write files or run
-commands. Only challenge starts them.
+In Claude Code and Copilot CLI, challenge's three hats run as coaster's own
+agents, `coaster:skeptic`, `coaster:rival` and `coaster:customer`. Each
+carries the hats' rules and can read and search the web, but cannot write
+files or run commands. Only challenge starts them.
 
 No hooks, no connectors, and no research engine of its own: research goes to
 a richer installed skill, a quick pass, or your own research tool, and scout
@@ -139,5 +142,4 @@ When I describe a new project idea or ask whether something is worth building, u
 - The dossier's first tests: BMAD's toolbox with no setup, and the grilling
   hand-off with and without the hats' rules.
 - On Codex, runs of scout, frame, name and handoff, and `challenge`.
-- On Copilot, runs of scout, frame, name and handoff, and `challenge` with its
-  hats.
+- On Copilot, runs of scout, frame, name and handoff.
